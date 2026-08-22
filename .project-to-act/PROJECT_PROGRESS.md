@@ -14,7 +14,7 @@
 | P1-02 最小 LangGraph 父图与五子图 | 进行中 | Codex | SQLite checkpoint/interrupt/resume 已通过；进程重启、分布式幂等待补 | E-RUN-001、E-JOURNEY-001 | 2026-08-22 |
 | P2 论文搜索与读取纵向切片 | 进行中 | Codex | 三连接器、题录、阅读卡、locator、陪读已落地；gold corpus 和人工质量验收待补 | E-RUN-001、E-LIVE-001 | 2026-08-22 |
 | P3 创新挖掘与工作执行 | 进行中 | Codex | AR-005 已补 RunManifest、确定性金属损伤后处理、artifact lineage、幂等和 synthetic 结果门禁；真实 MD 待补 | E-RUN-001、E-M08-001、E-M08-LIVE-001 | 2026-08-22 |
-| P4 写作与审核 | 进行中 | Codex | 缺口稿、版本化修改/润色、L3 审核打回已通过；真实 claim audit 待补 | E-RUN-001、E-JOURNEY-001 | 2026-08-22 |
+| P4 写作与审核 | 进行中 | Codex | 领域化完整论文框架、版本化修改/润色、L3 审核打回已通过；真实 Results 与 claim audit 待补 | E-RUN-001、E-JOURNEY-001、E-WRITE-001 | 2026-08-23 |
 | P5 Wiki+Graph、画像与自进化 | 进行中 | Codex | 分区 Wiki/一跳图、画像、经验晋级和 proposal-only 已落地；向量/灰度/回滚待补 | E-RUN-001 | 2026-08-22 |
 | P6 真实端到端试点与 v1.0 | 已规划 | 待指定 | `PROJECT_ACCEPTANCE.md` 全部运行时标准通过 | 无 | 未开始 |
 
@@ -37,6 +37,7 @@
 
 按时间倒序追加：日期、完成事项、证据 ID、遗留问题、下一步和确认来源。不要覆盖旧记录。
 
+- 2026-08-23｜补齐 AR-005 论文框架和 Writer 生成能力｜手工论述稿约 9800 字符、35 个标题且无待填写占位；Writer 对金属韧性损伤选题生成领域化完整章节，缺真实结果时保留论述而非空壳，并继续阻断材料结论；26 tests、Ruff、doctor 和双账本校验通过｜证据：E-WRITE-001｜遗留：全文、真实 MD、图表和 claim audit｜下一步：确认模拟协议并接入真实数据｜确认来源：用户本轮指令。
 - 2026-08-22｜完成 AR-005 M08 金属韧性损伤软件纵切｜新增领域 Profile、RunManifest、确定性后处理、artifact lineage、执行 API/CLI、25 tests、真实受管 DeepSeek scope、6 条 pass/1 条 timeout inconclusive HTTP 旅程和实例化论文 Project-to-Act｜证据：E-M08-001、E-M08-LIVE-001｜遗留：许可全文、真实 MD 数据、独立复验、生产 executor 未完成｜下一步：真实 `md_trajectory_summary` 与人工科研验收｜确认来源：用户本轮指令。
 
 - 2026-08-22｜启动 AR-005 M08 金属韧性损伤研究纵切｜已创建 `codex/ar-005-md-ductile-damage-pilot` 并完整携带 AR-004 参考架构工作区；确定性执行、受管 LLM 和真实 HTTP 旅程进入实现｜证据：待生成 E-M08-001/E-M08-LIVE-001｜遗留：真实许可 corpus 和真实 MD 输出未提供，synthetic fixture 只能验证软件链路｜下一步：实现 RunManifest、后处理器和 lineage 门禁｜确认来源：用户本轮指令。

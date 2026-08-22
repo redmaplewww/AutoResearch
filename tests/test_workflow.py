@@ -96,7 +96,7 @@ def test_abstracts_create_draft_but_final_gate_blocks_result_claims(
     draft = (
         Path(runtime.settings.projects_dir) / "demo" / "05_writing" / "MANUSCRIPT_DRAFT.md"
     ).read_text(encoding="utf-8")
-    assert "【待真实实验】" in draft
+    assert "当前没有可追溯的真实实验结果" in draft
 
     answer = runtime.answer_paper(
         state["paper_ids"][0],

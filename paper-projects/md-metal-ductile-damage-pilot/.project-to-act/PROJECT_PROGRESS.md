@@ -9,7 +9,7 @@
 | T-020 文献检索与筛选 | 进行中 | 论文搜索 Agent | HTTP Pilot 使用两条真实 OpenAlex 题录；gold query/许可全文待补 | PE-HTTP-001 | 2026-08-22 |
 | T-030 论文读取与创新候选 | 已阻塞 | 论文读取 Agent | 需要许可全文和人工 ReadingCard 基准 | 无 | 2026-08-22 |
 | T-040 工作包与研究执行 | 进行中 | Codex/总控 Agent | synthetic 纵切已闭环；真实 MD RunManifest 与复验待补 | PE-M08-001、PE-HTTP-001 | 2026-08-22 |
-| T-050 稿件写作与修改 | 进行中 | 写作 Agent | 缺口稿已生成；真实 Results 和 claim audit 待补 | PE-HTTP-001 | 2026-08-22 |
+| T-050 稿件写作与修改 | 进行中 | 写作 Agent | 完整研究论述稿与结果落位表已生成；真实 Results 和 claim audit 待补 | PE-HTTP-001、PE-WRITE-001 | 2026-08-23 |
 | T-060 审核与本地交付 | 已阻塞 | 审核 Agent | synthetic 缺口已正确打回；真实 G7/G8 未通过 | PE-HTTP-001 | 2026-08-22 |
 
 ## 阻塞项
@@ -29,6 +29,7 @@
 
 ## 进度历史
 
+- 2026-08-23｜完整论文论述稿｜将原占位缺口稿扩写为摘要、引言、相关工作、研究假设、MD 方法、时序定义、实验矩阵、结果组织、讨论、局限性、结论和补全清单均有正文的可审阅草稿；synthetic 数值未写成材料结果｜证据：PE-WRITE-001｜遗留：真实全文、MD 结果和 claim audit｜下一步：科研负责人确认模拟协议并接入真实数据。
 - 2026-08-22｜AR-005 软件纵切｜真实 DeepSeek 受管模型完成结构化范围深化；首次 GLM 调用 ReadTimeout 被保留为失败证据；五 Agent HTTP 流程使用两条 OpenAlex 题录和 synthetic fixture，执行完成但稿件被正确阻断｜证据：PE-LLM-001、PE-HTTP-001｜遗留：无许可全文和真实 MD 结果｜下一步：真实数据与人工科研确认。
 - 2026-08-22｜项目实例化｜创建独立 Project-to-Act、idea、manifest 和本地项目目录｜证据：PE-M08-001｜下一步：范围与执行纵切。
 

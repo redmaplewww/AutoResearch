@@ -5,7 +5,7 @@
 - 版本号：`0.1.0-software-pilot`
 - 发布状态：本地软件纵切可复核；不是科研结果版本，也不可投稿
 - 兼容性说明：Python 3.12、SQLite、五 Agent AutoResearch；执行 Profile 为 `metal_ductile_damage_v1`
-- 最后更新：2026-08-22
+- 最后更新：2026-08-23
 
 ## 下一版本计划
 
@@ -25,4 +25,5 @@
 
 ## 版本历史
 
+- `0.1.0-software-pilot`｜2026-08-23｜稿件内容更新｜在不改变软件/科研 Gate 的前提下，将缺口稿扩为完整研究论述稿与结果落位提纲｜证据：PE-WRITE-001｜Gate：论文框架 PASS，真实科研 G3–G8 未通过。
 - `0.1.0-software-pilot`｜2026-08-22｜本地可复核｜受管 LLM、真实题录、M08 deterministic execution、synthetic 边界和 Reviewer 打回已验证｜证据：PE-M08-001、PE-LLM-001、PE-HTTP-001｜Gate：软件 Pilot PASS，科研 G3–G8 未通过。

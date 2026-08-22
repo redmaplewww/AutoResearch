@@ -248,6 +248,37 @@ def test_workflow_consumes_checksum_bound_md_summary(
     assert "6.2 GPa" in manuscript["sections"]["Results"]
 
 
+def test_metal_damage_draft_has_complete_framework_without_fake_results(
+    runtime: AutoResearchApplication,
+    project,
+    tmp_path: Path,
+):
+    result = runtime.run(
+        RunRequest(
+            project_id="demo",
+            idea="分子动力学中的金属韧性损伤机理分析",
+            seed_papers=_papers("demo", tmp_path),
+        )
+    )
+    state = result["state"]
+    manuscript = runtime.store.get("manuscript", state["manuscript_id"])
+
+    assert manuscript["release_ready"] is False
+    assert manuscript["title"].startswith("基于分子动力学的金属韧性损伤演化分析")
+    assert {
+        "Research Questions and Hypotheses",
+        "Method",
+        "Experimental Design",
+        "Results",
+        "Discussion",
+        "Limitations",
+        "Conclusion",
+    }.issubset(manuscript["sections"])
+    assert "峰值之后首次不高于峰值95%" in manuscript["sections"]["Method"]
+    assert "当前没有可追溯的真实分子动力学实验结果" in manuscript["sections"]["Results"]
+    assert "synthetic fixture" not in manuscript["sections"]["Results"]
+
+
 def test_execution_http_contract(runtime: AutoResearchApplication, project):
     async def scenario():
         transport = httpx.ASGITransport(app=create_api(runtime))
