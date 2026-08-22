@@ -38,6 +38,10 @@ class WritingService:
             for card in cards
         )
 
+    def get(self, manuscript_id: str) -> Manuscript | None:
+        raw = self.store.get("manuscript", manuscript_id)
+        return Manuscript.model_validate(raw) if raw else None
+
     def draft(
         self,
         project_id: str,
@@ -55,6 +59,13 @@ class WritingService:
             and item.grade in {EvidenceGrade.E2, EvidenceGrade.E3}
             and item.valid
         ]
+        synthetic_execution = [
+            item
+            for item in evidence
+            if item.evidence_type == EvidenceType.EXPERIMENT
+            and item.metadata.get("data_classification") == "synthetic_fixture"
+            and item.valid
+        ]
         gaps: list[str] = []
         if not experiment_evidence:
             gaps.append("缺少可追溯实验结果；Results 只能保留待填占位，不得声称性能提升。")
@@ -62,6 +73,10 @@ class WritingService:
             gaps.append("阅读卡不足两篇，相关工作覆盖度尚未闭环。")
         if not innovations:
             gaps.append("尚无经阅读 Agent 形成的创新候选。")
+        if synthetic_execution and not experiment_evidence:
+            gaps.append(
+                "当前执行结果来自 synthetic_fixture，只能验证软件链路，不能作为真实 MD 机理结论。"
+            )
 
         innovation_text = (
             "\n".join(

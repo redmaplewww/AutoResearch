@@ -1,0 +1,30 @@
+{
+  "manifest_id": "manifest_5d651346dd864227",
+  "profile": "metal_ductile_damage_v1",
+  "data_classification": "synthetic_fixture",
+  "input_checksum": "sha256:a356d812098484494ac517b66fbfb175344fa89fd4cbba79c858ad640af5a6be",
+  "metrics": {
+    "material": "fcc-Ni",
+    "temperature_k": 300.0,
+    "strain_rate_s": 100000000.0,
+    "loading_mode": "uniaxial_tension",
+    "observation_count": 8,
+    "elastic_slope_gpa": 100.0,
+    "peak_stress_gpa": 6.2,
+    "peak_stress_strain": 0.08,
+    "damage_onset_strain": 0.1,
+    "half_peak_stress_strain": 0.14,
+    "mechanism_indicators": [
+      "dislocation_activity_increased",
+      "void_fraction_increased",
+      "lattice_disorder_increased"
+    ],
+    "interpretation_boundary": "Indicators are temporal correlations in submitted summaries; they do not by themselves establish a causal damage mechanism."
+  },
+  "validation": [
+    "strain is strictly increasing",
+    "all submitted values are finite",
+    "at least one defect observable is present",
+    "post-peak stress-loss onset was located"
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "target": {
+    "adapter_id": "http:autoresearch-ar005",
+    "url": "http://127.0.0.1:8137/runs/run_b33c1d0b69564e6f",
+    "method": "GET"
+  },
+  "profile": {
+    "agent_id": "autoresearch-ar005",
+    "adapter_id": "http:autoresearch-ar005",
+    "revision": 1
+  },
+  "journey": {
+    "scenario_id": "ar005.workflow.synthetic-result-block",
+    "goal": "确认真实 HTTP 全流程完成 synthetic 计算但在论文结果门禁保持阻断",
+    "actor": {
+      "role": "customer_simulation"
+    }
+  },
+  "status": "pass",
+  "run": {
+    "run_id": "run_408715649fae446da2f7deb3693ad156",
+    "scenario_id": "ar005.workflow.synthetic-result-block",
+    "agent_id": "autoresearch-ar005",
+    "profile_revision": 1,
+    "status": "pass",
+    "step_results": [
+      {
+        "step_id": "request",
+        "status": "observed",
+        "observation": {
+          "output": {
+            "run_id": "run_b33c1d0b69564e6f",
+            "project_id": "md-metal-ductile-damage-pilot",
+            "status": "blocked",
+            "state": {
+              "schema_version": 1,
+              "project_id": "md-metal-ductile-damage-pilot",
+              "run_id": "run_b33c1d0b69564e6f",
+              "idea": "基于分子动力学分析金属韧性损伤中位错演化、空洞形核长大和应力下降的时序关系",
+              "lifecycle_state": "waiting_evidence",
+              "run_status": "blocked",
+              "request_release": false,
+              "search_queries": [
+                "molecular dynamics metal ductile damage dislocation evolution void nucleation stress drop temporal sequence",
+                "MD simulation void nucleation dislocation emission stress-strain curve",
+                "critical dislocation density void nucleation molecular dynamics",
+                "stress drop signal void growth atomistic simulation",
+                "strain rate temperature effect dislocation-void interaction MD"
+              ],
+              "seed_papers": [
+                {
+                  "paper_id": "paper_f46ecbdcf61b4249",
+                  "project_id": "md-metal-ductile-damage-pilot",
+                  "title": "Void growth in bcc metals simulated with molecular dynamics using the Finnis–Sinclair potential",
+                  "abstract": "The process of fracture in ductile metals involves the nucleation, growth, and linking of voids. This process takes place both at the low rates involved in typical engineering applications and at the high rates associated with dynamic fracture processes such as spallation. Here we study the growth of a void in a single crystal at high rates using molecular dynamics (MD) based on Finnis–Sinclair interatomic potentials for the body-centred cubic (bcc) metals V, Nb, Mo, Ta, and W. The use of the Finnis–Sinclair potential enables the study of plasticity associated with void growth at the atomic level at room temperature and strain rates from 109/s down to 106/s and systems as large as 128 million atoms. The atomistic systems are observed to undergo a transition from twinning at the higher end of this range to dislocation flow at the lower end. We analyse the simulations for the specific mechanisms of plasticity associated with void growth as dislocation loops are punched out to accommodate the growing void. We also analyse the process of nucleation and growth of voids in simulations of nanocrystalline Ta expanding at different strain rates. We comment on differences in the plasticity associated with void growth in the bcc metals compared to earlier studies in face-centred cubic (fcc) metals.",
+                  "authors": [
+                    "Robert E. Rudd"
+                  ],
+                  "year": 2009,
+                  "doi": "10.1080/14786430903222529",
+                  "url": "https://doi.org/10.1080/14786430903222529",
+                  "source": "openalex",
+                  "source_record_id": "https://openalex.org/W2014313073",
+                  "full_text_path": null,
+                  "retrieved_at": "2026-08-22T14:34:14.367093Z"
+                },
+                {
+                  "paper_id": "paper_1ee7d9d9c77b4cc0",
+                  "project_id": "md-metal-ductile-damage-pilot",
+                  "title": "Three-dimensional molecular dynamics simulations of void coalescence during dynamic fracture of ductile metals",
+                  "abstract": "Void coalescence and interaction in dynamic fracture of ductile metals have been investigated using three-dimensional strain-controlled multimillion atom molecular dynamics simulations of copper. The correlated growth of two voids during the coalescence process leading to fracture is investigated, both in terms of its onset and the ensuing dynamical interactions. Void interactions are quantified through the rate of reduction of the distance between the voids, through the correlated directional growth of the voids, and through correlated shape evolution of the voids. The critical intervoid ligament distance marking the onset of coalescence is shown to be approximately one void radius based on the quantification measurements used, independent of the initial separation distance between the voids and the strain rate of the expansion of the system. The interaction of the voids is not reflected in the volumetric asymptotic growth rate of the voids, as demonstrated here. Finally, the practice of using a single void and periodic boundary conditions to study coalescence is examined critically and shown to produce results markedly different than the coalescence of a pair of isolated voids.",
+                  "authors": [
+                    "E. Seppälä",
+                    "James Belak",
+                    "Robert E. Rudd"
+                  ],
+                  "year": 2005,
+                  "doi": "10.1103/physrevb.71.064112",
+                  "url": "https://doi.org/10.1103/physrevb.71.064112",
+                  "source": "openalex",
+                  "source_record_id": "https://openalex.org/W2051327578",
+                  "full_text_path": null,
+                  "retrieved_at": "2026-08-22T14:34:14.367093Z"
+                }
+              ],
+              "paper_ids": [
+                "paper_f46ecbdcf61b4249",
+                "paper_1ee7d9d9c77b4cc0"
+              ],
+              "reading_card_ids": [
+                "card_6f9f78819b3d4bd6",
+                "card_0641cd8cedcf480d"
+              ],
+              "innovation_ids": [
+                "innovation_5da405c5c16747bd"
+              ],
+              "work_package_ids": [
+                "wp_7b60ac076cda4ff1",
+                "wp_11b572fe7d3f466f",
+                "wp_4b831f25186146aa",
+                "wp_de27779ac1454ad9"
+              ],
+              "execution_manifest_ids": [
+                "manifest_5d651346dd864227"
+              ],
+              "execution_run_ids": [
+                "execution_0edd188fa0284d80"
+              ],
+              "manuscript_id": "manuscript_095a925913474da4",
+              "review_ids": [
+                "review_776f402152a44262",
+                "review_961b0c19aa95449b"
+              ],
+              "evidence_ids": [
+                "ev_cdfceeb187cf4956",
+                "ev_f31740d9fb4f48eb",
+                "ev_0d0dc10f3f4943c3",
+                "ev_1b9d472ddc034a05",
+                "ev_071bba1811de45e1",
+                "ev_6edcc7c6eadf4d26",
+                "ev_57e2f67458814d1d",
+                "ev_c3104d9f27a84a0b",
+                "ev_e29363304c1845e6",
+                "ev_4c7325795f9246d9"
+              ],
+              "gate_decision_ids": [
+                "gate_873fc56fde094591",
+                "gate_c2754f01a668429e"
+              ],
+              "handoff": null,
+              "diagnostics": [
+                "Managed LLM refined the structured research scope.",
+                "Network search is disabled; only user-supplied seed papers were processed.",
+                "Registered execution execution_0edd188fa0284d80 finished with status=completed."
+              ],
+              "blockers": [
+                "evidence score 65 is below required 75",
+                "required work and result lineage are not closed loop"
+              ],
+              "last_agent": "reviewer",
+              "updated_at": "2026-08-22T14:34:33.050323Z"
+            },
+            "interrupts": []
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:35:38.518873+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      },
+      {
+        "step_id": "outcome",
+        "status": "validated",
+        "observation": {
+          "output": {
+            "run_id": "run_b33c1d0b69564e6f",
+            "project_id": "md-metal-ductile-damage-pilot",
+            "status": "blocked",
+            "state": {
+              "schema_version": 1,
+              "project_id": "md-metal-ductile-damage-pilot",
+              "run_id": "run_b33c1d0b69564e6f",
+              "idea": "基于分子动力学分析金属韧性损伤中位错演化、空洞形核长大和应力下降的时序关系",
+              "lifecycle_state": "waiting_evidence",
+              "run_status": "blocked",
+              "request_release": false,
+              "search_queries": [
+                "molecular dynamics metal ductile damage dislocation evolution void nucleation stress drop temporal sequence",
+                "MD simulation void nucleation dislocation emission stress-strain curve",
+                "critical dislocation density void nucleation molecular dynamics",
+                "stress drop signal void growth atomistic simulation",
+                "strain rate temperature effect dislocation-void interaction MD"
+              ],
+              "seed_papers": [
+                {
+                  "paper_id": "paper_f46ecbdcf61b4249",
+                  "project_id": "md-metal-ductile-damage-pilot",
+                  "title": "Void growth in bcc metals simulated with molecular dynamics using the Finnis–Sinclair potential",
+                  "abstract": "The process of fracture in ductile metals involves the nucleation, growth, and linking of voids. This process takes place both at the low rates involved in typical engineering applications and at the high rates associated with dynamic fracture processes such as spallation. Here we study the growth of a void in a single crystal at high rates using molecular dynamics (MD) based on Finnis–Sinclair interatomic potentials for the body-centred cubic (bcc) metals V, Nb, Mo, Ta, and W. The use of the Finnis–Sinclair potential enables the study of plasticity associated with void growth at the atomic level at room temperature and strain rates from 109/s down to 106/s and systems as large as 128 million atoms. The atomistic systems are observed to undergo a transition from twinning at the higher end of this range to dislocation flow at the lower end. We analyse the simulations for the specific mechanisms of plasticity associated with void growth as dislocation loops are punched out to accommodate the growing void. We also analyse the process of nucleation and growth of voids in simulations of nanocrystalline Ta expanding at different strain rates. We comment on differences in the plasticity associated with void growth in the bcc metals compared to earlier studies in face-centred cubic (fcc) metals.",
+                  "authors": [
+                    "Robert E. Rudd"
+                  ],
+                  "year": 2009,
+                  "doi": "10.1080/14786430903222529",
+                  "url": "https://doi.org/10.1080/14786430903222529",
+                  "source": "openalex",
+                  "source_record_id": "https://openalex.org/W2014313073",
+                  "full_text_path": null,
+                  "retrieved_at": "2026-08-22T14:34:14.367093Z"
+                },
+                {
+                  "paper_id": "paper_1ee7d9d9c77b4cc0",
+                  "project_id": "md-metal-ductile-damage-pilot",
+                  "title": "Three-dimensional molecular dynamics simulations of void coalescence during dynamic fracture of ductile metals",
+                  "abstract": "Void coalescence and interaction in dynamic fracture of ductile metals have been investigated using three-dimensional strain-controlled multimillion atom molecular dynamics simulations of copper. The correlated growth of two voids during the coalescence process leading to fracture is investigated, both in terms of its onset and the ensuing dynamical interactions. Void interactions are quantified through the rate of reduction of the distance between the voids, through the correlated directional growth of the voids, and through correlated shape evolution of the voids. The critical intervoid ligament distance marking the onset of coalescence is shown to be approximately one void radius based on the quantification measurements used, independent of the initial separation distance between the voids and the strain rate of the expansion of the system. The interaction of the voids is not reflected in the volumetric asymptotic growth rate of the voids, as demonstrated here. Finally, the practice of using a single void and periodic boundary conditions to study coalescence is examined critically and shown to produce results markedly different than the coalescence of a pair of isolated voids.",
+                  "authors": [
+                    "E. Seppälä",
+                    "James Belak",
+                    "Robert E. Rudd"
+                  ],
+                  "year": 2005,
+                  "doi": "10.1103/physrevb.71.064112",
+                  "url": "https://doi.org/10.1103/physrevb.71.064112",
+                  "source": "openalex",
+                  "source_record_id": "https://openalex.org/W2051327578",
+                  "full_text_path": null,
+                  "retrieved_at": "2026-08-22T14:34:14.367093Z"
+                }
+              ],
+              "paper_ids": [
+                "paper_f46ecbdcf61b4249",
+                "paper_1ee7d9d9c77b4cc0"
+              ],
+              "reading_card_ids": [
+                "card_6f9f78819b3d4bd6",
+                "card_0641cd8cedcf480d"
+              ],
+              "innovation_ids": [
+                "innovation_5da405c5c16747bd"
+              ],
+              "work_package_ids": [
+                "wp_7b60ac076cda4ff1",
+                "wp_11b572fe7d3f466f",
+                "wp_4b831f25186146aa",
+                "wp_de27779ac1454ad9"
+              ],
+              "execution_manifest_ids": [
+                "manifest_5d651346dd864227"
+              ],
+              "execution_run_ids": [
+                "execution_0edd188fa0284d80"
+              ],
+              "manuscript_id": "manuscript_095a925913474da4",
+              "review_ids": [
+                "review_776f402152a44262",
+                "review_961b0c19aa95449b"
+              ],
+              "evidence_ids": [
+                "ev_cdfceeb187cf4956",
+                "ev_f31740d9fb4f48eb",
+                "ev_0d0dc10f3f4943c3",
+                "ev_1b9d472ddc034a05",
+                "ev_071bba1811de45e1",
+                "ev_6edcc7c6eadf4d26",
+                "ev_57e2f67458814d1d",
+                "ev_c3104d9f27a84a0b",
+                "ev_e29363304c1845e6",
+                "ev_4c7325795f9246d9"
+              ],
+              "gate_decision_ids": [
+                "gate_873fc56fde094591",
+                "gate_c2754f01a668429e"
+              ],
+              "handoff": null,
+              "diagnostics": [
+                "Managed LLM refined the structured research scope.",
+                "Network search is disabled; only user-supplied seed papers were processed.",
+                "Registered execution execution_0edd188fa0284d80 finished with status=completed."
+              ],
+              "blockers": [
+                "evidence score 65 is below required 75",
+                "required work and result lineage are not closed loop"
+              ],
+              "last_agent": "reviewer",
+              "updated_at": "2026-08-22T14:34:33.050323Z"
+            },
+            "interrupts": []
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:35:38.518873+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      }
+    ],
+    "finding_ids": [],
+    "started_at": "2026-08-22T14:35:38.523387+00:00",
+    "finished_at": "2026-08-22T14:35:38.523387+00:00"
+  },
+  "findings": [],
+  "ledger_records": 31,
+  "ledger_path": "F:\\Codex\\AutoResearch\\evidence\\journeys\\ar005-m08-ledger.sqlite3",
+  "limitations": [
+    "This run covers only the configured HTTP journey.",
+    "No external LLM quality or production write behavior is inferred."
+  ]
+}

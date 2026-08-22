@@ -5,10 +5,10 @@
 
 ## 当前验收结论
 
-- 结论：0.1.0 Foundation Preview 基础验收通过；生产级 P1–P6 与真实论文项目仍未验收
-- 验收范围：严格五 Agent 本地架构、基础纵向工作流、CLI/API、证据门禁、项目文件夹投影和隔离客户旅程
-- 最后检查：2026-08-22（foundation 收口检查）
-- 遗留问题：真实论文 idea/gold corpus/实验、生产数据库、重启幂等、备份恢复、Web/认证和真实投稿均未验收
+- 结论：0.1.0 Foundation 与 AR-005 M08 软件纵切验收通过；生产级 P1–P6 与真实论文/MD 项目仍未验收
+- 验收范围：严格五 Agent 本地架构、M08 RunManifest/执行 lineage、CLI/API、证据门禁、实例化项目和隔离客户旅程
+- 最后检查：2026-08-22（AR-005 收口检查）
+- 遗留问题：许可全文/gold corpus/真实 MD/独立复验、生产数据库、备份恢复、Web/认证和真实投稿均未验收
 
 ## 验收标准
 
@@ -57,7 +57,7 @@
 | A-RUN-007 | 论文搜索多源、去重、版本、撤稿/更正和检索日志完整 | 待检查 | gold queries + 手工标注集 | 无 |
 | A-RUN-008 | 论文读取支持全文 locator、总结、陪读、claim map 和创新候选 | 待检查 | 固定论文集人工盲审 | 无 |
 | A-RUN-009 | 创新候选完成最近似工作和反向检索，不把 UNKNOWN 写成创新 | 待检查 | 已知重复 idea 和反例回归 | 无 |
-| A-RUN-010 | 工作包与 RunManifest 可复核，未执行计划不能变成结果 | 待检查 | fake-run/adversarial + 实际运行测试 | 无 |
+| A-RUN-010 | 工作包与 RunManifest 可复核，未执行计划不能变成结果 | 已通过 | fake-run/adversarial + 实际确定性运行测试 | E-M08-001、E-M08-LIVE-001 |
 | A-RUN-011 | 写作只消费已放行 claim，关键事实/数字/结果证据绑定 100% | 待检查 | manuscript claim-citation audit | 无 |
 | A-RUN-012 | 审核可定向打回并在修订后复验，无自批或改证据放行 | 待检查 | reviewer/gate 权限测试 | 无 |
 | A-RUN-013 | paper/experience/knowledge/user/project/evidence 分区与 ACL 生效 | 待检查 | 跨分区污染和权限负例 | 无 |
@@ -82,6 +82,8 @@
 | E-LIVE-001 | 2026-08-22 | OpenAlex/Crossref/S2 limit=1；受管 DeepSeek JSON connectivity | 部分外部源受限 | OpenAlex/Crossref 成功；S2 HTTPStatusError；LLM call 成功 | 只证明当时边界；不证明检索/生成质量 | `evidence/FOUNDATION_EVIDENCE.md` | 7 天或外部配置变化前 |
 | E-PROJECT-001 | 2026-08-22 | 项目实例化/防覆盖/终态投影测试 | 0 | 同 E-RUN-001 | 子项目 manifest、RUN_INDEX、进度 runtime 区块与稿件路径一致 | `evidence/FOUNDATION_EVIDENCE.md` | 模板或投影代码变化前 |
 | E-COLLAB-001 | 2026-08-22 | VibeCollab check；根/模板 Project-to-Act validate | 0 | AR-001 9/9；两账本 zero issues | 当前 Git 任务、代码、验收和长期账本一致；private sessions disabled | `.ai-team/TASK.md`、`evidence/FOUNDATION_EVIDENCE.md` | TASK 或账本变化前 |
+| E-M08-001 | 2026-08-22 | Ruff；25 tests warnings-as-errors；84% coverage；doctor；CLI register/execute/status；双账本/YAML 校验 | 0 | `0.2.0.dev0`；收口提交后以 Git commit 固化 | 金属韧性损伤 Profile、RunManifest、幂等、hash、失败不产证据、E1/E2 和 workflow Gate 通过 | `evidence/AR005_M08_EVIDENCE.md`、`tests/test_execution_service.py` | 代码/fixture 变化前 |
+| E-M08-LIVE-001 | 2026-08-22 | 受管 GLM/DeepSeek；127.0.0.1:8137；AAWO HTTP journeys | GLM/provider timeout 和 AAWO 15s timeout 如实保留；6 pass | run `run_c3357978832d4b77`、`run_b33c1d0b69564e6f`；报告 hash 见证据文件 | DeepSeek scope 成功；synthetic 执行 completed 但稿件 blocked | `evidence/journeys/ar005-*`、`evidence/AR005_M08_EVIDENCE.md` | 7 天或模型/HTTP 合同变化前 |
 
 ## Gate 记录
 
@@ -89,10 +91,13 @@
 |---|---|---|---|---|---|---|
 | G-P0-001 | 2026-08-21 | P0 规划交付 | 计划书、功能表、根账本、论文项目模板 | PASS | E-PLAN-001、E-TPL-001 | 无豁免 |
 | G-FND-001 | 2026-08-22 | Foundation Preview 本地交付 | 源码、文档、测试、CLI/API、本地客户旅程 | PASS | E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001 | 无豁免；真实论文与生产 Gate 保持未通过 |
+| G-M08-SW-001 | 2026-08-22 | M08 软件纵切 | 领域 Profile、RunManifest、deterministic execution、artifact lineage、synthetic Gate | PASS | E-M08-001、E-M08-LIVE-001 | 无豁免；真实 MD/论文/生产 Gate 保持未通过 |
 
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
+
+- 2026-08-22｜AR-005 M08 软件纵切：25 tests、84% coverage、doctor、CLI、双账本、真实 DeepSeek scope、AAWO 6 pass/1 timeout inconclusive、真实 OpenAlex 题录+synthetic 完整 run 和稿件缺口｜E-M08-001、E-M08-LIVE-001｜G-M08-SW-001 PASS｜遗留：无许可全文/真实 MD/独立复验/生产 executor｜结论：A-RUN-010 软件合同通过；A-RUN-018 真实论文试点仍未通过。
 
 - 2026-08-22｜0.1.0 foundation 收口：18 tests、84% coverage、warnings-as-errors、doctor、四个真实 HTTP 客户旅程、OpenAlex/Crossref 最小 live、S2 受限诊断、受管 LLM 最小 connectivity、子项目运行投影与完整文档｜E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001｜G-FND-001 PASS｜遗留：严格产品 A-RUN-002–020 多数仍需生产级/真实论文证据｜结论：基础架构和功能纵向切片可运行，不可声明真实论文或生产交付完成。
 - 2026-08-21｜P0 收口：计划书、86 项功能表、根/模板 Project-to-Act、模板结构、相对链接、字段、密钥样式和现有底座核验｜E-BASE-001、E-WEB-001、E-PLAN-001、E-TPL-001｜P0 PASS｜遗留：产品运行时全部阶段尚未实现；真实论文试点未开始｜结论：规划交付完成，项目产品不可声明完成。

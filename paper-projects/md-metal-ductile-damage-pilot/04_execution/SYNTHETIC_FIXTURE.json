@@ -1,0 +1,19 @@
+{
+  "material": "fcc-Ni",
+  "temperature_k": 300,
+  "strain_rate_s": 100000000,
+  "loading_mode": "uniaxial_tension",
+  "data_classification": "synthetic_fixture",
+  "source_uri": null,
+  "source_checksum": null,
+  "observations": [
+    {"strain": 0.00, "stress_gpa": 0.0, "dislocation_density_m2": 1000000000000, "void_fraction": 0.000, "centrosymmetry": 0.2},
+    {"strain": 0.02, "stress_gpa": 2.1, "dislocation_density_m2": 2000000000000, "void_fraction": 0.000, "centrosymmetry": 0.3},
+    {"strain": 0.04, "stress_gpa": 4.0, "dislocation_density_m2": 3000000000000, "void_fraction": 0.000, "centrosymmetry": 0.4},
+    {"strain": 0.06, "stress_gpa": 5.5, "dislocation_density_m2": 4000000000000, "void_fraction": 0.001, "centrosymmetry": 0.5},
+    {"strain": 0.08, "stress_gpa": 6.2, "dislocation_density_m2": 5000000000000, "void_fraction": 0.002, "centrosymmetry": 0.6},
+    {"strain": 0.10, "stress_gpa": 5.8, "dislocation_density_m2": 6000000000000, "void_fraction": 0.003, "centrosymmetry": 0.7},
+    {"strain": 0.12, "stress_gpa": 4.5, "dislocation_density_m2": 7000000000000, "void_fraction": 0.004, "centrosymmetry": 0.8},
+    {"strain": 0.14, "stress_gpa": 2.8, "dislocation_density_m2": 8000000000000, "void_fraction": 0.005, "centrosymmetry": 0.9}
+  ]
+}

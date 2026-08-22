@@ -16,6 +16,7 @@ from autoresearch.contracts import (
     PaperQuestion,
     ProjectCreate,
     ResumeRequest,
+    RunManifestCreate,
     RunRequest,
     UserProfileItem,
     WikiPage,
@@ -27,7 +28,7 @@ def create_api(application: AutoResearchApplication | None = None) -> FastAPI:
     runtime = application or AutoResearchApplication()
     app = FastAPI(
         title="AutoResearch API",
-        version="0.1.0",
+        version="0.2.0.dev0",
         description="Evidence-governed five-agent research workflow",
     )
     app.state.runtime = runtime
@@ -56,6 +57,8 @@ def create_api(application: AutoResearchApplication | None = None) -> FastAPI:
             return runtime.run(request)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @app.get("/runs/{run_id}")
     def get_run(run_id: str, include_checkpoint: bool = False):
@@ -115,9 +118,45 @@ def create_api(application: AutoResearchApplication | None = None) -> FastAPI:
         except KeyError as exc:
             raise HTTPException(status_code=404, detail="manuscript not found") from exc
 
+    @app.get("/manuscripts/{manuscript_id}")
+    def get_manuscript(manuscript_id: str):
+        manuscript = runtime.get_manuscript(manuscript_id)
+        if manuscript is None:
+            raise HTTPException(status_code=404, detail="manuscript not found")
+        return manuscript
+
     @app.get("/projects/{project_id}/work-packages")
     def list_work_packages(project_id: str):
         return runtime.execution.list_work_packages(project_id)
+
+    @app.post("/execution/manifests", status_code=201)
+    def create_execution_manifest(request: RunManifestCreate):
+        try:
+            return runtime.create_run_manifest(request)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.get("/projects/{project_id}/execution/manifests")
+    def list_execution_manifests(project_id: str):
+        return runtime.execution.list_manifests(project_id)
+
+    @app.post("/execution/manifests/{manifest_id}/execute")
+    def execute_manifest(manifest_id: str):
+        try:
+            return runtime.execute_manifest(manifest_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="manifest not found") from exc
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/execution/runs/{execution_id}")
+    def get_execution(execution_id: str):
+        result = runtime.execution.get_execution(execution_id)
+        if result is None:
+            raise HTTPException(status_code=404, detail="execution not found")
+        return result
 
     @app.patch("/work-packages/{work_package_id}")
     def update_work_package(work_package_id: str, request: WorkPackageUpdate):

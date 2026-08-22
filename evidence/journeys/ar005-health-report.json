@@ -1,0 +1,121 @@
+{
+  "target": {
+    "adapter_id": "http:autoresearch-ar005",
+    "url": "http://127.0.0.1:8137/health",
+    "method": "GET"
+  },
+  "profile": {
+    "agent_id": "autoresearch-ar005",
+    "adapter_id": "http:autoresearch-ar005",
+    "revision": 1
+  },
+  "journey": {
+    "scenario_id": "ar005.health.five-agent-llm",
+    "goal": "确认当前 listener 是五 Agent AutoResearch 且受管模型已配置",
+    "actor": {
+      "role": "customer_simulation"
+    }
+  },
+  "status": "pass",
+  "run": {
+    "run_id": "run_3629b97419ee4f1c98f3808b0d4bea2a",
+    "scenario_id": "ar005.health.five-agent-llm",
+    "agent_id": "autoresearch-ar005",
+    "profile_revision": 1,
+    "status": "pass",
+    "step_results": [
+      {
+        "step_id": "request",
+        "status": "observed",
+        "observation": {
+          "output": {
+            "ok": true,
+            "version": "0.1.0",
+            "python_profile": "3.12+",
+            "agents": [
+              "orchestrator",
+              "paper_search",
+              "paper_reader",
+              "writer",
+              "reviewer"
+            ],
+            "agent_count": 5,
+            "settings": {
+              "llm_provider": "openai-compatible",
+              "llm_model": "deepseek-v4-flash",
+              "llm_base_url_configured": true,
+              "llm_api_key_configured": true,
+              "network_enabled": false,
+              "db_path": "var\\autoresearch.sqlite3",
+              "checkpoint_path": "var\\checkpoints.sqlite3"
+            },
+            "projects_dir_exists": true,
+            "template_dir_exists": true,
+            "database_ready": true,
+            "checkpoint_database_ready": true,
+            "diagnostic_id": "doctor_72527537ce734804"
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:32:18.503865+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      },
+      {
+        "step_id": "outcome",
+        "status": "validated",
+        "observation": {
+          "output": {
+            "ok": true,
+            "version": "0.1.0",
+            "python_profile": "3.12+",
+            "agents": [
+              "orchestrator",
+              "paper_search",
+              "paper_reader",
+              "writer",
+              "reviewer"
+            ],
+            "agent_count": 5,
+            "settings": {
+              "llm_provider": "openai-compatible",
+              "llm_model": "deepseek-v4-flash",
+              "llm_base_url_configured": true,
+              "llm_api_key_configured": true,
+              "network_enabled": false,
+              "db_path": "var\\autoresearch.sqlite3",
+              "checkpoint_path": "var\\checkpoints.sqlite3"
+            },
+            "projects_dir_exists": true,
+            "template_dir_exists": true,
+            "database_ready": true,
+            "checkpoint_database_ready": true,
+            "diagnostic_id": "doctor_72527537ce734804"
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:32:18.503865+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      }
+    ],
+    "finding_ids": [],
+    "started_at": "2026-08-22T14:32:18.508373+00:00",
+    "finished_at": "2026-08-22T14:32:18.508373+00:00"
+  },
+  "findings": [],
+  "ledger_records": 5,
+  "ledger_path": "F:\\Codex\\AutoResearch\\evidence\\journeys\\ar005-m08-ledger.sqlite3",
+  "limitations": [
+    "This run covers only the configured HTTP journey.",
+    "No external LLM quality or production write behavior is inferred."
+  ]
+}

@@ -15,9 +15,11 @@ from autoresearch.contracts import (
     EvolutionProposal,
     KnowledgePartition,
     ManuscriptRevisionRequest,
+    MetalDamageAnalysisInput,
     PaperRecord,
     ProjectCreate,
     ResumeRequest,
+    RunManifestCreate,
     RunRequest,
 )
 
@@ -81,12 +83,30 @@ def run(
         bool,
         typer.Option("--request-release", help="Pause at the L4 human release gate"),
     ] = False,
+    execution_file: Annotated[
+        Path | None,
+        typer.Option(
+            "--execution-file",
+            exists=True,
+            dir_okay=False,
+            help="JSON object with registered metal-damage observations",
+        ),
+    ] = None,
+    execution_idempotency_key: Annotated[
+        str | None,
+        typer.Option("--execution-idempotency-key"),
+    ] = None,
 ) -> None:
     """Execute from idea until completion, an evidence block, or a human interrupt."""
     seeds: list[PaperRecord] = []
     if seed_file:
         raw_items = json.loads(seed_file.read_text(encoding="utf-8"))
         seeds = [PaperRecord.model_validate({**raw, "project_id": project_id}) for raw in raw_items]
+    execution_input = None
+    if execution_file:
+        execution_input = MetalDamageAnalysisInput.model_validate_json(
+            execution_file.read_text(encoding="utf-8")
+        )
     runtime = AutoResearchApplication()
     try:
         _echo(
@@ -95,10 +115,66 @@ def run(
                     project_id=project_id,
                     idea=idea,
                     seed_papers=seeds,
+                    execution_input=execution_input,
+                    execution_idempotency_key=execution_idempotency_key,
                     request_release=request_release,
                 )
             )
         )
+    finally:
+        runtime.close()
+
+
+@app.command("register-execution")
+def register_execution(
+    project_id: Annotated[str, typer.Argument()],
+    input_file: Annotated[Path, typer.Option("--input-file", exists=True, dir_okay=False)],
+    idempotency_key: Annotated[str, typer.Option("--idempotency-key")],
+    work_package_id: Annotated[str | None, typer.Option("--work-package-id")] = None,
+) -> None:
+    """Register a bounded metal-damage post-processing manifest without running shell code."""
+    input_data = MetalDamageAnalysisInput.model_validate_json(
+        input_file.read_text(encoding="utf-8")
+    )
+    runtime = AutoResearchApplication()
+    try:
+        _echo(
+            runtime.create_run_manifest(
+                RunManifestCreate(
+                    project_id=project_id,
+                    work_package_id=work_package_id,
+                    input_data=input_data,
+                    idempotency_key=idempotency_key,
+                )
+            )
+        )
+    finally:
+        runtime.close()
+
+
+@app.command("execute-manifest")
+def execute_manifest(
+    manifest_id: Annotated[str, typer.Argument()],
+) -> None:
+    """Execute one registered deterministic manifest and emit its structured record."""
+    runtime = AutoResearchApplication()
+    try:
+        _echo(runtime.execute_manifest(manifest_id))
+    finally:
+        runtime.close()
+
+
+@app.command("execution-status")
+def execution_status(
+    execution_id: Annotated[str, typer.Argument()],
+) -> None:
+    """Read a persisted execution record."""
+    runtime = AutoResearchApplication()
+    try:
+        record = runtime.execution.get_execution(execution_id)
+        if record is None:
+            raise typer.BadParameter(f"unknown execution: {execution_id}")
+        _echo(record)
     finally:
         runtime.close()
 

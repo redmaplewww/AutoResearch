@@ -13,7 +13,7 @@
 | P1-01 状态/交接/证据/Gate 合同 | 进行中 | Codex | 基础 schema、单元测试和 fail-closed 已通过；历史迁移待补 | E-RUN-001 | 2026-08-22 |
 | P1-02 最小 LangGraph 父图与五子图 | 进行中 | Codex | SQLite checkpoint/interrupt/resume 已通过；进程重启、分布式幂等待补 | E-RUN-001、E-JOURNEY-001 | 2026-08-22 |
 | P2 论文搜索与读取纵向切片 | 进行中 | Codex | 三连接器、题录、阅读卡、locator、陪读已落地；gold corpus 和人工质量验收待补 | E-RUN-001、E-LIVE-001 | 2026-08-22 |
-| P3 创新挖掘与工作执行 | 进行中 | Codex | hypothesis、反证条件和证据化 WorkPackage 已落地；RunManifest/真实实验待补 | E-RUN-001 | 2026-08-22 |
+| P3 创新挖掘与工作执行 | 进行中 | Codex | AR-005 已补 RunManifest、确定性金属损伤后处理、artifact lineage、幂等和 synthetic 结果门禁；真实 MD 待补 | E-RUN-001、E-M08-001、E-M08-LIVE-001 | 2026-08-22 |
 | P4 写作与审核 | 进行中 | Codex | 缺口稿、版本化修改/润色、L3 审核打回已通过；真实 claim audit 待补 | E-RUN-001、E-JOURNEY-001 | 2026-08-22 |
 | P5 Wiki+Graph、画像与自进化 | 进行中 | Codex | 分区 Wiki/一跳图、画像、经验晋级和 proposal-only 已落地；向量/灰度/回滚待补 | E-RUN-001 | 2026-08-22 |
 | P6 真实端到端试点与 v1.0 | 已规划 | 待指定 | `PROJECT_ACCEPTANCE.md` 全部运行时标准通过 | 无 | 未开始 |
@@ -22,20 +22,24 @@
 
 | 阻塞 | 影响 | 解除条件 | 状态 |
 |---|---|---|---|
-| 尚未提供首个真实论文 idea | 无法建立 gold query、真实阅读集与端到端论文试点 | 用户在 P2 前提供 idea、领域、目标和资源边界 | 不阻塞 P0/P1，阻塞 P2 验收 |
+| 首个 idea 已确定但真实 corpus/MD 输出未提供 | 可建立领域 Profile 和软件纵切，但不能完成真实文献盲审或声明真实金属损伤机理结论 | 为该 idea 提供许可全文和带来源校验的 LAMMPS/MD 轨迹衍生数据 | 不阻塞 AR-005 软件实现；阻塞真实 M16 科研结论验收 |
 | embedding 配置与检索模型未选定 | 无法进行真实向量召回质量评测 | 在取得真实论文 corpus 后按安全配置流程选择并锁定版本 | 不阻塞 foundation；阻塞向量验收 |
 | 目标部署规模未确认 | Neo4j/对象存储/并发容量只能按默认单团队方案规划 | P1 明确本地单机、内网团队或云端部署 | 待决策 |
 
 ## 下一步
 
-1. 由用户提供首个真实论文 idea、领域、目标 venue、可用全文与实验资源边界。
-2. 用真实语料建立 gold query、ReadingCard/locator 人工基准和创新重复反例。
-3. 补 RunManifest、artifact lineage、checkpoint 进程重启和分布式幂等测试。
+1. 完成 AR-005 金属韧性损伤领域 Profile、RunManifest、artifact lineage 和确定性后处理纵切。
+2. 用受管 LLM 和真实本地 HTTP listener 验证该选题的范围深化、执行阻断与 synthetic 边界。
+3. 取得许可全文和真实 MD 输出后建立 gold query、ReadingCard/locator 人工基准与结果复验。
 4. 在生产化前引入 PostgreSQL/pgvector 与可重建图投影，不先扩建无证据 UI。
 
 ## 进度历史
 
 按时间倒序追加：日期、完成事项、证据 ID、遗留问题、下一步和确认来源。不要覆盖旧记录。
+
+- 2026-08-22｜完成 AR-005 M08 金属韧性损伤软件纵切｜新增领域 Profile、RunManifest、确定性后处理、artifact lineage、执行 API/CLI、25 tests、真实受管 DeepSeek scope、6 条 pass/1 条 timeout inconclusive HTTP 旅程和实例化论文 Project-to-Act｜证据：E-M08-001、E-M08-LIVE-001｜遗留：许可全文、真实 MD 数据、独立复验、生产 executor 未完成｜下一步：真实 `md_trajectory_summary` 与人工科研验收｜确认来源：用户本轮指令。
+
+- 2026-08-22｜启动 AR-005 M08 金属韧性损伤研究纵切｜已创建 `codex/ar-005-md-ductile-damage-pilot` 并完整携带 AR-004 参考架构工作区；确定性执行、受管 LLM 和真实 HTTP 旅程进入实现｜证据：待生成 E-M08-001/E-M08-LIVE-001｜遗留：真实许可 corpus 和真实 MD 输出未提供，synthetic fixture 只能验证软件链路｜下一步：实现 RunManifest、后处理器和 lineage 门禁｜确认来源：用户本轮指令。
 
 - 2026-08-22｜按用户反馈将任务拆解入口收敛到模块级｜模块版覆盖 M00–M17，原 122 子任务版本保留为详细附录｜遗留：模块负责人和实际 evidence 尚未填写｜下一步：先分配模块负责人，再只细化当前瓶颈模块｜确认来源：用户本轮反馈。
 

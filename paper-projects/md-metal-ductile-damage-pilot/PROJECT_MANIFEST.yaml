@@ -1,0 +1,23 @@
+schema_version: '1.0'
+project_id: md-metal-ductile-damage-pilot
+slug: md-metal-ductile-damage-pilot
+title: 金属韧性损伤分子动力学机理分析
+owner: Codex
+status: waiting_evidence
+created_at: '2026-08-22'
+language: zh-CN
+target_venue: null
+research_domains:
+- molecular-dynamics
+- metallic-ductile-damage
+- dislocation-and-void-mechanisms
+project_to_act_dir: .project-to-act
+langgraph_thread_id: run_b33c1d0b69564e6f
+database_project_ref: md-metal-ductile-damage-pilot
+object_store_prefix: projects/md-metal-ductile-damage-pilot
+privacy_level: private
+external_publication_enabled: false
+notes:
+- 项目由 AutoResearch 从受控模板实例化。
+- 当前为 AR-005 software pilot；synthetic fixture 不构成真实科研结果。
+- 不得在本文件保存 API key、账号令牌或完整敏感个人信息。

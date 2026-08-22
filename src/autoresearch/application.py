@@ -19,6 +19,7 @@ from autoresearch.config import Settings, get_settings
 from autoresearch.contracts import (
     EvidenceItem,
     EvolutionProposal,
+    ExecutionRecord,
     ExperienceRecord,
     Manuscript,
     ManuscriptRevisionRequest,
@@ -26,6 +27,8 @@ from autoresearch.contracts import (
     ReadingAnswer,
     ResearchState,
     ResumeRequest,
+    RunManifest,
+    RunManifestCreate,
     RunRequest,
     RunStatus,
     UserProfileItem,
@@ -82,7 +85,11 @@ class AutoResearchApplication:
         self.profile = UserProfileService(self.store, self.knowledge)
         self.experiences = ExperienceService(self.store, self.knowledge)
         self.evolution = EvolutionService(self.store)
-        self.execution = ExecutionService(self.store, self.evidence)
+        self.execution = ExecutionService(
+            self.store,
+            self.evidence,
+            self.settings.projects_dir,
+        )
 
         self.orchestrator_agent = OrchestratorAgent(
             self.store,
@@ -134,6 +141,7 @@ class AutoResearchApplication:
             paper_reader=self.paper_reader_agent,
             writer=self.writer_agent,
             reviewer=self.reviewer_agent,
+            execution=self.execution,
             evidence=self.evidence,
             gates=self.gates,
             state_machine=self.state_machine,
@@ -203,6 +211,21 @@ class AutoResearchApplication:
             ],
             run_status=RunStatus.RUNNING,
         )
+        if request.execution_input is not None:
+            manifest = self.execution.create_manifest(
+                RunManifestCreate(
+                    project_id=request.project_id,
+                    research_run_id=state.run_id,
+                    input_data=request.execution_input,
+                    idempotency_key=(
+                        request.execution_idempotency_key
+                        or f"{state.run_id}:metal-damage-v1"
+                    ),
+                )
+            )
+            state = state.model_copy(
+                update={"execution_manifest_ids": [manifest.manifest_id]}
+            )
         config = {"configurable": {"thread_id": state.run_id}}
         self.store.append_event(
             "run.started",
@@ -260,6 +283,12 @@ class AutoResearchApplication:
     def update_work_package(self, work_package_id: str, update: WorkPackageUpdate) -> WorkPackage:
         return self.execution.update_work_package(work_package_id, update)
 
+    def create_run_manifest(self, request: RunManifestCreate) -> RunManifest:
+        return self.execution.create_manifest(request)
+
+    def execute_manifest(self, manifest_id: str) -> ExecutionRecord:
+        return self.execution.execute(manifest_id)
+
     def revise_manuscript(
         self, manuscript_id: str, request: ManuscriptRevisionRequest
     ) -> Manuscript:
@@ -268,6 +297,9 @@ class AutoResearchApplication:
             request.instructions,
             mode=request.mode,
         )
+
+    def get_manuscript(self, manuscript_id: str) -> Manuscript | None:
+        return self.writing.get(manuscript_id)
 
     def answer_paper(self, paper_id: str, question: str) -> ReadingAnswer:
         return self.reader.answer_question(paper_id, question)
@@ -278,7 +310,7 @@ class AutoResearchApplication:
     def doctor(self) -> dict[str, Any]:
         return {
             "ok": True,
-            "version": "0.1.0",
+            "version": "0.2.0.dev0",
             "python_profile": "3.12+",
             "agents": [agent_id.value for agent_id in self.agents],
             "agent_count": len(self.agents),

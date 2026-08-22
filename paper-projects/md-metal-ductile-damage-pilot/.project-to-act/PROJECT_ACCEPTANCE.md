@@ -1,0 +1,43 @@
+# 论文项目验收
+
+## 当前验收结论
+
+- 结论：AR-005 软件 Pilot 通过；真实金属韧性损伤科研项目未验收
+- 验收范围：领域 Profile、受管 LLM、真实 HTTP 边界、RunManifest、deterministic 后处理、artifact lineage、synthetic Gate
+- 最后检查：2026-08-22
+- 遗留问题：许可全文、真实 MD 数据、独立复验、人工 ReadingCard、真实结果稿和本地复现包
+
+## 验收标准
+
+| 标准 ID | 标准 | 状态 | 验证方法 | 证据 ID |
+|---|---|---|---|---|
+| PA-001 | project_id、idea、负责人、范围和软件验收已确认 | 已通过 | manifest/overview/intake + validate | PE-M08-001 |
+| PA-002 | 领域 Profile 含变量、边界和否证条件 | 已通过 | 合同/领域测试 + charter | PE-M08-001 |
+| PA-003 | 受管 LLM 真实调用并保留失败/成功边界 | 已通过 | GLM timeout + DeepSeek observed run | PE-LLM-001 |
+| PA-004 | RunManifest 记录输入/环境/seed/status/hash/lineage | 已通过 | 单元、集成、HTTP 旅程和 artifact 检查 | PE-M08-001、PE-HTTP-001 |
+| PA-005 | 无效序列、重复 key 变更和失败执行不能产生结果证据 | 已通过 | 负例回归 | PE-M08-001 |
+| PA-006 | synthetic fixture 不能关闭论文结果 Gate | 已通过 | 完整 HTTP run + manuscript GET | PE-HTTP-001 |
+| PA-007 | 检索协议与真实论文质量人工验收 | 已阻塞 | gold query、许可全文、人工样本 | 无 |
+| PA-008 | 真实 MD 工作包、运行和结果独立复验 | 已阻塞 | LAMMPS/环境/checksum/复验审计 | 无 |
+| PA-009 | 稿件 claim、数字、图表和引用全绑定真实证据 | 已阻塞 | manuscript claim audit | 无 |
+| PA-010 | 本地交付与复现包完整 | 已阻塞 | delivery checklist | 无 |
+| PA-011 | 外部投稿有 H3 人工批准 | 未检查 | G9 与外部结果审计 | 无 |
+
+## 证据索引
+
+| 证据 ID | 时间 | 方法或命令 | 退出状态 | 版本或文件哈希 | 结果摘要 | 证据位置 | 有效期 |
+|---|---|---|---|---|---|---|---|
+| PE-M08-001 | 2026-08-22 | Ruff、25 tests、manifest/idempotency/hash/失败/完整 workflow 回归 | 0 | 收口提交前补 Git commit；artifact 自带 sha256 | M08 软件纵切通过，synthetic E1 | `tests/test_execution_service.py`、`04_execution/runs/` | 代码或 fixture 变化前 |
+| PE-LLM-001 | 2026-08-22 | 受管 GLM 调用 + 受管 DeepSeek 真实 run + AAWO 读取复核 | GLM timeout；DeepSeek pass | run `run_c3357978832d4b77` | DeepSeek 完成结构化范围；无论文时 blocked | `evidence/journeys/ar005-llm-scope*.json` | 7 天或模型配置变化前 |
+| PE-HTTP-001 | 2026-08-22 | 127.0.0.1:8137 客户旅程，真实题录+synthetic 执行+稿件缺口 | 0 | run `run_b33c1d0b69564e6f` | 执行 completed；稿件 waiting_evidence；6 条 pass、1 条 timeout inconclusive | `evidence/journeys/ar005-*.json`、ledger | HTTP 合同变化前 |
+
+## Gate 记录
+
+| Gate ID | 日期 | Gate | 对象 | 结果 | 证据 ID | 豁免与确认人 |
+|---|---|---|---|---|---|---|
+| PG-SW-001 | 2026-08-22 | 软件 Pilot | 领域 Profile、M08、HTTP/LLM 测试 | PASS | PE-M08-001、PE-LLM-001、PE-HTTP-001 | 无豁免 |
+| PG-G6-001 | 2026-08-22 | 真实结果 | synthetic fixture | REVISE/BLOCKED | PE-HTTP-001 | 无豁免；不得升级 |
+
+## 验收记录
+
+- 2026-08-22｜AR-005 软件 Pilot｜25 tests、真实 DeepSeek scope、AAWO HTTP 旅程、synthetic manifest/执行/稿件阻断均符合合同｜结论：软件纵切通过；真实科研项目仍阻塞于全文与 MD 数据。

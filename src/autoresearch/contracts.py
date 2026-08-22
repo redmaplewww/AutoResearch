@@ -97,6 +97,18 @@ class ClaimStatus(StrEnum):
     REFUTED = "refuted"
 
 
+class DataClassification(StrEnum):
+    SYNTHETIC_FIXTURE = "synthetic_fixture"
+    MD_TRAJECTORY_SUMMARY = "md_trajectory_summary"
+
+
+class ExecutionStatus(StrEnum):
+    PLANNED = "planned"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
 class ArtifactRef(BaseModel):
     artifact_id: str
     kind: str
@@ -264,6 +276,87 @@ class WorkPackageUpdate(BaseModel):
     note: str = Field(default="", max_length=2000)
 
 
+class DuctileDamageObservation(BaseModel):
+    strain: float = Field(ge=0, le=10)
+    stress_gpa: float = Field(ge=-1000, le=1000)
+    dislocation_density_m2: float | None = Field(default=None, ge=0)
+    void_fraction: float | None = Field(default=None, ge=0, le=1)
+    centrosymmetry: float | None = Field(default=None, ge=0)
+
+
+class MetalDamageAnalysisInput(BaseModel):
+    material: str = Field(min_length=1, max_length=120)
+    temperature_k: float = Field(gt=0, le=10000)
+    strain_rate_s: float = Field(gt=0)
+    loading_mode: str = Field(default="uniaxial_tension", max_length=80)
+    data_classification: DataClassification = DataClassification.SYNTHETIC_FIXTURE
+    source_uri: str | None = Field(default=None, max_length=1000)
+    source_checksum: str | None = Field(
+        default=None,
+        pattern=r"^sha256:[0-9a-f]{64}$",
+    )
+    observations: list[DuctileDamageObservation] = Field(min_length=5, max_length=10000)
+
+    @model_validator(mode="after")
+    def real_summary_requires_provenance(self) -> MetalDamageAnalysisInput:
+        if (
+            self.data_classification == DataClassification.MD_TRAJECTORY_SUMMARY
+            and (not self.source_uri or not self.source_checksum)
+        ):
+            raise ValueError(
+                "md_trajectory_summary requires source_uri and a sha256 source_checksum"
+            )
+        return self
+
+
+class RunManifestCreate(BaseModel):
+    project_id: str
+    work_package_id: str | None = None
+    research_run_id: str | None = None
+    profile: str = Field(default="metal_ductile_damage_v1", max_length=120)
+    input_data: MetalDamageAnalysisInput
+    random_seed: int = Field(default=0, ge=0, le=2**31 - 1)
+    parameters: dict[str, float | int | str | bool] = Field(default_factory=dict, max_length=50)
+    idempotency_key: str = Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")
+
+
+class RunManifest(BaseModel):
+    manifest_id: str = Field(default_factory=lambda: new_id("manifest"))
+    project_id: str
+    work_package_id: str | None = None
+    research_run_id: str | None = None
+    profile: str
+    data_classification: DataClassification
+    input_checksum: str
+    source_uri: str | None = None
+    source_checksum: str | None = None
+    random_seed: int
+    parameters: dict[str, float | int | str | bool] = Field(default_factory=dict)
+    environment: dict[str, str] = Field(default_factory=dict)
+    idempotency_key: str
+    status: ExecutionStatus = ExecutionStatus.PLANNED
+    execution_id: str | None = None
+    output_artifacts: list[ArtifactRef] = Field(default_factory=list)
+    validation: list[str] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=utc_now)
+
+
+class ExecutionRecord(BaseModel):
+    execution_id: str = Field(default_factory=lambda: new_id("execution"))
+    manifest_id: str
+    project_id: str
+    status: ExecutionStatus
+    actual_execution: bool = True
+    started_at: datetime = Field(default_factory=utc_now)
+    completed_at: datetime | None = None
+    metrics: dict[str, float | int | str | list[str]] = Field(default_factory=dict)
+    artifact_refs: list[ArtifactRef] = Field(default_factory=list)
+    evidence_ids: list[str] = Field(default_factory=list)
+    validation: list[str] = Field(default_factory=list)
+    error_type: str | None = None
+    error_message: str | None = Field(default=None, max_length=1000)
+
+
 class Manuscript(BaseModel):
     manuscript_id: str = Field(default_factory=lambda: new_id("manuscript"))
     project_id: str
@@ -389,6 +482,8 @@ class ResearchState(BaseModel):
     reading_card_ids: list[str] = Field(default_factory=list)
     innovation_ids: list[str] = Field(default_factory=list)
     work_package_ids: list[str] = Field(default_factory=list)
+    execution_manifest_ids: list[str] = Field(default_factory=list)
+    execution_run_ids: list[str] = Field(default_factory=list)
     manuscript_id: str | None = None
     review_ids: list[str] = Field(default_factory=list)
     evidence_ids: list[str] = Field(default_factory=list)
@@ -404,6 +499,13 @@ class RunRequest(BaseModel):
     project_id: str
     idea: str = Field(min_length=1, max_length=5000)
     seed_papers: list[PaperRecord] = Field(default_factory=list)
+    execution_input: MetalDamageAnalysisInput | None = None
+    execution_idempotency_key: str | None = Field(
+        default=None,
+        min_length=8,
+        max_length=200,
+        pattern=r"^[A-Za-z0-9._:-]+$",
+    )
     request_release: bool = False
 
 
