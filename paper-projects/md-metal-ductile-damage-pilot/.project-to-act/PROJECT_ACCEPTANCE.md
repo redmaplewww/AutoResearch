@@ -31,7 +31,7 @@
 | PE-M08-001 | 2026-08-22 | Ruff、25 tests、manifest/idempotency/hash/失败/完整 workflow 回归 | 0 | 收口提交前补 Git commit；artifact 自带 sha256 | M08 软件纵切通过，synthetic E1 | `tests/test_execution_service.py`、`04_execution/runs/` | 代码或 fixture 变化前 |
 | PE-LLM-001 | 2026-08-22 | 受管 GLM 调用 + 受管 DeepSeek 真实 run + AAWO 读取复核 | GLM timeout；DeepSeek pass | run `run_c3357978832d4b77` | DeepSeek 完成结构化范围；无论文时 blocked | `evidence/journeys/ar005-llm-scope*.json` | 7 天或模型配置变化前 |
 | PE-HTTP-001 | 2026-08-22 | 127.0.0.1:8137 客户旅程，真实题录+synthetic 执行+稿件缺口 | 0 | run `run_b33c1d0b69564e6f` | 执行 completed；稿件 waiting_evidence；6 条 pass、1 条 timeout inconclusive | `evidence/journeys/ar005-*.json`、ledger | HTTP 合同变化前 |
-| PE-WRITE-001 | 2026-08-23 | Writer 领域回归、Ruff、26 tests、doctor、双账本/协作校验、全稿章节/正文长度/占位/synthetic 边界检查 | 0 | 收口提交前补 Git commit | 约 9800 字符、35 个标题、0 个待填写/TODO；后续工作流生成完整框架，真实结果仍明确阻断 | `src/autoresearch/writing_service.py`、`tests/test_execution_service.py`、`05_writing/` | Writer、稿件或研究边界变化前 |
+| PE-WRITE-001 | 2026-08-23 | Writer 领域回归、Ruff、26 tests、doctor、双账本/协作校验、全稿章节/正文长度/占位/synthetic 边界检查 | 0 | implementation commit `4bacb90` | 约 9800 字符、35 个标题、0 个待填写/TODO；后续工作流生成完整框架，真实结果仍明确阻断 | `src/autoresearch/writing_service.py`、`tests/test_execution_service.py`、`05_writing/` | Writer、稿件或研究边界变化前 |
 
 ## Gate 记录
 
