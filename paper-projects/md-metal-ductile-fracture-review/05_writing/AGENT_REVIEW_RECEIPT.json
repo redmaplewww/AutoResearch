@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "started_at": "2026-08-23T15:10:04.436530+00:00",
+  "completed_at": "2026-08-23T15:11:54.645862+00:00",
+  "duration_seconds": 110.209,
+  "workflow": "internal_writer_scientific_review",
+  "checkpoint_provenance": "Plan, draft, and whole-document revision checkpoints originated from earlier live GLM attempts in this acceptance run. Their original API call receipts were not persisted after failed downstream stages; reused stages are marked explicitly.",
+  "llm": {
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "managed_profile": true,
+    "raw_prompt_persisted": false,
+    "raw_response_persisted": false,
+    "stages": [
+      {
+        "stage": "plan",
+        "checkpoint_reused": true,
+        "provider": "openai-compatible",
+        "model": "glm-5.2",
+        "calls": []
+      },
+      {
+        "stage": "draft",
+        "checkpoint_reused": true,
+        "provider": "openai-compatible",
+        "model": "glm-5.2",
+        "calls": []
+      },
+      {
+        "stage": "whole_document_revision",
+        "checkpoint_reused": true,
+        "provider": "openai-compatible",
+        "model": "glm-5.2",
+        "calls": []
+      },
+      {
+        "stage": "coverage_repair",
+        "provider": "openai-compatible",
+        "model": "glm-5.2",
+        "calls": [
+          {
+            "id": "202608232310069561669b59c94343",
+            "usage": {
+              "completion_tokens": 4000,
+              "completion_tokens_details": {
+                "reasoning_tokens": 3981
+              },
+              "prompt_tokens": 9064,
+              "prompt_tokens_details": {
+                "cached_tokens": 896
+              },
+              "total_tokens": 13064
+            }
+          },
+          {
+            "id": "202608232311172ae31825316f49fc",
+            "usage": {
+              "completion_tokens": 2496,
+              "completion_tokens_details": {
+                "reasoning_tokens": 2152
+              },
+              "prompt_tokens": 9083,
+              "prompt_tokens_details": {
+                "cached_tokens": 896
+              },
+              "total_tokens": 11579
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "skill": {
+    "name": "autoresearch-scientific-review",
+    "version": "1.0.0",
+    "sha256": "843f1544a309631922c79adbefc7494207ba2715a1f8d96df2385bc1ab135a9a",
+    "available": true
+  },
+  "retrieval": {
+    "type": "governed_local_public_abstract_corpus",
+    "source_count": 21,
+    "corpus_sha256": "713bc56a7ecd8a593c669779d34320cee687845e85253586dea0ad90d3e8a60c",
+    "baseline_available_during_generation": false
+  },
+  "quality": {
+    "grounding": {
+      "status": "pass",
+      "failures": [],
+      "chinese_characters": 6229,
+      "citation_occurrences": 141,
+      "distinct_sources": 21,
+      "unknown_source_ids": [],
+      "outside_corpus_numbers": [],
+      "placeholders": [],
+      "process_leaks": []
+    },
+    "manuscript": {
+      "status": "pass",
+      "failures": [],
+      "metrics": {
+        "chinese_characters": 6303,
+        "in_text_citation_occurrences": 141,
+        "unique_in_text_citations": 21,
+        "cited_sources": 21,
+        "corpus_sources": 21
+      },
+      "coverage": {
+        "ductile_fracture": true,
+        "md_modeling": true,
+        "void_nucleation": true,
+        "void_growth": true,
+        "void_coalescence": true,
+        "dislocation": true,
+        "twinning": true,
+        "shear_localization": true,
+        "stress_state": true,
+        "strain_rate": true,
+        "temperature": true,
+        "microstructure": true,
+        "multiscale": true,
+        "limitations": true,
+        "future_work": true,
+        "synthesis": true
+      },
+      "missing_coverage": [],
+      "unknown_citations": [],
+      "ignored_crystallographic_directions": [
+        "[100]"
+      ],
+      "placeholders": [],
+      "secret_like_text_present": false
+    }
+  },
+  "artifacts": {
+    "corpus_sha256": "713bc56a7ecd8a593c669779d34320cee687845e85253586dea0ad90d3e8a60c",
+    "manuscript_sha256": "52520d407dd3f7de85760b77ce9456ea8c1065dd3f1f3757348e170e7cbca0b6"
+  }
+}

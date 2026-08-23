@@ -50,8 +50,8 @@
 | F-AG-015 | 论文读取 Agent：claim-evidence map | P0 | 进行中 | F-EG-003 / P2 | 每个关键主张绑定页/节/图/表和 evidence ID | E-RUN-001 |
 | F-AG-016 | 论文读取 Agent：跨论文综合与冲突分析 | P0 | 已规划 | F-KB-007 / P2 | 支持/反驳/不可比/未知分开，来源独立性可见 | 无 |
 | F-AG-017 | 论文读取 Agent：创新候选挖掘 | P0 | 进行中 | F-AG-016 / P3 | 输出最近似工作、区别特征、最小实验、反证条件，不直接宣称创新 | E-RUN-001、E-JOURNEY-001 |
-| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | GLM 应用固定 Nature skill；隔离 STORM 综述链保留研究/提纲/草稿/source map，均不绕过业务 Gate | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001 |
-| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不含人工正文模板；拒绝未知引用/数字/防御性话术，版本与脱敏 receipt 可审计 | E-RUN-001、E-GLM-NATURE-001、E-STORM-REVIEW-001 |
+| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | GLM 应用固定 Nature skill；STORM 与内部 scientific-review 路径保留规划/草稿/source map，均不绕过业务 Gate | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001 |
+| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不含人工正文模板；拒绝未知引用/数字/过程话术；支持全稿修订、最小证据修复与脱敏 receipt | E-RUN-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001 |
 | F-AG-020 | 写作 Agent：引用与目标模板适配 | P1 | 进行中 | F-KB-009 / P4 | AR-007 数字引用与 DOI source map 已通过；BibTeX/CSL 与目标 venue 适配待补 | E-STORM-REVIEW-001 |
 | F-AG-021 | 审核 Agent：证据/方法/创新/结果/引用审核 | P0 | 进行中 | F-EG-004 / P1–P4 | 输出问题等级、依据、回退目标和复验条件；不能修改证据自批 | E-RUN-001 |
 | F-AG-022 | 审核 Agent：定向打回与复验 | P0 | 进行中 | F-WF-004 / P1 | 明确打回阻止前进；修订后按原标准复验并保留历史 | E-RUN-001、E-JOURNEY-001 |
@@ -151,3 +151,4 @@
 - 2026-08-22｜Foundation 纵向切片｜将已落地但尚未满足生产级完成条件的功能更新为“进行中”；F-WF-002（严格五 Agent 父图）和 F-EG-009（证据不足/未闭环/打回 fail-closed）有新鲜证据后标为“已完成”｜原因：代码、测试、真实本地 HTTP 旅程和文档已经交付，但真实论文/gold corpus/生产数据库/灾备仍未验收｜影响：下一阶段从真实文献与执行证据继续，而非重做基础骨架｜证据：E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001｜确认来源：用户本轮构建指令。
 - 2026-08-21｜F-GOV-001–F-QA-010｜建立 AutoResearch 首版功能基线；F-GOV-001/002 已完成规划治理交付，其余产品功能为已规划、未实现｜原因：严格落实用户给定八个研究环节、五 Agent、证据/门禁/状态/交接/工作流/自进化/知识库/画像/Project-to-Act｜影响：后续范围与状态以本文件为准｜证据：E-PLAN-001、E-TPL-001｜确认来源：用户本轮指令。
 - 2026-08-23｜F-AG-001/017/018/019｜接入受管 GLM 与固定 Nature skill，GLM 完成 idea 拆解、创新候选、全工作流写作、修订和 Figure Legends；移除人工正文模板并增加供应链/内容验收｜证据：E-GLM-NATURE-001｜确认来源：用户本轮指令。
+- 2026-08-23｜内部 Writer scientific-review｜F-AG-018/019 增加综述体裁 skill、阶段检查点、组合引用/等值单位/晶向解析、真实 GLM 全稿修订和指定基准盲评；保持五 Agent 与摘要证据边界｜证据：E-AGENT-REVIEW-001｜确认来源：用户本轮指令。

@@ -8,6 +8,7 @@ from typing import Any
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
+from autoresearch.agent_review import AgentReviewService, ScientificReviewSkillLoader
 from autoresearch.agents import (
     OrchestratorAgent,
     PaperReaderAgent,
@@ -65,6 +66,7 @@ class AutoResearchApplication:
         self.handoffs = HandoffService(self.store)
         self.state_machine = StateMachine()
         self.llm = LLMService(self.settings)
+        self.review_writing = AgentReviewService(self.llm)
         self.projects = ProjectService(
             self.settings.projects_dir,
             self.settings.template_dir,
@@ -319,6 +321,7 @@ class AutoResearchApplication:
             "agent_count": len(self.agents),
             "settings": self.settings.safe_summary(),
             "nature_writing_skill": NatureWritingSkillLoader.safe_status(self.settings),
+            "scientific_review_skill": ScientificReviewSkillLoader.safe_status(),
             "projects_dir_exists": Path(self.settings.projects_dir).is_dir(),
             "template_dir_exists": Path(self.settings.template_dir).is_dir(),
             "database_ready": self.settings.db_path.is_file(),

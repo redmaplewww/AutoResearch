@@ -326,7 +326,7 @@ _COVERAGE: dict[str, tuple[str, ...]] = {
     "strain_rate": ("应变率",),
     "temperature": ("温度",),
     "microstructure": ("微结构", "晶界", "晶粒尺寸"),
-    "multiscale": ("多尺度", "连续体"),
+    "multiscale": ("多尺度", "跨尺度", "连续体", "连续介质"),
     "limitations": ("局限", "证据边界"),
     "future_work": ("研究方向", "研究空白", "未来"),
     "synthesis": ("综合判断", "综合来看", "文献共识"),
@@ -346,8 +346,14 @@ def review_quality_report(
     for match in _CITATION.finditer(manuscript):
         value = int(match.group(1))
         prefix = manuscript[max(0, match.start() - 8) : match.start()]
+        suffix = manuscript[match.end() : match.end() + 12]
         if value in {100, 110, 111, 112} and re.search(
             r"(?:沿|晶向|取向|方向|加载于)\s*$", prefix
+        ):
+            crystallographic_directions.append(match.group(0))
+            continue
+        if value in {100, 110, 111, 112} and re.match(
+            r"\s*(?:单轴|晶向|取向|方向)", suffix
         ):
             crystallographic_directions.append(match.group(0))
             continue

@@ -33,6 +33,7 @@
 
 按时间倒序追加：版本号、日期、状态、主要变更、原因、兼容性、证据 ID 和 Gate 结果。
 
+- `0.2.0.dev0`｜2026-08-23｜AR-010 内部 Writer 综述比较链｜项目内 scientific-review skill、受管 GLM 规划/长文/修订、来源门禁、检查点与指定 STORM 基准盲评｜原因：用户要求让内部 Agent 独立写综述并检查质量差距｜兼容性：仍恰好五个业务 Agent；公开摘要级内部稿，不提升全文/投稿 Gate｜证据：E-AGENT-REVIEW-001｜Gate：摘要级 PASS，G8/G9 BLOCKED。
 - `0.2.0.dev0`｜2026-08-23｜AR-007 STORM 摘要级综述链｜固定高 Star STORM、受管 GLM-5.2、21 条公开摘要 corpus、本地双语检索、确定性引用/质量 Gate、完整中文综述和独立 Project-to-Act｜原因：用户要求排除自动优化并实际生成 MD 金属韧性断裂综述｜兼容性：STORM 保持隔离，五 Agent registry/状态机/Gate 不变；外部依赖使用兼容固定版本｜证据：E-STORM-REVIEW-001｜Gate：摘要级本地综述 PASS，全文/投稿 BLOCKED。
 - `0.2.0.dev0`｜2026-08-23｜AR-005 稿件框架更新｜金属韧性损伤 Writer 由占位式草稿升级为领域化完整论述框架，同时保留真实 Results Gate｜原因：用户要求正文可审阅且不能只留占位｜兼容性：Manuscript 合同不变；领域稿新增章节键｜证据：E-WRITE-001｜Gate：框架 PASS，真实论文/MD Gate 未通过。
 - `0.2.0.dev0`｜2026-08-22｜AR-005 开发分支｜金属韧性损伤领域 Profile、RunManifest、确定性后处理、artifact lineage、execution API/CLI、真实 LLM/HTTP Pilot 和实例化 Project-to-Act｜原因：用户要求参考新架构继续完整功能开发并以该领域真实测试｜兼容性：保留 0.1.0 五 Agent/SQLite 合同；新增可选 execution_input 与执行接口｜证据：E-M08-001、E-M08-LIVE-001｜Gate：软件纵切待最终收口，真实论文/MD/生产 Gate 未通过。
