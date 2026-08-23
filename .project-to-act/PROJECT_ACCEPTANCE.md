@@ -5,10 +5,10 @@
 
 ## 当前验收结论
 
-- 结论：0.1.0 Foundation 与 AR-005 M08 软件纵切验收通过；生产级 P1–P6 与真实论文/MD 项目仍未验收
-- 验收范围：严格五 Agent 本地架构、M08 RunManifest/执行 lineage、领域化完整论文框架、CLI/API、证据门禁、实例化项目和隔离客户旅程
+- 结论：0.1.0 Foundation、AR-005 M08 软件纵切与 AR-006 本地研究工作台验收通过；生产级 P1–P6 与真实论文/MD 项目仍未验收
+- 验收范围：严格五 Agent 本地架构、M08 RunManifest/执行 lineage、领域化完整论文框架、CLI/API/Web、证据门禁、实例化项目和隔离客户旅程
 - 最后检查：2026-08-23（AR-005 稿件框架检查）
-- 遗留问题：许可全文/gold corpus/真实 MD/独立复验、生产数据库、备份恢复、Web/认证和真实投稿均未验收
+- 遗留问题：许可全文/gold corpus/真实 MD/独立复验、生产数据库、备份恢复、Web 认证/协作/托管和真实投稿均未验收
 
 ## 验收标准
 
@@ -44,6 +44,7 @@
 | A-FND-013 | 自进化没有自动改源码/策略的执行路径 | 已通过 | proposal-only 状态测试与接口审查 | E-RUN-001 |
 | A-FND-014 | 文档覆盖架构、功能、接口、运维、安全、开发和测试 | 已通过 | 文件清单与链接检查 | E-RUN-001 |
 | A-FND-015 | 金属韧性损伤 Writer 在缺真实结果时仍生成完整论述框架，且不伪造数值 | 已通过 | 领域工作流回归、全稿结构和占位检查 | E-WRITE-001 |
+| A-FND-016 | 本地 Web 工作台覆盖五阶段并准确区分 E0、本地草稿、blocked 与 API 成功 | 已通过 | 前端 lint/typecheck/test/build、真实隔离 HTTP journey、宽屏/移动端浏览器检查 | E-WEBUI-001 |
 
 ### 产品运行时验收标准
 
@@ -86,6 +87,7 @@
 | E-M08-001 | 2026-08-22 | Ruff；25 tests warnings-as-errors；84% coverage；doctor；CLI register/execute/status；双账本/YAML 校验 | 0 | `0.2.0.dev0`；收口提交后以 Git commit 固化 | 金属韧性损伤 Profile、RunManifest、幂等、hash、失败不产证据、E1/E2 和 workflow Gate 通过 | `evidence/AR005_M08_EVIDENCE.md`、`tests/test_execution_service.py` | 代码/fixture 变化前 |
 | E-M08-LIVE-001 | 2026-08-22 | 受管 GLM/DeepSeek；127.0.0.1:8137；AAWO HTTP journeys | GLM/provider timeout 和 AAWO 15s timeout 如实保留；6 pass | run `run_c3357978832d4b77`、`run_b33c1d0b69564e6f`；报告 hash 见证据文件 | DeepSeek scope 成功；synthetic 执行 completed 但稿件 blocked | `evidence/journeys/ar005-*`、`evidence/AR005_M08_EVIDENCE.md` | 7 天或模型/HTTP 合同变化前 |
 | E-WRITE-001 | 2026-08-23 | Ruff；26 tests warnings-as-errors；doctor；根/论文 Project-to-Act validate；repo-task-sync；全稿章节/占位/diff 检查 | 0 | implementation commit `4bacb90` | Writer 生成领域化完整框架；手工稿约 9800 字符、35 个标题、0 个待填写/TODO；synthetic 结果仍阻断 | `src/autoresearch/writing_service.py`、`tests/test_execution_service.py`、论文 `05_writing/` | Writer、稿件或研究边界变化前 |
+| E-WEBUI-001 | 2026-08-23 | Next lint/typecheck/3 tests/build；隔离 FastAPI `/health`+`/projects`+`/runs`；1440×1000/390×844 浏览器布局、交互与溢出检查 | 0 | AR-006 收口提交后以 Git commit 固化 | 五阶段本地 Web 可运行；真实 run blocked/waiting_evidence；宽/移动 0 px 横向溢出；localStorage 不冒充服务端同步 | `evidence/AR006_WEB_EVIDENCE.md`、`evidence/ui/`、`web/` | 前端、HTTP 合同或响应式 CSS 变化前 |
 
 ## Gate 记录
 
@@ -94,11 +96,13 @@
 | G-P0-001 | 2026-08-21 | P0 规划交付 | 计划书、功能表、根账本、论文项目模板 | PASS | E-PLAN-001、E-TPL-001 | 无豁免 |
 | G-FND-001 | 2026-08-22 | Foundation Preview 本地交付 | 源码、文档、测试、CLI/API、本地客户旅程 | PASS | E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001 | 无豁免；真实论文与生产 Gate 保持未通过 |
 | G-M08-SW-001 | 2026-08-22 | M08 软件纵切 | 领域 Profile、RunManifest、deterministic execution、artifact lineage、synthetic Gate | PASS | E-M08-001、E-M08-LIVE-001 | 无豁免；真实 MD/论文/生产 Gate 保持未通过 |
+| G-M13-UI-001 | 2026-08-23 | M13 本地 Web 纵切 | 五阶段工作台、API 边界、本地实时编辑、证据检查器、响应式布局 | PASS | E-WEBUI-001 | 无豁免；认证/协作/生产托管与真实论文 Gate 保持未通过 |
 
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
 
+- 2026-08-23｜AR-006 本地研究工作台：Next.js 16.3.2 lint/typecheck/3 tests/build 通过；隔离 FastAPI 健康连接和 blocked run 通过；宽屏/移动端均无横向溢出，E0 与本地草稿边界可见｜E-WEBUI-001｜G-M13-UI-001 PASS｜遗留：认证、列表/流式事件、协作、生产托管和真实 corpus｜结论：A-FND-016 通过；Web 生产与真实论文验收仍未通过。
 - 2026-08-23｜AR-005 稿件框架：Writer 领域化框架回归、26 tests、Ruff、doctor、双账本和协作校验通过；完整论述稿无待填写/TODO，synthetic 未写成材料结果｜E-WRITE-001｜论文框架 PASS｜遗留：无许可全文/真实 MD/独立复验/图表｜结论：A-FND-015 通过；A-RUN-018 真实论文试点仍未通过。
 - 2026-08-22｜AR-005 M08 软件纵切：25 tests、84% coverage、doctor、CLI、双账本、真实 DeepSeek scope、AAWO 6 pass/1 timeout inconclusive、真实 OpenAlex 题录+synthetic 完整 run 和稿件缺口｜E-M08-001、E-M08-LIVE-001｜G-M08-SW-001 PASS｜遗留：无许可全文/真实 MD/独立复验/生产 executor｜结论：A-RUN-010 软件合同通过；A-RUN-018 真实论文试点仍未通过。
 

@@ -5,8 +5,8 @@
 ## 当前版本
 
 - 版本号：`0.2.0.dev0`
-- 版本代号：M08 Metal Damage Software Pilot
-- 发布状态：本地开发分支包含 M08 金属韧性损伤纵切；不是正式发布，也未完成真实论文验收
+- 版本代号：M08 Metal Damage Pilot + Research Workbench
+- 发布状态：本地开发分支包含 M08 金属韧性损伤纵切和 AR-006 Next.js 研究工作台；不是正式发布，也未完成真实论文、认证或生产验收
 - 兼容性说明：已验证 Python 3.12.10、LangGraph 1.2.11、langgraph-checkpoint-sqlite 3.1.1、Pydantic 2.13.4、FastAPI 0.141.1；SQLite profile 仅承诺本地单进程基础验证。
 - 最后更新：2026-08-23
 
@@ -33,6 +33,7 @@
 
 按时间倒序追加：版本号、日期、状态、主要变更、原因、兼容性、证据 ID 和 Gate 结果。
 
+- `0.2.0.dev0`｜2026-08-23｜AR-006 研究工作台｜新增 Next.js 五阶段 Web、证据脊柱、同源 API、浏览器本地实时编辑、E0/blocked 状态和宽屏/移动端验收｜原因：用户要求完整前端覆盖 idea 到实时修改｜兼容性：FastAPI/Python 合同不变；Node.js/Next.js 为独立前端依赖｜证据：E-WEBUI-001｜Gate：本地 UI 纵切 PASS，认证/协作/真实论文/生产 Gate 未通过。
 - `0.2.0.dev0`｜2026-08-23｜AR-005 稿件框架更新｜金属韧性损伤 Writer 由占位式草稿升级为领域化完整论述框架，同时保留真实 Results Gate｜原因：用户要求正文可审阅且不能只留占位｜兼容性：Manuscript 合同不变；领域稿新增章节键｜证据：E-WRITE-001｜Gate：框架 PASS，真实论文/MD Gate 未通过。
 - `0.2.0.dev0`｜2026-08-22｜AR-005 开发分支｜金属韧性损伤领域 Profile、RunManifest、确定性后处理、artifact lineage、execution API/CLI、真实 LLM/HTTP Pilot 和实例化 Project-to-Act｜原因：用户要求参考新架构继续完整功能开发并以该领域真实测试｜兼容性：保留 0.1.0 五 Agent/SQLite 合同；新增可选 execution_input 与执行接口｜证据：E-M08-001、E-M08-LIVE-001｜Gate：软件纵切待最终收口，真实论文/MD/生产 Gate 未通过。
 

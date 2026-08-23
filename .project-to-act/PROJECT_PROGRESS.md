@@ -16,6 +16,7 @@
 | P3 创新挖掘与工作执行 | 进行中 | Codex | AR-005 已补 RunManifest、确定性金属损伤后处理、artifact lineage、幂等和 synthetic 结果门禁；真实 MD 待补 | E-RUN-001、E-M08-001、E-M08-LIVE-001 | 2026-08-22 |
 | P4 写作与审核 | 进行中 | Codex | 领域化完整论文框架、版本化修改/润色、L3 审核打回已通过；真实 Results 与 claim audit 待补 | E-RUN-001、E-JOURNEY-001、E-WRITE-001 | 2026-08-23 |
 | P5 Wiki+Graph、画像与自进化 | 进行中 | Codex | 分区 Wiki/一跳图、画像、经验晋级和 proposal-only 已落地；向量/灰度/回滚待补 | E-RUN-001 | 2026-08-22 |
+| P5-UI 研究工作台 | 进行中 | Codex | 本地单用户五阶段 Web、真实 API blocked journey、宽屏/移动端和本地自动保存已通过；认证、流式事件、列表 API 与协作待补 | E-WEBUI-001 | 2026-08-23 |
 | P6 真实端到端试点与 v1.0 | 已规划 | 待指定 | `PROJECT_ACCEPTANCE.md` 全部运行时标准通过 | 无 | 未开始 |
 
 ## 阻塞项
@@ -31,12 +32,14 @@
 1. 完成 AR-005 金属韧性损伤领域 Profile、RunManifest、artifact lineage 和确定性后处理纵切。
 2. 用受管 LLM 和真实本地 HTTP listener 验证该选题的范围深化、执行阻断与 synthetic 边界。
 3. 取得许可全文和真实 MD 输出后建立 gold query、ReadingCard/locator 人工基准与结果复验。
-4. 在生产化前引入 PostgreSQL/pgvector 与可重建图投影，不先扩建无证据 UI。
+4. 基于 AR-006 已验证工作台补齐受控论文/稿件/审核列表 API、流式 run 事件和认证；界面继续只投影后端事实。
+5. 在生产化前引入 PostgreSQL/pgvector 与可重建图投影，不用界面完成度代替数据层证据。
 
 ## 进度历史
 
 按时间倒序追加：日期、完成事项、证据 ID、遗留问题、下一步和确认来源。不要覆盖旧记录。
 
+- 2026-08-23｜完成 AR-006 本地研究工作台纵切｜Next.js 16.3.2 五阶段界面、证据脊柱、同源 API、本地稿件自动保存、E0/unresolved/blocked 边界、3 个交互测试和生产构建通过；真实隔离 FastAPI run 返回 blocked/waiting_evidence；1440×1000 与 390×844 均 0 px 横向溢出｜证据：E-WEBUI-001｜遗留：认证、完整列表 API、流式事件、协作与生产托管｜下一步：补平台查询/事件合同和真实 corpus｜确认来源：用户本轮指令。
 - 2026-08-23｜补齐 AR-005 论文框架和 Writer 生成能力｜手工论述稿约 9800 字符、35 个标题且无待填写占位；Writer 对金属韧性损伤选题生成领域化完整章节，缺真实结果时保留论述而非空壳，并继续阻断材料结论；26 tests、Ruff、doctor 和双账本校验通过｜证据：E-WRITE-001｜遗留：全文、真实 MD、图表和 claim audit｜下一步：确认模拟协议并接入真实数据｜确认来源：用户本轮指令。
 - 2026-08-22｜完成 AR-005 M08 金属韧性损伤软件纵切｜新增领域 Profile、RunManifest、确定性后处理、artifact lineage、执行 API/CLI、25 tests、真实受管 DeepSeek scope、6 条 pass/1 条 timeout inconclusive HTTP 旅程和实例化论文 Project-to-Act｜证据：E-M08-001、E-M08-LIVE-001｜遗留：许可全文、真实 MD 数据、独立复验、生产 executor 未完成｜下一步：真实 `md_trajectory_summary` 与人工科研验收｜确认来源：用户本轮指令。
 

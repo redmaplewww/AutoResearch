@@ -26,6 +26,14 @@ AutoResearch 是一个以证据为边界、以项目文件夹为账本的 LangGr
 
     .venv\Scripts\autoresearch.exe serve --host 127.0.0.1 --port 8010
 
+启动研究工作台：
+
+    cd web
+    npm.cmd install
+    npm.cmd run dev
+
+打开 `http://127.0.0.1:3000`。前端通过同源代理调用现有 FastAPI；API 不可达时会进入明确的离线预览，浏览器自动保存不会显示成服务端同步。详见 `docs/WEB_UI.md`。
+
 文档入口：
 
 - docs/AutoResearch_参考架构与功能设计.md：整合开源优秀设计的目标架构、完整功能、来源边界与 M00–M17 映射。
@@ -36,6 +44,7 @@ AutoResearch 是一个以证据为边界、以项目文件夹为账本的 LangGr
 - docs/EVIDENCE_AND_GATES.md：证据等级与 L0–L4 门禁。
 - docs/KNOWLEDGE_AND_EVOLUTION.md：Wiki+Graph、画像、经验与自进化。
 - docs/API.md、docs/OPERATIONS.md、docs/DEVELOPMENT.md：接口、运行和开发。
+- docs/WEB_UI.md：研究工作台、API 边界、五阶段交互和前端验证。
 - docs/AutoResearch_详细计划书.md：完整产品路线。
 - docs/AutoResearch_任务拆解书.md：按模块、依赖、负责人和验收目标分配工作。
 - docs/AutoResearch_任务拆解书_详细版.md：需要继续细化时使用的历史详细拆解附录。

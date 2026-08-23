@@ -33,7 +33,7 @@
 | 经验沉淀 | ExperienceService | 候选、等级、重复次数、双批准晋级 | 自动反例集、跨项目验证和过期降级 |
 | 自进化 | EvolutionService | proposal-only、审核/人工批准状态 | 沙箱回归、canary、自动回滚编排 |
 | 项目管理 | ProjectService | 从模板实例化独立 Project-to-Act 文件夹 | 跨项目仪表盘和归档/迁移工具 |
-| 接口 | CLI + FastAPI | doctor/project/run/resume/evidence/knowledge/profile/evolution | Web UI、认证、多租户限流 |
+| 接口 | CLI + FastAPI + Next.js Web | doctor/project/run/resume/evidence/knowledge/profile/evolution；五阶段研究工作台、证据检查器与本地稿件自动保存 | 认证、多租户限流、论文列表 API 与流式事件 |
 | 审计 | RecordStore | append-only event timeline | WORM 存储、签名审计和外部 SIEM |
 | M08 执行 | metal_ductile_damage_v1 | 输入/来源 hash、幂等、失败记录、结果 artifact、E1/E2 分类 | 容器执行器、远程 worker、独立 grader 和真实 MD Pilot |
 
@@ -45,4 +45,4 @@
 - 自动获取受版权限制全文。
 - 自动投稿、邮件发送或公开发布。
 - PostgreSQL/pgvector/Neo4j 生产部署、HA、备份恢复演练。
-- Web 前端、多租户认证、成本和并发基线。
+- 多租户认证、成本和并发基线；Web 前端当前只验证本地单用户边界，不等于生产部署。

@@ -27,7 +27,7 @@
 | F-GOV-002 | 论文项目文件夹模板与独立账本 | P0 | 已完成 | P0 | 目录 allowlist 完整、模板 `--validate` 通过、占位边界清晰 | E-TPL-001 |
 | F-GOV-003 | 论文项目实例化服务 | P0 | 进行中 | F-GOV-002 / P1 | 从模板创建唯一 project_id，原子写入 manifest/账本，失败可回滚 | E-RUN-001、E-PROJECT-001 |
 | F-GOV-004 | 里程碑到 Project-to-Act 同步 | P1 | 进行中 | F-WF-004 / P4 | 只在范围/里程碑/验收变化时更新，不把逐节点日志写入账本 | E-PROJECT-001 |
-| F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | 入口共享同一权限、schema、状态和 Gate，不出现旁路 | E-RUN-001、E-JOURNEY-001 |
+| F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | 入口共享同一权限、schema、状态和 Gate，不出现旁路 | E-RUN-001、E-JOURNEY-001、E-WEBUI-001 |
 
 ### B. 五 Agent 业务能力
 
@@ -132,7 +132,7 @@
 | F-QA-001 | 固定单元/合同/集成/对抗测试套件 | P0 | 进行中 | 全阶段 | 每个 schema/Gate/状态边有正例和负例，CI 可复现 | E-RUN-001、E-JOURNEY-001 |
 | F-QA-002 | 搜索、阅读、创新、写作 gold corpus | P0 | 已规划 | 真实 idea / P2–P4 | 人工标注集版本化、许可清晰、评测报告可复查 | 无 |
 | F-QA-003 | 端到端真实论文项目验收 | P0 | 已规划 | P6 | 从 idea 到本地稿件完成，证据/Gate/handoff/run 链完整 | 无 |
-| F-QA-004 | 结构化 telemetry 与审计 UI | P1 | 进行中 | F-EG-012 / P6 | 可按 run/node/agent/tool/gate/evidence 查看，不泄露秘密/全文 | E-RUN-001 |
+| F-QA-004 | 结构化 telemetry 与审计 UI | P1 | 进行中 | F-EG-012 / P6 | 可按 run/node/agent/tool/gate/evidence 查看，不泄露秘密/全文 | E-RUN-001、E-WEBUI-001 |
 | F-QA-005 | 备份、恢复、迁移与索引重建 | P0 | 已规划 | P6 | 数据库/对象/图/向量/账本恢复演练通过并校验 hash | 无 |
 | F-QA-006 | 秘密、隐私、ACL、版权和许可检查 | P0 | 进行中 | 全阶段 | secret scan、越权负例、OA/授权策略和删除流程通过 | E-RUN-001、E-LIVE-001 |
 | F-QA-007 | 本地交付与复现包导出 | P1 | 已规划 | P4/P6 | 稿件/引用/图表/代码数据引用/环境/证据索引清单完整 | 无 |
@@ -144,6 +144,7 @@
 
 按时间倒序追加：日期、功能 ID、变化、原因、影响、证据 ID 和确认来源。
 
+- 2026-08-23｜Web 研究工作台｜F-GOV-005/F-QA-004 增加 Next.js 五阶段工作台、证据脊柱、E0/blocked/离线状态、浏览器本地稿件自动保存与 Gate 检查器；状态保持“进行中”，因为认证、完整列表 API、流式事件和生产部署未完成｜证据：E-WEBUI-001｜确认来源：用户本轮指令。
 - 2026-08-23｜领域化 Writer｜F-AG-018/019 增加金属韧性损伤完整研究论证框架，证据不足时不再只输出一行占位稿；synthetic 与真实 Results 的 Gate 不变｜证据：E-WRITE-001｜确认来源：用户本轮指令。
 - 2026-08-22｜M08 金属韧性损伤纵切｜F-EX-002/003/004 继续保持“进行中”，但已增加可运行的 RunManifest、固定 Profile、输入/来源/输出 hash、幂等、失败记录、E1/E2 分类和 synthetic 稿件阻断；未因软件 fixture 将真实实验或通用生产能力标完成｜证据：E-M08-001、E-M08-LIVE-001｜确认来源：用户本轮指令。
 

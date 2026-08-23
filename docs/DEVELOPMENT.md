@@ -8,6 +8,7 @@
 - src/autoresearch/*_service.py：确定性业务服务。
 - configs：Agent、workflow、evidence policy 的可读配置。
 - tests：合同、Gate、知识分区、工作流、API/CLI 测试。
+- web：Next.js 研究工作台、同源 API 代理、浏览器本地草稿和前端测试。
 - paper-projects/_template：论文项目 canonical 模板。
 - .project-to-act：产品级长期治理账本。
 - .ai-team：VibeCollab 当前任务事实源。
@@ -20,6 +21,16 @@
     .venv\Scripts\autoresearch.exe doctor
     node .ai-team/check.mjs --base main
     py -3.12 C:\Users\zzg\.codex\skills\project-to-act\scripts\init_project_management.py --project-root . --validate
+
+前端变更还需运行：
+
+    cd web
+    npm.cmd run lint
+    npm.cmd run typecheck
+    npm.cmd run test
+    npm.cmd run build
+
+并使用真实本地 API 分别检查宽屏与移动端布局、关键交互和横向溢出。
 
 任何“完成”提交都必须同时更新测试、.ai-team/TASK.md 和必要的 Project-to-Act 里程碑。
 
