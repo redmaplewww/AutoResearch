@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
@@ -367,6 +368,117 @@ class Manuscript(BaseModel):
     release_ready: bool = False
     parent_manuscript_id: str | None = None
     revision_note: str | None = None
+    generation_mode: str = "offline_blocked"
+    writing_skill: dict[str, str] | None = None
+    generation_receipt_id: str | None = None
+
+
+class WritingWorkflowBundle(BaseModel):
+    mode: str = Field(
+        pattern=r"^(nature-article|nature-letter|portfolio-article|portfolio-letter)$"
+    )
+    manuscript_brief: str = Field(min_length=80)
+    editorial_blueprint: str = Field(min_length=80)
+    figure_claim_matrix: str = Field(min_length=40)
+    paragraph_map: str = Field(min_length=40)
+    title: str = Field(min_length=5, max_length=300)
+    sections: dict[str, str]
+    issues_to_confirm: list[str] = Field(default_factory=list, max_length=50)
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_llm_shapes(cls, value: Any) -> Any:
+        if not isinstance(value, dict):
+            return value
+        payload = dict(value)
+        aliases = {
+            "manuscriptBrief": "manuscript_brief",
+            "editorialBlueprint": "editorial_blueprint",
+            "figureClaimMatrix": "figure_claim_matrix",
+            "paragraphMap": "paragraph_map",
+            "issuesToConfirm": "issues_to_confirm",
+        }
+        for source, target in aliases.items():
+            if target not in payload and source in payload:
+                payload[target] = payload[source]
+
+        def markdown(value: Any) -> str:
+            if isinstance(value, str):
+                return value.strip()
+            return json.dumps(value, ensure_ascii=False, indent=2)
+
+        for key in (
+            "manuscript_brief",
+            "editorial_blueprint",
+            "figure_claim_matrix",
+            "paragraph_map",
+        ):
+            if key in payload:
+                payload[key] = markdown(payload[key])
+
+        section_aliases = {
+            "摘要": "Summary",
+            "summary paragraph": "Summary",
+            "abstract": "Summary",
+            "引言": "Introduction",
+            "introduction": "Introduction",
+            "结果": "Results",
+            "results": "Results",
+            "讨论": "Discussion",
+            "discussion": "Discussion",
+            "方法": "Methods",
+            "methods": "Methods",
+            "数据可用性": "Data Availability",
+            "data availability": "Data Availability",
+            "代码可用性": "Code Availability",
+            "code availability": "Code Availability",
+            "参考文献": "References",
+            "references": "References",
+        }
+        raw_sections = payload.get("sections")
+        normalized_sections: dict[str, str] = {}
+        if isinstance(raw_sections, dict):
+            for heading, body in raw_sections.items():
+                target = section_aliases.get(str(heading).strip().casefold(), str(heading).strip())
+                normalized_sections[target] = markdown(body)
+        elif isinstance(raw_sections, list):
+            for item in raw_sections:
+                if not isinstance(item, dict):
+                    continue
+                heading = item.get("heading") or item.get("title") or item.get("name")
+                body = item.get("body") or item.get("content") or item.get("text")
+                if heading and body is not None:
+                    target = section_aliases.get(
+                        str(heading).strip().casefold(), str(heading).strip()
+                    )
+                    normalized_sections[target] = markdown(body)
+        if normalized_sections:
+            payload["sections"] = normalized_sections
+
+        raw_issues = payload.get("issues_to_confirm", [])
+        if isinstance(raw_issues, list):
+            payload["issues_to_confirm"] = [markdown(item) for item in raw_issues]
+        return payload
+
+    @model_validator(mode="after")
+    def validate_manuscript_sections(self) -> WritingWorkflowBundle:
+        required = {
+            "Summary",
+            "Introduction",
+            "Results",
+            "Discussion",
+            "Methods",
+            "Data Availability",
+            "Code Availability",
+            "References",
+            "Figure Legends",
+        }
+        missing = sorted(required - set(self.sections))
+        if missing:
+            raise ValueError(f"Nature writing bundle is missing sections: {', '.join(missing)}")
+        if any(not body.strip() for body in self.sections.values()):
+            raise ValueError("Nature writing bundle contains an empty manuscript section")
+        return self
 
 
 class ManuscriptRevisionRequest(BaseModel):

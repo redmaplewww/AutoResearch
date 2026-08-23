@@ -14,7 +14,7 @@
 | P1-02 最小 LangGraph 父图与五子图 | 进行中 | Codex | SQLite checkpoint/interrupt/resume 已通过；进程重启、分布式幂等待补 | E-RUN-001、E-JOURNEY-001 | 2026-08-22 |
 | P2 论文搜索与读取纵向切片 | 进行中 | Codex | 三连接器、题录、阅读卡、locator、陪读已落地；gold corpus 和人工质量验收待补 | E-RUN-001、E-LIVE-001 | 2026-08-22 |
 | P3 创新挖掘与工作执行 | 进行中 | Codex | AR-005 已补 RunManifest、确定性金属损伤后处理、artifact lineage、幂等和 synthetic 结果门禁；真实 MD 待补 | E-RUN-001、E-M08-001、E-M08-LIVE-001 | 2026-08-22 |
-| P4 写作与审核 | 进行中 | Codex | 领域化完整论文框架、版本化修改/润色、L3 审核打回已通过；真实 Results 与 claim audit 待补 | E-RUN-001、E-JOURNEY-001、E-WRITE-001 | 2026-08-23 |
+| P4 写作与审核 | 进行中 | Codex | GLM + 固定 Nature skill 的完整写作工作流、版本化修改、Figure Legends 与 L3 打回已通过；真实 Results 与 claim audit 待补 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001 | 2026-08-23 |
 | P5 Wiki+Graph、画像与自进化 | 进行中 | Codex | 分区 Wiki/一跳图、画像、经验晋级和 proposal-only 已落地；向量/灰度/回滚待补 | E-RUN-001 | 2026-08-22 |
 | P6 真实端到端试点与 v1.0 | 已规划 | 待指定 | `PROJECT_ACCEPTANCE.md` 全部运行时标准通过 | 无 | 未开始 |
 
@@ -48,3 +48,4 @@
 
 - 2026-08-22｜交付 0.1.0 foundation：VibeCollab 管理的严格五 Agent LangGraph、证据/Gate/状态/handoff、三论文连接器、阅读/陪读/创新、工作包、写作/修改/审核、Wiki+Graph、画像、经验、自进化提案、CLI/API 和论文项目运行投影；18 tests、84% coverage、3 个核心 HTTP 旅程与 1 个健康旅程通过｜证据：E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001｜遗留：真实 idea/gold corpus/实验/生产数据库/灾备未验收｜下一步：真实论文试点｜确认来源：用户本轮构建指令。
 - 2026-08-21｜完成 P0：初始化根 Project-to-Act；核验嵌套 DeepReason 候选底座与官方资料；交付详细计划、86 项功能表和论文项目模板；双层账本/结构/链接/字段/秘密扫描通过｜证据：E-BASE-001、E-WEB-001、E-PLAN-001、E-TPL-001｜遗留：产品运行时尚未实现，真实论文 idea 未提供｜下一步：P1 合同与最小父图｜确认来源：用户本轮指令。
+- 2026-08-23｜完成 AR-006 GLM/Nature 写作链｜移除 Writer 人工正文模板；真实 `glm-5.2` 完成 idea 拆解、3 个创新候选、Nature bundle、去防御性修订和 Figure Legends；preflight 0 error/0 warning；真实结果 Gate 保持 blocked｜证据：E-GLM-NATURE-001｜遗留：许可全文、真实 MD、人工科研审核｜下一步：锁定协议并导入真实运行谱系｜确认来源：用户本轮指令。

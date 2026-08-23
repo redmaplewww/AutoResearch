@@ -7,9 +7,9 @@
 | T-000 实例化论文项目 | 已完成 | Codex | manifest、idea、唯一账本和 G0 软件范围有效 | PE-M08-001 | 2026-08-22 |
 | T-010 Idea 拆解与深化 | 进行中 | 总控 Agent | 领域 Profile 与真实 LLM 范围已生成；待科研负责人确认 | PE-LLM-001 | 2026-08-22 |
 | T-020 文献检索与筛选 | 进行中 | 论文搜索 Agent | HTTP Pilot 使用两条真实 OpenAlex 题录；gold query/许可全文待补 | PE-HTTP-001 | 2026-08-22 |
-| T-030 论文读取与创新候选 | 已阻塞 | 论文读取 Agent | 需要许可全文和人工 ReadingCard 基准 | 无 | 2026-08-22 |
+| T-030 论文读取与创新候选 | 进行中 | 论文读取 Agent | 2 张摘要级阅读卡和 3 个 GLM 假设已形成；许可全文、反检索和人工基准待补 | PE-GLM-NATURE-001 | 2026-08-23 |
 | T-040 工作包与研究执行 | 进行中 | Codex/总控 Agent | synthetic 纵切已闭环；真实 MD RunManifest 与复验待补 | PE-M08-001、PE-HTTP-001 | 2026-08-22 |
-| T-050 稿件写作与修改 | 进行中 | 写作 Agent | 完整研究论述稿与结果落位表已生成；真实 Results 和 claim audit 待补 | PE-HTTP-001、PE-WRITE-001 | 2026-08-23 |
+| T-050 稿件写作与修改 | 进行中 | 写作 Agent | GLM/Nature 主稿、四份工作流产物、图注、issues 与 receipt 已生成；真实 Results 和 claim audit 待补 | PE-WRITE-001、PE-GLM-NATURE-001 | 2026-08-23 |
 | T-060 审核与本地交付 | 已阻塞 | 审核 Agent | synthetic 缺口已正确打回；真实 G7/G8 未通过 | PE-HTTP-001 | 2026-08-22 |
 
 ## 阻塞项
@@ -33,14 +33,16 @@
 - 2026-08-22｜AR-005 软件纵切｜真实 DeepSeek 受管模型完成结构化范围深化；首次 GLM 调用 ReadTimeout 被保留为失败证据；五 Agent HTTP 流程使用两条 OpenAlex 题录和 synthetic fixture，执行完成但稿件被正确阻断｜证据：PE-LLM-001、PE-HTTP-001｜遗留：无许可全文和真实 MD 结果｜下一步：真实数据与人工科研确认。
 - 2026-08-22｜项目实例化｜创建独立 Project-to-Act、idea、manifest 和本地项目目录｜证据：PE-M08-001｜下一步：范围与执行纵切。
 
-<!-- autoresearch:runtime:start -->
+<!-- AUTORESEARCH:RUNTIME:BEGIN -->
 ## AutoResearch 运行投影
 
-- 当前 run：run_b33c1d0b69564e6f
+- 当前 run：run_4d6be77cd6b04c0f
 - 运行状态：blocked
 - 生命周期：waiting_evidence
 - 论文/阅读卡：2/2
-- 稿件：manuscript_095a925913474da4
-- 阻塞：evidence score 65 is below required 75；required work and result lineage are not closed loop
+- 稿件：manuscript_4590866d3e944117
+- 最新 GLM/Nature 主稿：manuscript_01fc869ac81b489c
+- 阻塞：required work and result lineage are not closed loop
 - 详细索引：state/RUN_INDEX.jsonl
-<!-- autoresearch:runtime:end -->
+<!-- AUTORESEARCH:RUNTIME:END -->
+- 2026-08-23｜GLM/Nature 完整写作链｜`glm-5.2` 从真实题录/阅读卡/创新候选生成 brief、blueprint、figure-claim matrix、paragraph map、主稿和 Figure Legends；去防御性修订通过；preflight 0 error/0 warning｜证据：PE-GLM-NATURE-001｜遗留：全文、真实 MD 与作者声明｜下一步：科研负责人锁定协议并提供真实谱系。

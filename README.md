@@ -32,6 +32,7 @@ AutoResearch 是一个以证据为边界、以项目文件夹为账本的 LangGr
 - docs/ARCHITECTURE.md：总体架构与五 Agent。
 - docs/FUNCTION_MATRIX.md：基础版功能表与生产边界。
 - docs/M08_METAL_DUCTILE_DAMAGE.md：RunManifest、确定性金属韧性损伤后处理、lineage 与 synthetic Gate。
+- docs/GLM_NATURE_WRITING.md：受管 GLM、固定 Nature skill、完整写作工作流与真实调用证据。
 - docs/WORKFLOW_AND_STATE.md：状态机、handoff、checkpoint/resume。
 - docs/EVIDENCE_AND_GATES.md：证据等级与 L0–L4 门禁。
 - docs/KNOWLEDGE_AND_EVOLUTION.md：Wiki+Graph、画像、经验与自进化。
@@ -42,4 +43,4 @@ AutoResearch 是一个以证据为边界、以项目文件夹为账本的 LangGr
 
 项目治理见 .project-to-act，当前协作任务见 .ai-team/TASK.md。
 
-AR-005 实例化 Pilot 位于 `paper-projects/md-metal-ductile-damage-pilot/`。它包含真实受管 LLM/HTTP 测试证据和明确标注的 synthetic fixture；当前稿件是被 Reviewer 阻断的缺口稿，不是可发布科研结论。
+AR-005 实例化 Pilot 位于 `paper-projects/md-metal-ductile-damage-pilot/`。当前主稿及其 brief、editorial blueprint、figure-claim matrix、paragraph map 和 Figure Legends 由受管 GLM 应用固定 Nature skill 生成；Reviewer 仍会在缺少真实 MD 结果谱系时阻断材料结论与发布。

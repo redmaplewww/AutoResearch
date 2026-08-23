@@ -38,3 +38,4 @@
 
 - `0.1.0`｜2026-08-22｜Foundation Preview｜严格五 Agent、LangGraph/SQLite、证据门禁、检索/阅读/创新/工作包/稿件、Wiki+Graph、画像/经验/提案、CLI/API 和项目运行投影｜原因：用户要求架构和基础功能完整落地｜兼容性：仅经验证的 Python 3.12 本地 profile；旧规划文档无运行时兼容承诺｜证据：E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001｜Gate：G-FND-001 PASS，P1–P6 严格 Gate 未全部通过。
 - `0.1.0-plan`｜2026-08-21｜规划交付完成｜建立规划、功能、项目模板与验收基线｜原因：先固化架构和不可变约束｜兼容性：仅文档，不代表运行时实现｜证据：E-PLAN-001、E-TPL-001｜Gate：G-P0-001 PASS。
+- `0.2.0.dev0`｜2026-08-23｜AR-006 GLM/Nature 写作链｜受管 `glm-5.2`、固定 Nature skill、完整写作中间产物、脱敏 receipt、一次有界修复和防御性语言验收｜原因：用户要求禁止人工代写并保留 Nature 全流程｜兼容性：五 Agent 与 Gate 不变；Manuscript 增加生成元数据，Nature Article 增加 Figure Legends｜证据：E-GLM-NATURE-001｜Gate：软件写作链 PASS，真实 MD/论文 Gate 未通过。

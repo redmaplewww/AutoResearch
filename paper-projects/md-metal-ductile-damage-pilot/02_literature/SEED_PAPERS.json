@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Void growth in bcc metals simulated with molecular dynamics using the Finnis–Sinclair potential",
+    "abstract": "The process of fracture in ductile metals involves the nucleation, growth, and linking of voids. This process takes place both at the low rates involved in typical engineering applications and at the high rates associated with dynamic fracture processes such as spallation. Here we study the growth of a void in a single crystal at high rates using molecular dynamics based on Finnis–Sinclair interatomic potentials for the body-centred cubic metals V, Nb, Mo, Ta, and W. The atomistic systems are observed to undergo a transition from twinning at the higher end of the studied strain-rate range to dislocation flow at the lower end. The simulations analyse plasticity associated with void growth as dislocation loops are punched out to accommodate the growing void, and compare body-centred cubic metals with earlier studies in face-centred cubic metals.",
+    "authors": ["Robert E. Rudd"],
+    "year": 2009,
+    "doi": "10.1080/14786430903222529",
+    "url": "https://doi.org/10.1080/14786430903222529",
+    "source": "openalex",
+    "source_record_id": "https://openalex.org/W2014313073"
+  },
+  {
+    "title": "Three-dimensional molecular dynamics simulations of void coalescence during dynamic fracture of ductile metals",
+    "abstract": "Void coalescence and interaction in dynamic fracture of ductile metals have been investigated using three-dimensional strain-controlled multimillion atom molecular dynamics simulations of copper. The correlated growth of two voids during coalescence is investigated through ligament reduction, directional growth and shape evolution. The critical intervoid ligament distance marking the onset of coalescence is reported as approximately one void radius for the simulated conditions. The study also examines the use of a single void with periodic boundary conditions and reports behavior different from a pair of isolated voids.",
+    "authors": ["E. Seppälä", "James Belak", "Robert E. Rudd"],
+    "year": 2005,
+    "doi": "10.1103/PhysRevB.71.064112",
+    "url": "https://doi.org/10.1103/PhysRevB.71.064112",
+    "source": "openalex",
+    "source_record_id": "https://openalex.org/W2051327578"
+  }
+]

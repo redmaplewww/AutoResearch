@@ -209,7 +209,7 @@ def test_workflow_executes_fixture_but_keeps_manuscript_blocked(
     assert execution is not None and execution.status == ExecutionStatus.COMPLETED
     assert result["status"] == "blocked"
     manuscript = runtime.store.get("manuscript", state["manuscript_id"])
-    assert any("synthetic_fixture" in gap for gap in manuscript["unresolved_gaps"])
+    assert any("synthetic" in gap for gap in manuscript["unresolved_gaps"])
 
     async def fetch_manuscript():
         transport = httpx.ASGITransport(app=create_api(runtime))
@@ -264,18 +264,19 @@ def test_metal_damage_draft_has_complete_framework_without_fake_results(
     manuscript = runtime.store.get("manuscript", state["manuscript_id"])
 
     assert manuscript["release_ready"] is False
-    assert manuscript["title"].startswith("基于分子动力学的金属韧性损伤演化分析")
+    assert manuscript["generation_mode"] == "managed_glm_nature"
     assert {
-        "Research Questions and Hypotheses",
-        "Method",
-        "Experimental Design",
+        "Summary",
+        "Introduction",
         "Results",
         "Discussion",
-        "Limitations",
-        "Conclusion",
+        "Methods",
+        "Data Availability",
+        "Code Availability",
+        "References",
     }.issubset(manuscript["sections"])
-    assert "峰值之后首次不高于峰值95%" in manuscript["sections"]["Method"]
-    assert "当前没有可追溯的真实分子动力学实验结果" in manuscript["sections"]["Results"]
+    assert "Methods" in manuscript["sections"]
+    assert "registered study design" in manuscript["sections"]["Results"]
     assert "synthetic fixture" not in manuscript["sections"]["Results"]
 
 

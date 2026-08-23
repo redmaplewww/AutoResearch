@@ -65,14 +65,17 @@ class OrchestratorAgent:
         llm_scope: dict[str, list[str] | str] | None = None
         if self.llm.available:
             try:
-                result = self.llm.complete_json(
+                response = self.llm.complete_json_result(
                     system=(
-                        "You scope a research idea without claiming novelty or results. Return "
-                        "JSON with search_queries, research_questions, variables, and "
-                        "falsification_tests arrays. Preserve unknowns and physical units."
+                        "Decompose a research idea into an auditable research programme without "
+                        "claiming novelty or results. Return JSON with idea_decomposition, "
+                        "search_queries, research_questions, variables, falsification_tests, "
+                        "literature_questions, and innovation_axes arrays. Preserve unknowns and "
+                        "physical units. Search queries must be suitable for scholarly databases."
                     ),
                     user=state.idea,
                 )
+                result = response.data if response else None
                 candidates = result.get("search_queries", []) if result else []
                 if candidates:
                     queries = list(
@@ -82,13 +85,17 @@ class OrchestratorAgent:
                     llm_scope = {
                         key: [str(item)[:500] for item in result.get(key, [])[:8]]
                         for key in (
+                            "idea_decomposition",
                             "research_questions",
                             "variables",
                             "falsification_tests",
+                            "literature_questions",
+                            "innovation_axes",
                         )
                         if isinstance(result.get(key), list)
                     }
-                    llm_scope["model"] = self.llm.settings.llm_model or "configured-model"
+                    llm_scope["model"] = response.model if response else "configured-model"
+                    llm_scope["provider"] = response.provider if response else "configured-provider"
                 llm_note = "Managed LLM refined the structured research scope."
             except Exception as exc:
                 llm_note = f"LLM query refinement unavailable: {type(exc).__name__}; fallback used."

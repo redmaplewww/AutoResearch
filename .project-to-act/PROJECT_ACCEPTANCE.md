@@ -44,6 +44,7 @@
 | A-FND-013 | 自进化没有自动改源码/策略的执行路径 | 已通过 | proposal-only 状态测试与接口审查 | E-RUN-001 |
 | A-FND-014 | 文档覆盖架构、功能、接口、运维、安全、开发和测试 | 已通过 | 文件清单与链接检查 | E-RUN-001 |
 | A-FND-015 | 金属韧性损伤 Writer 在缺真实结果时仍生成完整论述框架，且不伪造数值 | 已通过 | 领域工作流回归、全稿结构和占位检查 | E-WRITE-001 |
+| A-FND-016 | Writer 使用受管 GLM 与固定 Nature skill，完整保留中间工作流且无人工正文模板 | 已通过 | skill hash 负例、30 tests、真实 GLM receipt、Nature preflight | E-GLM-NATURE-001 |
 
 ### 产品运行时验收标准
 
@@ -86,6 +87,7 @@
 | E-M08-001 | 2026-08-22 | Ruff；25 tests warnings-as-errors；84% coverage；doctor；CLI register/execute/status；双账本/YAML 校验 | 0 | `0.2.0.dev0`；收口提交后以 Git commit 固化 | 金属韧性损伤 Profile、RunManifest、幂等、hash、失败不产证据、E1/E2 和 workflow Gate 通过 | `evidence/AR005_M08_EVIDENCE.md`、`tests/test_execution_service.py` | 代码/fixture 变化前 |
 | E-M08-LIVE-001 | 2026-08-22 | 受管 GLM/DeepSeek；127.0.0.1:8137；AAWO HTTP journeys | GLM/provider timeout 和 AAWO 15s timeout 如实保留；6 pass | run `run_c3357978832d4b77`、`run_b33c1d0b69564e6f`；报告 hash 见证据文件 | DeepSeek scope 成功；synthetic 执行 completed 但稿件 blocked | `evidence/journeys/ar005-*`、`evidence/AR005_M08_EVIDENCE.md` | 7 天或模型/HTTP 合同变化前 |
 | E-WRITE-001 | 2026-08-23 | Ruff；26 tests warnings-as-errors；doctor；根/论文 Project-to-Act validate；repo-task-sync；全稿章节/占位/diff 检查 | 0 | implementation commit `4bacb90` | Writer 生成领域化完整框架；手工稿约 9800 字符、35 个标题、0 个待填写/TODO；synthetic 结果仍阻断 | `src/autoresearch/writing_service.py`、`tests/test_execution_service.py`、论文 `05_writing/` | Writer、稿件或研究边界变化前 |
+| E-GLM-NATURE-001 | 2026-08-23 | `glm-5.2` 真实五 Agent run、Writer、revision、Figure Legends；Nature preflight；30 tests | 0 | skill commit `878fb404...b7`；digest `5c415ba2...b63` | 2 papers/2 cards/3 innovations；主稿与 4 个中间产物生成；preflight 0 error/0 warning/5 notes | `docs/GLM_NATURE_WRITING.md`、论文 `05_writing/`、`tests/test_writing_skill.py` | 模型、skill、Writer 或稿件变化前 |
 
 ## Gate 记录
 
@@ -94,6 +96,7 @@
 | G-P0-001 | 2026-08-21 | P0 规划交付 | 计划书、功能表、根账本、论文项目模板 | PASS | E-PLAN-001、E-TPL-001 | 无豁免 |
 | G-FND-001 | 2026-08-22 | Foundation Preview 本地交付 | 源码、文档、测试、CLI/API、本地客户旅程 | PASS | E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001 | 无豁免；真实论文与生产 Gate 保持未通过 |
 | G-M08-SW-001 | 2026-08-22 | M08 软件纵切 | 领域 Profile、RunManifest、deterministic execution、artifact lineage、synthetic Gate | PASS | E-M08-001、E-M08-LIVE-001 | 无豁免；真实 MD/论文/生产 Gate 保持未通过 |
+| G-AR006-WRITE-001 | 2026-08-23 | GLM/Nature 写作链 | 受管模型、固定 skill、workflow artifacts、clean manuscript、receipt、preflight | PASS | E-GLM-NATURE-001 | 无豁免；真实 Results 与外部发布仍阻断 |
 
 ## 验收记录
 
@@ -104,3 +107,4 @@
 
 - 2026-08-22｜0.1.0 foundation 收口：18 tests、84% coverage、warnings-as-errors、doctor、四个真实 HTTP 客户旅程、OpenAlex/Crossref 最小 live、S2 受限诊断、受管 LLM 最小 connectivity、子项目运行投影与完整文档｜E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001｜G-FND-001 PASS｜遗留：严格产品 A-RUN-002–020 多数仍需生产级/真实论文证据｜结论：基础架构和功能纵向切片可运行，不可声明真实论文或生产交付完成。
 - 2026-08-21｜P0 收口：计划书、86 项功能表、根/模板 Project-to-Act、模板结构、相对链接、字段、密钥样式和现有底座核验｜E-BASE-001、E-WEB-001、E-PLAN-001、E-TPL-001｜P0 PASS｜遗留：产品运行时全部阶段尚未实现；真实论文试点未开始｜结论：规划交付完成，项目产品不可声明完成。
+- 2026-08-23｜AR-006 GLM/Nature：真实 `glm-5.2` 完成 idea/创新/写作/修订/图注；skill hash、内容校验与 30 tests 通过；Nature preflight 0 error/0 warning｜E-GLM-NATURE-001｜软件写作链 PASS｜遗留：许可全文、真实 MD、作者/基金/竞争利益与最终引用样式｜结论：A-FND-016 通过；A-RUN-018 真实结果论文仍未通过。
