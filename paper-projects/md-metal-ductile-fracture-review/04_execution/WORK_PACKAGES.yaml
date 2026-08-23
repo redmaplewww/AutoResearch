@@ -1,0 +1,44 @@
+schema_version: "1.0"
+project_id: "md-metal-ductile-fracture-review"
+work_packages:
+  - work_package_id: "WP-AR007-REVIEW"
+    objective: "Build a traceable public-abstract corpus and generate an internal Chinese review with pinned STORM and managed GLM-5.2."
+    non_goals:
+      - "new MD or experimental results"
+      - "full-text systematic review"
+      - "external submission"
+    input_refs:
+      - "02_literature/REVIEW_CORPUS.json"
+      - "integrations/storm/UPSTREAM.json"
+    output_contract:
+      - "05_writing/MANUSCRIPT_REVIEW.md"
+      - "05_writing/CITATION_SOURCE_MAP.json"
+      - "06_review/QUALITY_REPORT.json"
+    acceptance_checks:
+      - "at least 20 corpus sources"
+      - "all citation indices resolve"
+      - "required topic coverage passes"
+      - "no secret-like text or placeholders"
+    dependencies:
+      - "managed glm-5.2 profile"
+      - "isolated pinned STORM clone"
+    risk_level: "L2"
+    evidence_policy_id: "P1-public-abstract"
+    effort_estimate_and_assumptions: "One bounded local run; public metadata and abstracts only."
+    rollback: "Retain prior artifacts and fail the quality gate; never publish automatically."
+    owner: "Codex"
+    status: "completed"
+required_fields:
+  - work_package_id
+  - objective
+  - non_goals
+  - input_refs
+  - output_contract
+  - acceptance_checks
+  - dependencies
+  - risk_level
+  - evidence_policy_id
+  - effort_estimate_and_assumptions
+  - rollback
+  - owner
+  - status

@@ -22,6 +22,7 @@ var/
 
 # Local reference repository; not part of the AutoResearch source tree
 DeepReason-Agents-Framework/
+.external/
 
 # Editors and OS
 .vscode/

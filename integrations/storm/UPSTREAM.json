@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/stanford-oval/storm",
+  "fixed_commit": "fb951af7744dab086e34962e9bc6fe878e145f83",
+  "license": "MIT",
+  "github_snapshot": {
+    "captured_at": "2026-08-23",
+    "stars": 31109,
+    "forks": 2917
+  },
+  "selection": "High-star retrieval, perspective, outline, and citation-aware long-form report agent; not an automatic experiment-optimization loop.",
+  "local_clone": ".external/storm",
+  "tracked": false,
+  "compatibility_pins": {
+    "dspy-ai": "2.4.9",
+    "litellm": "1.79.3",
+    "openai": "1.109.1",
+    "sentence-transformers": "6.0.0",
+    "transformers": "4.57.6"
+  }
+}

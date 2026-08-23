@@ -1,0 +1,19 @@
+schema_version: "1.0"
+project_id: "md-metal-ductile-fracture-review"
+items:
+  - source_set: "REVIEW_CORPUS.json"
+    source_count: 21
+    status: "summary_draft"
+    evidence_scope: "public_abstract"
+    next_status: "fulltext_ready"
+    note: "All abstracts were read for the local review; authorized full texts and locator-level claim cards remain pending."
+allowed_statuses:
+  - queued
+  - fulltext_ready
+  - structure_extracted
+  - section_reading
+  - summary_draft
+  - claim_map_ready
+  - innovation_scan
+  - reviewed
+  - published_to_paper_library

@@ -5,10 +5,10 @@
 
 ## 当前验收结论
 
-- 结论：0.1.0 Foundation 与 AR-005 M08 软件纵切验收通过；生产级 P1–P6 与真实论文/MD 项目仍未验收
-- 验收范围：严格五 Agent 本地架构、M08 RunManifest/执行 lineage、领域化完整论文框架、CLI/API、证据门禁、实例化项目和隔离客户旅程
-- 最后检查：2026-08-23（AR-005 稿件框架检查）
-- 遗留问题：许可全文/gold corpus/真实 MD/独立复验、生产数据库、备份恢复、Web/认证和真实投稿均未验收
+- 结论：0.1.0 Foundation、AR-005 M08 软件纵切、AR-006 写作链和 AR-007 摘要级综述链验收通过；生产级 P1–P6、全文级论文与真实 MD 项目仍未验收
+- 验收范围：严格五 Agent 本地架构、M08 RunManifest/lineage、受管写作链、固定 STORM + 21 条公开摘要综述、CLI/API、证据门禁和独立论文项目
+- 最后检查：2026-08-23（AR-007 仓库与双账本检查）
+- 遗留问题：授权全文/gold corpus/真实 MD/独立复验、生产数据库、备份恢复、Web/认证和真实投稿均未验收
 
 ## 验收标准
 
@@ -45,6 +45,7 @@
 | A-FND-014 | 文档覆盖架构、功能、接口、运维、安全、开发和测试 | 已通过 | 文件清单与链接检查 | E-RUN-001 |
 | A-FND-015 | 金属韧性损伤 Writer 在缺真实结果时仍生成完整论述框架，且不伪造数值 | 已通过 | 领域工作流回归、全稿结构和占位检查 | E-WRITE-001 |
 | A-FND-016 | Writer 使用受管 GLM 与固定 Nature skill，完整保留中间工作流且无人工正文模板 | 已通过 | skill hash 负例、30 tests、真实 GLM receipt、Nature preflight | E-GLM-NATURE-001 |
+| A-FND-017 | 固定高 Star STORM 可通过受管 GLM-5.2 和受控公开摘要 corpus 生成完整带引综述，且外部工具不进入五 Agent registry | 已通过 | commit/license/Star、真实 receipt、36 tests、引用/主题/秘密 Gate、双账本 | E-STORM-REVIEW-001 |
 
 ### 产品运行时验收标准
 
@@ -88,6 +89,7 @@
 | E-M08-LIVE-001 | 2026-08-22 | 受管 GLM/DeepSeek；127.0.0.1:8137；AAWO HTTP journeys | GLM/provider timeout 和 AAWO 15s timeout 如实保留；6 pass | run `run_c3357978832d4b77`、`run_b33c1d0b69564e6f`；报告 hash 见证据文件 | DeepSeek scope 成功；synthetic 执行 completed 但稿件 blocked | `evidence/journeys/ar005-*`、`evidence/AR005_M08_EVIDENCE.md` | 7 天或模型/HTTP 合同变化前 |
 | E-WRITE-001 | 2026-08-23 | Ruff；26 tests warnings-as-errors；doctor；根/论文 Project-to-Act validate；repo-task-sync；全稿章节/占位/diff 检查 | 0 | implementation commit `4bacb90` | Writer 生成领域化完整框架；手工稿约 9800 字符、35 个标题、0 个待填写/TODO；synthetic 结果仍阻断 | `src/autoresearch/writing_service.py`、`tests/test_execution_service.py`、论文 `05_writing/` | Writer、稿件或研究边界变化前 |
 | E-GLM-NATURE-001 | 2026-08-23 | `glm-5.2` 真实五 Agent run、Writer、revision、Figure Legends；Nature preflight；30 tests | 0 | skill commit `878fb404...b7`；digest `5c415ba2...b63` | 2 papers/2 cards/3 innovations；主稿与 4 个中间产物生成；preflight 0 error/0 warning/5 notes | `docs/GLM_NATURE_WRITING.md`、论文 `05_writing/`、`tests/test_writing_skill.py` | 模型、skill、Writer 或稿件变化前 |
+| E-STORM-REVIEW-001 | 2026-08-23 | GitHub 实时比较与固定 clone；corpus builder；真实 STORM + `glm-5.2`；Ruff；36 tests；doctor；质量/claim 审计；双账本；repo-task-sync | 0（生成器初次因 `[100]` 晶向误报退出 2，修复负例后复验 0） | STORM `fb951af...5f83`；artifact hash 见脱敏 receipt | 21 条摘要；7,300 中文字符；254 次引用/21 来源；15/15 覆盖；0 未知引用；五 Agent 不变；repo check 9/9 valid | `docs/STORM_GLM_REVIEW.md`、`paper-projects/md-metal-ductile-fracture-review/`、`tests/test_storm_review.py` | 上游、模型、corpus、校验器或稿件变化前 |
 
 ## Gate 记录
 
@@ -97,11 +99,13 @@
 | G-FND-001 | 2026-08-22 | Foundation Preview 本地交付 | 源码、文档、测试、CLI/API、本地客户旅程 | PASS | E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001 | 无豁免；真实论文与生产 Gate 保持未通过 |
 | G-M08-SW-001 | 2026-08-22 | M08 软件纵切 | 领域 Profile、RunManifest、deterministic execution、artifact lineage、synthetic Gate | PASS | E-M08-001、E-M08-LIVE-001 | 无豁免；真实 MD/论文/生产 Gate 保持未通过 |
 | G-AR006-WRITE-001 | 2026-08-23 | GLM/Nature 写作链 | 受管模型、固定 skill、workflow artifacts、clean manuscript、receipt、preflight | PASS | E-GLM-NATURE-001 | 无豁免；真实 Results 与外部发布仍阻断 |
+| G-AR007-REVIEW-001 | 2026-08-23 | STORM 摘要级综述链 | 固定上游、受管模型、公开摘要 corpus、中文稿、引用/主题/claim 审计 | PASS（摘要级） | E-STORM-REVIEW-001 | 无豁免；全文 G8 与外部 G9 仍阻断 |
 
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
 
+- 2026-08-23｜AR-007 STORM 摘要级综述：固定 commit/license、21 条公开摘要、真实 GLM-5.2、7,300 中文字符、254 次引用、21 来源、15/15 覆盖、36 tests、Ruff、doctor 与双账本通过；初次 `[100]` 晶向误报及修复过程保留｜E-STORM-REVIEW-001｜G-AR007-REVIEW-001 PASS（摘要级）｜遗留：全文 locator、系统性召回、专家审核、venue/图表｜结论：A-FND-017 通过；A-RUN-018 全文/原创研究试点仍未通过。
 - 2026-08-23｜AR-005 稿件框架：Writer 领域化框架回归、26 tests、Ruff、doctor、双账本和协作校验通过；完整论述稿无待填写/TODO，synthetic 未写成材料结果｜E-WRITE-001｜论文框架 PASS｜遗留：无许可全文/真实 MD/独立复验/图表｜结论：A-FND-015 通过；A-RUN-018 真实论文试点仍未通过。
 - 2026-08-22｜AR-005 M08 软件纵切：25 tests、84% coverage、doctor、CLI、双账本、真实 DeepSeek scope、AAWO 6 pass/1 timeout inconclusive、真实 OpenAlex 题录+synthetic 完整 run 和稿件缺口｜E-M08-001、E-M08-LIVE-001｜G-M08-SW-001 PASS｜遗留：无许可全文/真实 MD/独立复验/生产 executor｜结论：A-RUN-010 软件合同通过；A-RUN-018 真实论文试点仍未通过。
 

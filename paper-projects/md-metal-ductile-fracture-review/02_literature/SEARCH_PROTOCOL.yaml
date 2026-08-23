@@ -1,0 +1,33 @@
+schema_version: "1.0"
+research_question_ref: "01_scope/RESEARCH_CHARTER.md"
+search_version: 1
+sources:
+  - github_live_metadata
+  - crossref
+  - publisher_public_abstract
+  - institutional_repository
+queries:
+  - "molecular dynamics ductile fracture metals void nucleation growth coalescence"
+  - "molecular dynamics dislocation void twinning shear localization metal fracture"
+  - "molecular dynamics stress triaxiality strain rate temperature grain boundary spall"
+date_range: null
+languages:
+  - en
+include_criteria:
+  - "DOI and Crossref bibliographic record are available"
+  - "public abstract directly concerns metallic fracture, void damage, crack, or spall mechanisms"
+  - "source contributes mechanism, control-variable, modeling, review, or multiscale evidence"
+exclude_criteria:
+  - "automatic experiment optimization rather than literature writing"
+  - "duplicate DOI"
+  - "abstract cannot be reliably extracted from a public source"
+  - "non-metallic system without transferable fracture-method evidence"
+dedupe_keys:
+  - doi
+  - title_author_year
+retraction_and_correction_check: true
+retraction_check_boundary: "Crossref update records were checked; absence is not a retraction guarantee"
+open_access_preferred: true
+fulltext_policy: "public_metadata_and_public_abstract_only"
+stop_condition: "at least 20 deduplicated abstracts spanning mechanism, variables, microstructure, dynamics, and multiscale links"
+approved_gate_id: "PG-AR007-G3"
