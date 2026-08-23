@@ -373,6 +373,124 @@ class Manuscript(BaseModel):
     generation_receipt_id: str | None = None
 
 
+class WritingPlanBundle(BaseModel):
+    mode: str = Field(
+        pattern=r"^(nature-article|nature-letter|portfolio-article|portfolio-letter)$"
+    )
+    manuscript_brief: str = Field(min_length=80)
+    editorial_blueprint: str = Field(min_length=80)
+    figure_claim_matrix: str = Field(min_length=40)
+    paragraph_map: str = Field(min_length=40)
+    issues_to_confirm: list[str] = Field(default_factory=list, max_length=50)
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_llm_shapes(cls, value: Any) -> Any:
+        if not isinstance(value, dict):
+            return value
+        payload = dict(value)
+        aliases = {
+            "manuscriptBrief": "manuscript_brief",
+            "editorialBlueprint": "editorial_blueprint",
+            "figureClaimMatrix": "figure_claim_matrix",
+            "paragraphMap": "paragraph_map",
+            "issuesToConfirm": "issues_to_confirm",
+        }
+        for source, target in aliases.items():
+            if target not in payload and source in payload:
+                payload[target] = payload[source]
+        for key in (
+            "manuscript_brief",
+            "editorial_blueprint",
+            "figure_claim_matrix",
+            "paragraph_map",
+        ):
+            if key in payload and not isinstance(payload[key], str):
+                payload[key] = json.dumps(payload[key], ensure_ascii=False, indent=2)
+        raw_issues = payload.get("issues_to_confirm", [])
+        if isinstance(raw_issues, list):
+            payload["issues_to_confirm"] = [
+                item.strip() if isinstance(item, str) else json.dumps(item, ensure_ascii=False)
+                for item in raw_issues
+            ]
+        return payload
+
+
+class ManuscriptProseBundle(BaseModel):
+    title: str = Field(min_length=5, max_length=300)
+    sections: dict[str, str]
+    issues_to_confirm: list[str] = Field(default_factory=list, max_length=50)
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_llm_shapes(cls, value: Any) -> Any:
+        if not isinstance(value, dict):
+            return value
+        payload = dict(value)
+        if "issues_to_confirm" not in payload and "issuesToConfirm" in payload:
+            payload["issues_to_confirm"] = payload["issuesToConfirm"]
+        aliases = {
+            "摘要": "Summary",
+            "summary paragraph": "Summary",
+            "abstract": "Summary",
+            "引言": "Introduction",
+            "introduction": "Introduction",
+            "结果": "Results",
+            "results": "Results",
+            "讨论": "Discussion",
+            "discussion": "Discussion",
+            "方法": "Methods",
+            "methods": "Methods",
+            "数据可用性": "Data Availability",
+            "data availability": "Data Availability",
+            "代码可用性": "Code Availability",
+            "code availability": "Code Availability",
+            "图注": "Figure Legends",
+            "figure legends": "Figure Legends",
+            "参考文献": "References",
+            "references": "References",
+        }
+        raw_sections = payload.get("sections")
+        normalized: dict[str, str] = {}
+        if isinstance(raw_sections, dict):
+            for heading, body in raw_sections.items():
+                target = aliases.get(str(heading).strip().casefold(), str(heading).strip())
+                normalized[target] = (
+                    body.strip()
+                    if isinstance(body, str)
+                    else json.dumps(body, ensure_ascii=False, indent=2)
+                )
+        if normalized:
+            payload["sections"] = normalized
+        raw_issues = payload.get("issues_to_confirm", [])
+        if isinstance(raw_issues, list):
+            payload["issues_to_confirm"] = [
+                item.strip() if isinstance(item, str) else json.dumps(item, ensure_ascii=False)
+                for item in raw_issues
+            ]
+        return payload
+
+    @model_validator(mode="after")
+    def validate_sections(self) -> ManuscriptProseBundle:
+        required = {
+            "Summary",
+            "Introduction",
+            "Results",
+            "Discussion",
+            "Methods",
+            "Data Availability",
+            "Code Availability",
+            "References",
+            "Figure Legends",
+        }
+        missing = sorted(required - set(self.sections))
+        if missing:
+            raise ValueError(f"manuscript prose is missing sections: {', '.join(missing)}")
+        if any(not body.strip() for body in self.sections.values()):
+            raise ValueError("manuscript prose contains an empty section")
+        return self
+
+
 class WritingWorkflowBundle(BaseModel):
     mode: str = Field(
         pattern=r"^(nature-article|nature-letter|portfolio-article|portfolio-letter)$"

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from autoresearch.application import AutoResearchApplication
@@ -99,6 +100,37 @@ def test_abstracts_create_draft_but_final_gate_blocks_result_claims(
     ).read_text(encoding="utf-8")
     assert "synthetic_fixture" not in draft
     assert manuscript["generation_mode"] == "managed_glm_nature"
+    planning_calls = [
+        item["system"]
+        for item in runtime.llm.calls
+        if "only to construct the editorial plan" in item["system"]
+    ]
+    prose_calls = [
+        item["system"]
+        for item in runtime.llm.calls
+        if "drafting the clean manuscript" in item["system"]
+    ]
+    polish_calls = [
+        item["system"]
+        for item in runtime.llm.calls
+        if "separate whole-document prose pass" in item["system"]
+    ]
+    assert len(planning_calls) == 1
+    assert len(prose_calls) == 1
+    assert len(polish_calls) == 1
+    assert "Test editorial architecture contract" in planning_calls[0]
+    assert "Test integrity contract" in planning_calls[0]
+    assert "Test-only Nature writing contract" not in planning_calls[0]
+    planning_input = next(
+        json.loads(item["user"])
+        for item in runtime.llm.calls
+        if "only to construct the editorial plan" in item["system"]
+    )
+    assert "project_terminology_context" in planning_input
+    assert "Test-only Nature writing contract" not in prose_calls[0]
+    assert "AutoResearch Scientific Prose" in prose_calls[0]
+    assert "NATURE SKILL PACKAGE" not in polish_calls[0]
+    assert manuscript["writing_skill"]["workflow"] == "split_plan_then_prose"
 
     answer = runtime.answer_paper(
         state["paper_ids"][0],

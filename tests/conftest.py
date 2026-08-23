@@ -17,8 +17,11 @@ class OfflineTestLLM:
     available = True
     settings = SimpleNamespace(llm_model="glm-offline-test")
 
-    @staticmethod
-    def complete_json_result(*, system: str, user: str) -> LLMJsonResult:
+    def __init__(self):
+        self.calls: list[dict[str, str]] = []
+
+    def complete_json_result(self, *, system: str, user: str) -> LLMJsonResult:
+        self.calls.append({"system": system, "user": user})
         if "idea_decomposition" in system:
             payload = user
             data = {
@@ -52,9 +55,13 @@ class OfflineTestLLM:
         elif "Return JSON with a sections object only" in system:
             payload = json.loads(user)
             data = {"sections": payload["sections"]}
+        elif "separate whole-document prose pass" in system:
+            payload = json.loads(user)
+            data = {"title": payload["title"], "sections": payload["sections"]}
         else:
             payload = json.loads(user)
-            results = payload.get("registered_results", [])
+            source_bundle = payload.get("source_bundle", payload)
+            results = source_bundle.get("registered_results", [])
             result_text = (
                 "\n".join(item["claim"] for item in results)
                 if results
@@ -139,6 +146,11 @@ def runtime(tmp_path: Path):
         skill_dir=tmp_path,
         prompt_text="Test-only Nature writing contract.",
         package_digest="test",
+        prompt_files={
+            "references/modes.md": "Test Nature mode contract.",
+            "references/editorial-architecture.md": "Test editorial architecture contract.",
+            "references/integrity-and-compliance.md": "Test integrity contract.",
+        },
     )
     application.llm = test_llm
     application.orchestrator_agent.llm = test_llm

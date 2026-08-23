@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "model": "glm-5.2",
+  "baseline": {
+    "file": "MANUSCRIPT_BASELINE_AR006.md",
+    "cjk_characters": 5402,
+    "sentences": 155,
+    "sentence_length_mean": 36.27,
+    "sentence_length_stdev": 17.63,
+    "sentence_length_max": 95,
+    "semicolons": 43,
+    "dash_candidates": 13,
+    "selected_terms": {
+      "模块": 21,
+      "预设": 14,
+      "判定规则": 11,
+      "可证伪": 3,
+      "若": 14
+    }
+  },
+  "final": {
+    "file": "MANUSCRIPT_DRAFT.md",
+    "run_id": "run_dbfc2156e4fa4193",
+    "manuscript_id": "manuscript_49715ad55d314f5d",
+    "receipt_id": "writing_receipt_68b300beb7e3407c",
+    "request_count": 3,
+    "total_tokens": 73631,
+    "cjk_characters": 3031,
+    "sentences": 93,
+    "sentence_length_mean": 33.08,
+    "sentence_length_stdev": 19.31,
+    "sentence_length_max": 93,
+    "semicolons": 19,
+    "dash_candidates": 8,
+    "selected_terms": {
+      "模块": 0,
+      "预设": 0,
+      "判定规则": 0,
+      "可证伪": 1,
+      "若": 2
+    }
+  },
+  "diagnosed_causes": [
+    "full_skill_prompt_overload",
+    "planning_language_copied_into_manuscript",
+    "missing_independent_prose_pass",
+    "writing_timeout_too_short",
+    "project_terminology_context_missing"
+  ],
+  "interpretation": "descriptive_evidence_not_authorship_or_quality_probability"
+}

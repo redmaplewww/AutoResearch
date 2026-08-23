@@ -51,7 +51,7 @@ from autoresearch.search_service import PaperSearchService
 from autoresearch.state_machine import StateMachine
 from autoresearch.storage import RecordStore
 from autoresearch.writing_service import WritingService
-from autoresearch.writing_skill import NatureWritingSkillLoader
+from autoresearch.writing_skill import NatureWritingSkillLoader, ScientificProseSkillLoader
 
 
 class AutoResearchApplication:
@@ -78,12 +78,14 @@ class AutoResearchApplication:
         )
         self.reader = PaperReaderService(self.store, self.evidence, self.knowledge, self.llm)
         self.nature_writing_skill = NatureWritingSkillLoader.load(self.settings)
+        self.scientific_prose_skill = ScientificProseSkillLoader.load()
         self.writing = WritingService(
             self.store,
             self.evidence,
             self.settings.projects_dir,
             self.llm,
             self.nature_writing_skill,
+            self.scientific_prose_skill,
         )
         self.profile = UserProfileService(self.store, self.knowledge)
         self.experiences = ExperienceService(self.store, self.knowledge)
@@ -319,6 +321,7 @@ class AutoResearchApplication:
             "agent_count": len(self.agents),
             "settings": self.settings.safe_summary(),
             "nature_writing_skill": NatureWritingSkillLoader.safe_status(self.settings),
+            "scientific_prose_skill": ScientificProseSkillLoader.safe_status(),
             "projects_dir_exists": Path(self.settings.projects_dir).is_dir(),
             "template_dir_exists": Path(self.settings.template_dir).is_dir(),
             "database_ready": self.settings.db_path.is_file(),

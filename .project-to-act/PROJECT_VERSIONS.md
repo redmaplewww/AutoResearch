@@ -33,6 +33,7 @@
 
 按时间倒序追加：版本号、日期、状态、主要变更、原因、兼容性、证据 ID 和 Gate 结果。
 
+- `0.2.0.dev0`｜2026-08-23｜AR-009 写作质量 skill｜固定 Nature skill 改为按需规划，新增项目内科学正文 skill、独立全稿语体 pass、项目术语上下文、360 秒默认超时和真实质量诊断｜原因：用户要求修正现有 skill、重新生成并查明质量下降原因｜兼容性：五 Agent、Gate、Manuscript ID 与运行入口不变；Writer 每次新稿由 1 次扩为 3 次模型请求｜证据：E-WRITE-QUALITY-001｜Gate：写作质量软件链 PASS，真实 MD/论文 Gate 未通过。
 - `0.2.0.dev0`｜2026-08-23｜AR-005 稿件框架更新｜金属韧性损伤 Writer 由占位式草稿升级为领域化完整论述框架，同时保留真实 Results Gate｜原因：用户要求正文可审阅且不能只留占位｜兼容性：Manuscript 合同不变；领域稿新增章节键｜证据：E-WRITE-001｜Gate：框架 PASS，真实论文/MD Gate 未通过。
 - `0.2.0.dev0`｜2026-08-22｜AR-005 开发分支｜金属韧性损伤领域 Profile、RunManifest、确定性后处理、artifact lineage、execution API/CLI、真实 LLM/HTTP Pilot 和实例化 Project-to-Act｜原因：用户要求参考新架构继续完整功能开发并以该领域真实测试｜兼容性：保留 0.1.0 五 Agent/SQLite 合同；新增可选 execution_input 与执行接口｜证据：E-M08-001、E-M08-LIVE-001｜Gate：软件纵切待最终收口，真实论文/MD/生产 Gate 未通过。
 

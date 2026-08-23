@@ -1,36 +1,87 @@
 {
-  "receipt_id": "writing_receipt_1cffc2ec307a4862",
+  "receipt_id": "writing_receipt_68b300beb7e3407c",
   "project_id": "md-metal-ductile-damage-pilot",
-  "created_at": "2026-08-23T04:06:38.268893+00:00",
+  "created_at": "2026-08-23T06:26:32.631769+00:00",
   "provider": "openai-compatible",
   "model": "glm-5.2",
-  "request_count": 1,
+  "request_count": 3,
   "requests": [
     {
-      "id": "202608231202252c2593c28d8c402d",
+      "id": "20260823141543b4da3262c0914955",
       "usage": {
-        "completion_tokens": 20065,
+        "completion_tokens": 11845,
         "completion_tokens_details": {
-          "reasoning_tokens": 13625
+          "reasoning_tokens": 5853
         },
-        "prompt_tokens": 11668,
+        "prompt_tokens": 4545,
         "prompt_tokens_details": {
-          "cached_tokens": 11648
+          "cached_tokens": 2496
         },
-        "total_tokens": 31733
+        "total_tokens": 16390
+      }
+    },
+    {
+      "id": "20260823141815c1110477f37c4a85",
+      "usage": {
+        "completion_tokens": 22653,
+        "completion_tokens_details": {
+          "reasoning_tokens": 19368
+        },
+        "prompt_tokens": 10279,
+        "prompt_tokens_details": {
+          "cached_tokens": 704
+        },
+        "total_tokens": 32932
+      }
+    },
+    {
+      "id": "20260823142313ae99b4f78ef04d23",
+      "usage": {
+        "completion_tokens": 20188,
+        "completion_tokens_details": {
+          "reasoning_tokens": 17414
+        },
+        "prompt_tokens": 4121,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 24309
       }
     }
   ],
   "skill": {
-    "name": "nature-article-writer",
-    "version": "2.0.0",
-    "source_repository": "https://github.com/tristanmanchester/agent-skills",
-    "source_commit": "878fb404593d082084f9ef3999e69af0c54c45b7",
-    "source_path": "nature-article-writer",
-    "license": "NOASSERTION",
-    "mode": "nature-article",
-    "package_digest": "5c415ba24e6258ff5d0094622afcf017e3b7ac1ba6584bb888274362f01ceb63"
+    "name": "autoresearch-scientific-prose",
+    "version": "1.0.0",
+    "mode": "scientific-prose",
+    "package_digest": "a85c180d23c48da943547c190cd7186f1dabe331dfd6157ebd515d3b0418945e",
+    "planning_skill": "nature-article-writer",
+    "planning_skill_version": "2.0.0",
+    "planning_skill_digest": "5c415ba24e6258ff5d0094622afcf017e3b7ac1ba6584bb888274362f01ceb63",
+    "workflow": "split_plan_then_prose"
   },
+  "skills": {
+    "planning": {
+      "name": "nature-article-writer",
+      "version": "2.0.0",
+      "source_repository": "https://github.com/tristanmanchester/agent-skills",
+      "source_commit": "878fb404593d082084f9ef3999e69af0c54c45b7",
+      "source_path": "nature-article-writer",
+      "license": "NOASSERTION",
+      "mode": "nature-article",
+      "package_digest": "5c415ba24e6258ff5d0094622afcf017e3b7ac1ba6584bb888274362f01ceb63"
+    },
+    "prose": {
+      "name": "autoresearch-scientific-prose",
+      "version": "1.0.0",
+      "source_repository": "builtin://AutoResearch",
+      "source_commit": "repository",
+      "source_path": "src/autoresearch/resources/autoresearch_scientific_prose",
+      "license": "Proprietary",
+      "mode": "scientific-prose",
+      "package_digest": "a85c180d23c48da943547c190cd7186f1dabe331dfd6157ebd515d3b0418945e"
+    }
+  },
+  "workflow": "split_plan_then_prose",
   "source_counts": {
     "papers": 2,
     "reading_cards": 2,

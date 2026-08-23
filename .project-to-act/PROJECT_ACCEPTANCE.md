@@ -5,9 +5,9 @@
 
 ## 当前验收结论
 
-- 结论：0.1.0 Foundation 与 AR-005 M08 软件纵切验收通过；生产级 P1–P6 与真实论文/MD 项目仍未验收
-- 验收范围：严格五 Agent 本地架构、M08 RunManifest/执行 lineage、领域化完整论文框架、CLI/API、证据门禁、实例化项目和隔离客户旅程
-- 最后检查：2026-08-23（AR-005 稿件框架检查）
+- 结论：0.1.0 Foundation、AR-005 M08 与 AR-009 三阶段写作质量软件链验收通过；生产级 P1–P6 与真实论文/MD 项目仍未验收
+- 验收范围：严格五 Agent 本地架构、M08 RunManifest/执行 lineage、受管 GLM 三阶段写作、科学正文 skill、质量诊断、CLI/API、证据门禁和实例化项目
+- 最后检查：2026-08-23（AR-009 写作质量复测）
 - 遗留问题：许可全文/gold corpus/真实 MD/独立复验、生产数据库、备份恢复、Web/认证和真实投稿均未验收
 
 ## 验收标准
@@ -45,6 +45,7 @@
 | A-FND-014 | 文档覆盖架构、功能、接口、运维、安全、开发和测试 | 已通过 | 文件清单与链接检查 | E-RUN-001 |
 | A-FND-015 | 金属韧性损伤 Writer 在缺真实结果时仍生成完整论述框架，且不伪造数值 | 已通过 | 领域工作流回归、全稿结构和占位检查 | E-WRITE-001 |
 | A-FND-016 | Writer 使用受管 GLM 与固定 Nature skill，完整保留中间工作流且无人工正文模板 | 已通过 | skill hash 负例、30 tests、真实 GLM receipt、Nature preflight | E-GLM-NATURE-001 |
+| A-FND-017 | Writer 按需分离 Nature 规划、正文生成和全稿语体，并用项目 skill 与同模型消融诊断规划污染 | 已通过 | skill 校验、完整回归、真实三请求 receipt、基线/消融/主稿指标与诊断报告 | E-WRITE-QUALITY-001 |
 
 ### 产品运行时验收标准
 
@@ -88,6 +89,7 @@
 | E-M08-LIVE-001 | 2026-08-22 | 受管 GLM/DeepSeek；127.0.0.1:8137；AAWO HTTP journeys | GLM/provider timeout 和 AAWO 15s timeout 如实保留；6 pass | run `run_c3357978832d4b77`、`run_b33c1d0b69564e6f`；报告 hash 见证据文件 | DeepSeek scope 成功；synthetic 执行 completed 但稿件 blocked | `evidence/journeys/ar005-*`、`evidence/AR005_M08_EVIDENCE.md` | 7 天或模型/HTTP 合同变化前 |
 | E-WRITE-001 | 2026-08-23 | Ruff；26 tests warnings-as-errors；doctor；根/论文 Project-to-Act validate；repo-task-sync；全稿章节/占位/diff 检查 | 0 | implementation commit `4bacb90` | Writer 生成领域化完整框架；手工稿约 9800 字符、35 个标题、0 个待填写/TODO；synthetic 结果仍阻断 | `src/autoresearch/writing_service.py`、`tests/test_execution_service.py`、论文 `05_writing/` | Writer、稿件或研究边界变化前 |
 | E-GLM-NATURE-001 | 2026-08-23 | `glm-5.2` 真实五 Agent run、Writer、revision、Figure Legends；Nature preflight；30 tests | 0 | skill commit `878fb404...b7`；digest `5c415ba2...b63` | 2 papers/2 cards/3 innovations；主稿与 4 个中间产物生成；preflight 0 error/0 warning/5 notes | `docs/GLM_NATURE_WRITING.md`、论文 `05_writing/`、`tests/test_writing_skill.py` | 模型、skill、Writer 或稿件变化前 |
+| E-WRITE-QUALITY-001 | 2026-08-23 | skill-creator validate；Ruff；pytest warnings-as-errors；doctor；`glm-5.2` 三阶段 Writer；双账本与协作校验 | 0 | run `run_dbfc2156e4fa4193`；manuscript `49715ad5...`；receipt `68b300be...`；prose digest `a85c180d...` | 完整 Nature 提示 44,688→按需约 11,349 字符；3 请求/73,631 tokens；规划污染消融与主稿对照保留；术语后置修正仅离线验证 | `05_writing/WRITING_QUALITY_DIAGNOSIS.md`、`05_writing/WRITING_QUALITY_REPORT.json`、`src/autoresearch/resources/autoresearch_scientific_prose/` | 模型、skill、Writer、术语或稿件变化前 |
 
 ## Gate 记录
 
@@ -97,11 +99,13 @@
 | G-FND-001 | 2026-08-22 | Foundation Preview 本地交付 | 源码、文档、测试、CLI/API、本地客户旅程 | PASS | E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001 | 无豁免；真实论文与生产 Gate 保持未通过 |
 | G-M08-SW-001 | 2026-08-22 | M08 软件纵切 | 领域 Profile、RunManifest、deterministic execution、artifact lineage、synthetic Gate | PASS | E-M08-001、E-M08-LIVE-001 | 无豁免；真实 MD/论文/生产 Gate 保持未通过 |
 | G-AR006-WRITE-001 | 2026-08-23 | GLM/Nature 写作链 | 受管模型、固定 skill、workflow artifacts、clean manuscript、receipt、preflight | PASS | E-GLM-NATURE-001 | 无豁免；真实 Results 与外部发布仍阻断 |
+| G-AR009-PROSE-001 | 2026-08-23 | 三阶段写作质量链 | Nature 按需规划、项目 prose skill、独立全稿 pass、真实 receipt 与诊断 | PASS | E-WRITE-QUALITY-001 | 无豁免；术语后置修正未冒充真实重生成，真实 Results 与外部发布仍阻断 |
 
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
 
+- 2026-08-23｜AR-009 写作质量：项目 prose skill、三阶段 Writer、真实 `glm-5.2` 3 请求/73,631 tokens、基线/消融/新稿对照和根因报告通过；完整回归与治理检查见 E-WRITE-QUALITY-001｜E-WRITE-QUALITY-001｜G-AR009-PROSE-001 PASS｜遗留：现有实测稿术语仍为“空穴”，术语上下文修正只做了离线回归；无真实 MD/许可全文｜结论：A-FND-017 通过；A-RUN-018 真实结果论文仍未通过。
 - 2026-08-23｜AR-005 稿件框架：Writer 领域化框架回归、26 tests、Ruff、doctor、双账本和协作校验通过；完整论述稿无待填写/TODO，synthetic 未写成材料结果｜E-WRITE-001｜论文框架 PASS｜遗留：无许可全文/真实 MD/独立复验/图表｜结论：A-FND-015 通过；A-RUN-018 真实论文试点仍未通过。
 - 2026-08-22｜AR-005 M08 软件纵切：25 tests、84% coverage、doctor、CLI、双账本、真实 DeepSeek scope、AAWO 6 pass/1 timeout inconclusive、真实 OpenAlex 题录+synthetic 完整 run 和稿件缺口｜E-M08-001、E-M08-LIVE-001｜G-M08-SW-001 PASS｜遗留：无许可全文/真实 MD/独立复验/生产 executor｜结论：A-RUN-010 软件合同通过；A-RUN-018 真实论文试点仍未通过。
 

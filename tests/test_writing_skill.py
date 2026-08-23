@@ -8,7 +8,11 @@ import pytest
 
 from autoresearch.config import Settings
 from autoresearch.contracts import WritingWorkflowBundle
-from autoresearch.writing_skill import NatureWritingSkillLoader, WritingSkillError
+from autoresearch.writing_skill import (
+    NatureWritingSkillLoader,
+    ScientificProseSkillLoader,
+    WritingSkillError,
+)
 
 
 def _digest(data: bytes) -> str:
@@ -56,6 +60,7 @@ def test_loader_builds_prompt_only_from_pinned_files(tmp_path: Path):
     assert context.mode == "nature-article"
     assert "complete editorial workflow" in context.prompt_text
     assert "references/modes.md" in context.prompt_text
+    assert "nature-article" in context.select_prompt("references/modes.md")
     assert context.safe_summary()["license"] == "NOASSERTION"
     assert "prompt_text" not in context.safe_summary()
 
@@ -66,6 +71,16 @@ def test_loader_fails_closed_when_a_pinned_file_changes(tmp_path: Path):
 
     with pytest.raises(WritingSkillError, match="checksum mismatch"):
         NatureWritingSkillLoader.load(settings, manifest_path=manifest_path)
+
+
+def test_bundled_scientific_prose_skill_is_loadable_and_safe_to_report():
+    context = ScientificProseSkillLoader.load()
+
+    assert context.name == "autoresearch-scientific-prose"
+    assert context.mode == "scientific-prose"
+    assert "Separate architecture from prose" in context.prompt_text
+    assert "prompt_text" not in context.safe_summary()
+    assert ScientificProseSkillLoader.safe_status()["available"] is True
 
 
 def test_workflow_bundle_normalizes_common_glm_json_shapes():

@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = Field(default=None, alias="LLM_API_KEY")
     llm_base_url: str | None = Field(default=None, alias="LLM_BASE_URL")
     llm_model: str | None = Field(default=None, alias="LLM_MODEL")
-    llm_timeout_seconds: float = Field(default=180, alias="LLM_TIMEOUT_SECONDS")
+    llm_timeout_seconds: float = Field(default=360, alias="LLM_TIMEOUT_SECONDS")
     nature_writing_skill_dir: Path | None = Field(
         default=None,
         alias="AUTORESEARCH_NATURE_WRITING_SKILL_DIR",

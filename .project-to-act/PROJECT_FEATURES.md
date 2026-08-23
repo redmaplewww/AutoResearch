@@ -50,8 +50,8 @@
 | F-AG-015 | 论文读取 Agent：claim-evidence map | P0 | 进行中 | F-EG-003 / P2 | 每个关键主张绑定页/节/图/表和 evidence ID | E-RUN-001 |
 | F-AG-016 | 论文读取 Agent：跨论文综合与冲突分析 | P0 | 已规划 | F-KB-007 / P2 | 支持/反驳/不可比/未知分开，来源独立性可见 | 无 |
 | F-AG-017 | 论文读取 Agent：创新候选挖掘 | P0 | 进行中 | F-AG-016 / P3 | 输出最近似工作、区别特征、最小实验、反证条件，不直接宣称创新 | E-RUN-001、E-JOURNEY-001 |
-| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | GLM 应用固定 Nature skill，保留 brief/blueprint/figure-claim/paragraph map 与独立 issues | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001 |
-| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不含人工正文模板；拒绝未知引用/数字/防御性话术，版本与脱敏 receipt 可审计 | E-RUN-001、E-GLM-NATURE-001 |
+| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | 固定 Nature skill 按需生成规划，保留 brief/blueprint/figure-claim/paragraph map 与独立 issues | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-WRITE-QUALITY-001 |
+| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 项目 prose skill 生成正文并做无规划上下文全稿 pass；拒绝未知引用/数字/过程话术，版本与脱敏 receipt 可审计 | E-RUN-001、E-GLM-NATURE-001、E-WRITE-QUALITY-001 |
 | F-AG-020 | 写作 Agent：引用与目标模板适配 | P1 | 已规划 | F-KB-009 / P4 | BibTeX/CSL 与正文引用双向一致，引用均可解析 | 无 |
 | F-AG-021 | 审核 Agent：证据/方法/创新/结果/引用审核 | P0 | 进行中 | F-EG-004 / P1–P4 | 输出问题等级、依据、回退目标和复验条件；不能修改证据自批 | E-RUN-001 |
 | F-AG-022 | 审核 Agent：定向打回与复验 | P0 | 进行中 | F-WF-004 / P1 | 明确打回阻止前进；修订后按原标准复验并保留历史 | E-RUN-001、E-JOURNEY-001 |
@@ -144,6 +144,7 @@
 
 按时间倒序追加：日期、功能 ID、变化、原因、影响、证据 ID 和确认来源。
 
+- 2026-08-23｜F-AG-018/019｜新增 `autoresearch-scientific-prose` skill；把 Nature 规划、正文和全稿语体分为三次受管 GLM 调用，保存两类 skill digest、真实 usage、基线/消融与质量诊断｜证据：E-WRITE-QUALITY-001｜确认来源：用户本轮指令。
 - 2026-08-23｜领域化 Writer｜F-AG-018/019 增加金属韧性损伤完整研究论证框架，证据不足时不再只输出一行占位稿；synthetic 与真实 Results 的 Gate 不变｜证据：E-WRITE-001｜确认来源：用户本轮指令。
 - 2026-08-22｜M08 金属韧性损伤纵切｜F-EX-002/003/004 继续保持“进行中”，但已增加可运行的 RunManifest、固定 Profile、输入/来源/输出 hash、幂等、失败记录、E1/E2 分类和 synthetic 稿件阻断；未因软件 fixture 将真实实验或通用生产能力标完成｜证据：E-M08-001、E-M08-LIVE-001｜确认来源：用户本轮指令。
 

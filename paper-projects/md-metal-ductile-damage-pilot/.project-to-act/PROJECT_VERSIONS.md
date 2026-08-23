@@ -25,6 +25,7 @@
 
 ## 版本历史
 
+- `0.1.0-software-pilot`｜2026-08-23｜AR-009 写作质量更新｜新增项目 prose skill，按需披露 Nature 规划参考，拆分三阶段 GLM 写作并保留真实质量诊断｜证据：PE-WRITE-QUALITY-001｜Gate：写作质量软件链 PASS，真实科研 G3–G8 未通过。
 - `0.1.0-software-pilot`｜2026-08-23｜稿件内容更新｜在不改变软件/科研 Gate 的前提下，将缺口稿扩为完整研究论述稿与结果落位提纲｜证据：PE-WRITE-001｜Gate：论文框架 PASS，真实科研 G3–G8 未通过。
 - `0.1.0-software-pilot`｜2026-08-22｜本地可复核｜受管 LLM、真实题录、M08 deterministic execution、synthetic 边界和 Reviewer 打回已验证｜证据：PE-M08-001、PE-LLM-001、PE-HTTP-001｜Gate：软件 Pilot PASS，科研 G3–G8 未通过。
 - `0.1.0-software-pilot`｜2026-08-23｜GLM/Nature 写作更新｜Writer 不再含人工论文模板；受管 `glm-5.2` 应用固定 Nature skill 生成完整工作流和主稿｜证据：PE-GLM-NATURE-001｜Gate：写作链 PASS，真实科研 G3–G8 未通过。

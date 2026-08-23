@@ -1,37 +1,84 @@
 [
   {
-    "figure_id": "图1（拟，设计总览）",
-    "question": "三个悬置假说如何映射为可证伪的模拟模块？",
-    "panels": "a，损伤链条三阶段与三假说的对应；b，三模块的体系、取向、密度、三轴度与率扫描矩阵；c，主要终点与判定规则流程。",
-    "allowed_claim": "仅设计层面：终点与判定规则在观测前固定。",
-    "uncertainty": "示意图不承载任何观测数据。",
-    "unlocks": "结果架构的可审计框架，读者可据此外推任何结局的解释路径。"
+    "figure_id": "F1",
+    "working_role": "现象图：BCC单晶中双空穴长大与聚结的描述性图像",
+    "question": "BCC单晶在高应变率应变控制加载下，双空穴如何长大、相互作用并聚结？",
+    "planned_observation": "[占位] 真实MD的形貌演化与空穴几何序列；阻塞于注册结果。",
+    "allowed_claim_boundary": "仅允许描述性陈述（观测到什么），不得携带任何判据普适性或机制结论。",
+    "uncertainty_or_limitation": "体系尺寸、边界条件对形貌与聚结序列的影响（定量表述待设置核对）。",
+    "next_question_unlocked": "聚结起始条件是否与铜的判据一致（引向F3）。",
+    "background_refs_unverified": [
+      "paper_db094415e2524dd4",
+      "paper_3f665e1e8e404106"
+    ],
+    "evidence_status": "blocked_pending_registered_results"
   },
   {
-    "figure_id": "图2（拟，模块一）",
-    "question": "BCC 双孔洞的临界韧带判据是否系统性偏离铜值（约一个孔洞半径）？",
-    "panels": "a，χ = L/R 随应变曲线（金属×取向）；b，聚集起始构型（示例图须取自真实轨迹，完成后生成）；c，χ_c 汇总与铜基准带对照[paper_77de5b223b3a42ec]；d，孪晶/位错机制判别随条件分布。",
-    "primary_endpoint": "χ_c（材料×取向）。",
-    "supports": "H1 结构依赖性假说。",
-    "falsification_rule": "若所有 BCC 金属与取向下 χ_c 与 1 的偏差均落在预设等效边界内，H1 被证伪。",
-    "unlocks": "判据—塑性容纳机制的关联；模块三是否值得向 BCC 扩展的判断。"
+    "figure_id": "F2",
+    "working_role": "可信度图：单空穴长大结果与已发表BCC工作的对照",
+    "question": "我们的BCC单空穴模拟在匹配条件下是否与已发表行为（如孪晶与位错流动的转变）一致？",
+    "planned_observation": "[占位] 单空穴长大速率与形貌的实测对照；阻塞于注册结果。",
+    "allowed_claim_boundary": "若一致，仅可称在本研究匹配条件下与文献定性一致；若不一致须如实报告并讨论参数差异；文献数值须待全文核验。",
+    "uncertainty_or_limitation": "文献可比性受势函数版本与模拟参数差异限制；来源卡片未注明方法细节。",
+    "next_question_unlocked": "单空穴长大规律是否足以作为叠加预测的输入（引向F4）。",
+    "background_refs_unverified": [
+      "paper_db094415e2524dd4"
+    ],
+    "evidence_status": "blocked_pending_registered_results_and_fulltext_verification"
   },
   {
-    "figure_id": "图3（拟，模块二）",
-    "question": "损伤总寿命由形核控制，还是由长大与聚集控制？",
-    "panels": "a，四类初始状态（完整晶格 + 三档预置密度）示意与加载谱；b，单轨迹阶段时间轴分解（形核/长大/聚集）；c，各阶段时长份额对预置密度的响应；d，总断裂应变或时间对预置密度的敏感性。",
-    "primary_endpoint": "阶段时长份额；总寿命对预置密度的敏感性。",
-    "supports": "H2 形核控制假说。",
-    "falsification_rule": "若总断裂应变对预置密度不敏感，或长大与聚集时长在总寿命中占主导，H2 被证伪。",
-    "unlocks": "损伤模型构建顺序的证据：形核统计前置，还是长大律优先。"
+    "figure_id": "F3",
+    "working_role": "判据检验图（最直接支撑H1）",
+    "question": "BCC金属中聚结起始的临界韧带距离是否等于约一个空穴半径（铜的报道值，未核验）？",
+    "planned_observation": "[占位] 各被测BCC金属的临界韧带距离实测值与涨落区间；阻塞于注册结果。",
+    "allowed_claim_boundary": "结论只覆盖被测金属与被测条件；一致或不一致的表述均须限定范围，不得写成普适常数或普适失效。",
+    "uncertainty_or_limitation": "临界韧带距离的操作化定义、测量时点判据与统计涨落界须先在Methods定案；与铜比较受两套模拟条件匹配度限制。",
+    "next_question_unlocked": "若存在偏差，其来源是叠加失效还是取向各向异性（引向F4、F5）。",
+    "background_refs_unverified": [
+      "paper_3f665e1e8e404106",
+      "paper_db094415e2524dd4"
+    ],
+    "hypothesis": "H1",
+    "evidence_status": "blocked_pending_registered_results"
   },
   {
-    "figure_id": "图4（拟，模块三）",
-    "question": "聚集描述量是否随应力三轴度与应变率变化？",
-    "panels": "a，三轴度—应变率条件网格与叠加静水加载示意；b，χ_c 响应面；c，方向性生长指标响应面；d，基线条件 χ_c 与铜既有值的对照（管线检验）[paper_77de5b223b3a42ec]。",
-    "primary_endpoint": "χ_c(三轴度, 应变率) 与方向性生长指标响应面。",
-    "supports": "H3 路径依赖假说。",
-    "falsification_rule": "若 χ_c 与方向性生长指标在全部三轴度×应变率组合中均落在预设等效带内，H3 被证伪。",
-    "unlocks": "原子尺度判据向连续介质损伤模型（三轴度依赖长大律同类形式）的传递条件。"
+    "figure_id": "F4",
+    "working_role": "机制检验图：叠加预测对照（支撑H2）",
+    "question": "双空穴中实测的韧带减薄速率与表面位移能否由单空穴结果叠加外推预测？",
+    "planned_observation": "[占位] 实测对预测的偏差幅度及其相对涨落界的比较；阻塞于注册结果。",
+    "allowed_claim_boundary": "只报告偏差方向与幅度及判定统计；不得把叠加成立或失效外推为一般规律，也不得在无对照模拟时把偏差归因于相互作用（须先排除测量伪影）。",
+    "uncertainty_or_limitation": "叠加构造对初始几何与单空穴数据质量的敏感性；须与真实运行设置核对。",
+    "next_question_unlocked": "若存在系统性相互作用，其是否具晶体学方向性（引向F5）。",
+    "background_refs_unverified": [
+      "paper_db094415e2524dd4",
+      "paper_3f665e1e8e404106"
+    ],
+    "hypothesis": "H2",
+    "evidence_status": "blocked_pending_registered_results"
+  },
+  {
+    "figure_id": "F5",
+    "working_role": "取向依赖图（支撑H3）",
+    "question": "[100]、[110]、[111]加载取向下，临界韧带距离、空穴长大方向性与韧带断口形貌是否统计可区分？",
+    "planned_observation": "[占位] 三取向判据量与形貌分类的对照；阻塞于注册结果。",
+    "allowed_claim_boundary": "结论限于三种被测取向；形貌分类须有预先定义的分类判据；不得外推到未测取向或多晶。",
+    "uncertainty_or_limitation": "取向间比较的统计功效；小面化形貌判定算子须在Methods具体化。",
+    "next_question_unlocked": "判据是否需要取向与晶格作为显式变量（收束段的范围界定）。",
+    "background_refs_unverified": [
+      "paper_db094415e2524dd4",
+      "paper_3f665e1e8e404106"
+    ],
+    "hypothesis": "H3",
+    "evidence_status": "blocked_pending_registered_results"
+  },
+  {
+    "figure_id": "ED1-ED3",
+    "working_role": "Extended Data 候选：势函数/参数敏感性、有限尺寸效应、应变率与温度扫描、单空穴补充数据",
+    "question": "主图结论对计算设定选择是否稳健？",
+    "planned_observation": "[占位] 敏感性扫描；阻塞于注册结果。",
+    "allowed_claim_boundary": "仅作稳健性边界陈述，不承载主线主张。",
+    "uncertainty_or_limitation": "扫描范围须由真实算力与设计定案后填写。",
+    "next_question_unlocked": "范围与局限段的定量支撑。",
+    "evidence_status": "blocked_pending_registered_results"
   }
 ]

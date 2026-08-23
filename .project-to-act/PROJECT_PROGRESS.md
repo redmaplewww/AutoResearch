@@ -14,7 +14,7 @@
 | P1-02 最小 LangGraph 父图与五子图 | 进行中 | Codex | SQLite checkpoint/interrupt/resume 已通过；进程重启、分布式幂等待补 | E-RUN-001、E-JOURNEY-001 | 2026-08-22 |
 | P2 论文搜索与读取纵向切片 | 进行中 | Codex | 三连接器、题录、阅读卡、locator、陪读已落地；gold corpus 和人工质量验收待补 | E-RUN-001、E-LIVE-001 | 2026-08-22 |
 | P3 创新挖掘与工作执行 | 进行中 | Codex | AR-005 已补 RunManifest、确定性金属损伤后处理、artifact lineage、幂等和 synthetic 结果门禁；真实 MD 待补 | E-RUN-001、E-M08-001、E-M08-LIVE-001 | 2026-08-22 |
-| P4 写作与审核 | 进行中 | Codex | GLM + 固定 Nature skill 的完整写作工作流、版本化修改、Figure Legends 与 L3 打回已通过；真实 Results 与 claim audit 待补 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001 | 2026-08-23 |
+| P4 写作与审核 | 进行中 | Codex | Nature 规划、正文 skill 与独立全稿语体三阶段链及真实质量诊断已通过；真实 Results 与 claim audit 待补 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-WRITE-QUALITY-001 | 2026-08-23 |
 | P5 Wiki+Graph、画像与自进化 | 进行中 | Codex | 分区 Wiki/一跳图、画像、经验晋级和 proposal-only 已落地；向量/灰度/回滚待补 | E-RUN-001 | 2026-08-22 |
 | P6 真实端到端试点与 v1.0 | 已规划 | 待指定 | `PROJECT_ACCEPTANCE.md` 全部运行时标准通过 | 无 | 未开始 |
 
@@ -28,15 +28,16 @@
 
 ## 下一步
 
-1. 完成 AR-005 金属韧性损伤领域 Profile、RunManifest、artifact lineage 和确定性后处理纵切。
-2. 用受管 LLM 和真实本地 HTTP listener 验证该选题的范围深化、执行阻断与 synthetic 边界。
-3. 取得许可全文和真实 MD 输出后建立 gold query、ReadingCard/locator 人工基准与结果复验。
+1. 人工审阅 AR-009 主稿、质量诊断和“空洞/空穴”术语选择，必要时用同一受管链重新生成而非手工覆盖模型产物。
+2. 取得许可全文和真实 MD 输出后建立 gold query、ReadingCard/locator 人工基准与结果复验。
+3. 锁定材料、势函数、晶向、尺寸和加载矩阵后，用真实谱系替换研究设计稿中的条件式 Results。
 4. 在生产化前引入 PostgreSQL/pgvector 与可重建图投影，不先扩建无证据 UI。
 
 ## 进度历史
 
 按时间倒序追加：日期、完成事项、证据 ID、遗留问题、下一步和确认来源。不要覆盖旧记录。
 
+- 2026-08-23｜完成 AR-009 写作质量 skill 与真实复测｜把 44,688 字符完整 Nature 注入改为约 11,349 字符的按需规划，新增项目内科学正文 skill 和独立全稿语体 pass；同模型消融定位规划污染，最终 `glm-5.2` run `run_dbfc2156e4fa4193` 三次 Writer 请求生成主稿与诊断报告｜证据：E-WRITE-QUALITY-001｜遗留：实测主稿“空穴”与项目“空洞”术语不一致，术语上下文修正仅完成离线回归；真实 MD/全文仍缺失｜下一步：术语确认后受管重生成并导入真实谱系｜确认来源：用户本轮指令。
 - 2026-08-23｜补齐 AR-005 论文框架和 Writer 生成能力｜手工论述稿约 9800 字符、35 个标题且无待填写占位；Writer 对金属韧性损伤选题生成领域化完整章节，缺真实结果时保留论述而非空壳，并继续阻断材料结论；26 tests、Ruff、doctor 和双账本校验通过｜证据：E-WRITE-001｜遗留：全文、真实 MD、图表和 claim audit｜下一步：确认模拟协议并接入真实数据｜确认来源：用户本轮指令。
 - 2026-08-22｜完成 AR-005 M08 金属韧性损伤软件纵切｜新增领域 Profile、RunManifest、确定性后处理、artifact lineage、执行 API/CLI、25 tests、真实受管 DeepSeek scope、6 条 pass/1 条 timeout inconclusive HTTP 旅程和实例化论文 Project-to-Act｜证据：E-M08-001、E-M08-LIVE-001｜遗留：许可全文、真实 MD 数据、独立复验、生产 executor 未完成｜下一步：真实 `md_trajectory_summary` 与人工科研验收｜确认来源：用户本轮指令。
 
