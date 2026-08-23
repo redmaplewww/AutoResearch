@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 
-from autoresearch.agent_review import AgentReviewService, generation_receipt, render_comparison
+from autoresearch.application import AutoResearchApplication
 from autoresearch.config import Settings
-from autoresearch.llm import LLMService
+from autoresearch.contracts import ReviewRunMode, ReviewRunRequest, ReviewRunStatus
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / "paper-projects" / "md-metal-ductile-fracture-review"
@@ -15,12 +14,29 @@ DEFAULT_CORPUS = PROJECT / "02_literature" / "REVIEW_CORPUS.json"
 DEFAULT_BASELINE = PROJECT / "05_writing" / "MANUSCRIPT_REVIEW.md"
 
 
-def _write_json(path: Path, value: object) -> None:
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def _project_relative(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(PROJECT.resolve()).as_posix()
+    except ValueError as exc:
+        raise ValueError(f"review path must stay inside {PROJECT}") from exc
 
 
-def run(*, corpus: Path, baseline: Path, compare_only: bool = False) -> dict[str, object]:
-    settings = Settings(_env_file=ROOT / ".env.local", LLM_TIMEOUT_SECONDS=600)
+def run(
+    *,
+    corpus: Path,
+    baseline: Path,
+    compare_only: bool = False,
+    idempotency_key: str = "glm-review-formal-backend-v1",
+) -> dict[str, object]:
+    settings = Settings(
+        _env_file=ROOT / ".env.local",
+        LLM_TIMEOUT_SECONDS=600,
+        AUTORESEARCH_DATA_DIR=ROOT / "var",
+        AUTORESEARCH_DB_PATH=ROOT / "var" / "autoresearch.sqlite3",
+        AUTORESEARCH_CHECKPOINT_PATH=ROOT / "var" / "checkpoints.sqlite3",
+        AUTORESEARCH_PROJECTS_DIR=ROOT / "paper-projects",
+        AUTORESEARCH_TEMPLATE_DIR=ROOT / "paper-projects" / "_template",
+    )
     if not settings.llm_configured:
         raise RuntimeError("managed LLM profile is incomplete")
     if (
@@ -28,64 +44,29 @@ def run(*, corpus: Path, baseline: Path, compare_only: bool = False) -> dict[str
         or settings.llm_model.lower() != "glm-5.2"
     ):
         raise RuntimeError("this acceptance run requires the managed glm-5.2 profile")
-    writing_dir = PROJECT / "05_writing"
-    review_dir = PROJECT / "06_review"
-    writing_dir.mkdir(parents=True, exist_ok=True)
-    review_dir.mkdir(parents=True, exist_ok=True)
-    service = AgentReviewService(LLMService(settings))
-    started = datetime.now(UTC)
 
-    plan_path = writing_dir / "AGENT_REVIEW_PLAN.json"
-    draft_path = writing_dir / "AGENT_REVIEW_DRAFT.md"
-    manuscript_path = writing_dir / "MANUSCRIPT_REVIEW_AGENT.md"
-    mapping_path = writing_dir / "AGENT_CITATION_MAP.json"
-    quality_path = review_dir / "AGENT_REVIEW_QUALITY.json"
-    repair_path = review_dir / "AGENT_GROUNDING_REPAIR.json"
-    coverage_repair_path = review_dir / "AGENT_COVERAGE_REPAIR.json"
-    receipt_path = writing_dir / "AGENT_REVIEW_RECEIPT.json"
-    if not compare_only:
-        # Generation deliberately has no baseline argument or access path.
-        result = service.generate(corpus, checkpoint_dir=writing_dir)
-        _write_json(plan_path, result["plan"])
-        draft_path.write_text(result["draft"], encoding="utf-8")
-        manuscript_path.write_text(result["manuscript"], encoding="utf-8")
-        _write_json(mapping_path, result["mapping"])
-        _write_json(
-            quality_path,
-            {"grounding": result["grounding"], "manuscript": result["quality"]},
+    runtime = AutoResearchApplication(settings)
+    try:
+        record = runtime.run_scientific_review(
+            ReviewRunRequest(
+                project_id=PROJECT.name,
+                mode=(
+                    ReviewRunMode.COMPARE_ONLY
+                    if compare_only
+                    else ReviewRunMode.GENERATE_AND_COMPARE
+                ),
+                corpus_relative_path=_project_relative(corpus),
+                baseline_relative_path=_project_relative(baseline),
+                idempotency_key=idempotency_key,
+            )
         )
-        if result["grounding_repair"] is not None:
-            _write_json(repair_path, result["grounding_repair"])
-        if result["coverage_repair"] is not None:
-            _write_json(coverage_repair_path, result["coverage_repair"])
-        _write_json(
-            receipt_path,
-            generation_receipt(
-                corpus_path=corpus,
-                manuscript_path=manuscript_path,
-                result=result,
-                started=started,
-            ),
-        )
-    elif not manuscript_path.is_file():
-        raise FileNotFoundError("compare-only requires an existing validated candidate manuscript")
-
-    # The exact user-designated baseline is opened only after candidate persistence and validation.
-    comparison = service.compare(
-        candidate_path=manuscript_path,
-        baseline_path=baseline,
-        checkpoint_dir=review_dir,
-    )
-    comparison_json = review_dir / "REVIEW_COMPARISON.json"
-    comparison_md = review_dir / "REVIEW_COMPARISON.md"
-    _write_json(comparison_json, comparison)
-    comparison_md.write_text(render_comparison(comparison), encoding="utf-8")
-    return {
-        "status": "completed",
-        "manuscript": str(manuscript_path),
-        "comparison": str(comparison_md),
-        "receipt": str(receipt_path),
-    }
+        if record.status != ReviewRunStatus.COMPLETED:
+            raise RuntimeError(
+                f"formal review backend failed: {record.error_type}: {record.error_message}"
+            )
+        return record.model_dump(mode="json")
+    finally:
+        runtime.close()
 
 
 def main() -> None:
@@ -93,11 +74,13 @@ def main() -> None:
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
     parser.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
     parser.add_argument("--compare-only", action="store_true")
+    parser.add_argument("--idempotency-key", default="glm-review-formal-backend-v1")
     args = parser.parse_args()
     result = run(
-        corpus=args.corpus.resolve(),
-        baseline=args.baseline.resolve(),
+        corpus=args.corpus,
+        baseline=args.baseline,
         compare_only=args.compare_only,
+        idempotency_key=args.idempotency_key,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

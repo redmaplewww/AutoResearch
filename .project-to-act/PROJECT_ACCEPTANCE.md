@@ -5,10 +5,10 @@
 
 ## 当前验收结论
 
-- 结论：0.1.0 Foundation、AR-005 M08、AR-006、AR-007 与 AR-010 摘要级写作/综述链验收通过；生产级 P1–P6、全文级论文与真实 MD 项目仍未验收
-- 验收范围：严格五 Agent 本地架构、M08 RunManifest/lineage、受管写作链、固定 STORM 与内部 Writer 的同 corpus 综述比较、CLI/API、证据门禁和独立论文项目
-- 最后检查：2026-08-23（AR-010 真实 GLM、指定基准、仓库与双账本检查）
-- 遗留问题：授权全文/gold corpus/真实 MD/独立复验、生产数据库、备份恢复、Web/认证和真实投稿均未验收
+- 结论：0.1.0 Foundation、AR-005 M08、AR-006、AR-007、AR-010 与 AR-011 综述后端接入验收通过；生产级 P1–P6、全文级论文与真实 MD 项目仍未验收
+- 验收范围：严格五 Agent 本地架构、M08 RunManifest/lineage、受管写作链、同 corpus 综述比较、Writer/Application/API/CLI 正式 review-run 调用、证据门禁和独立论文项目
+- 最后检查：2026-08-24（50 tests；正式 HTTP → Writer → 两次新鲜 GLM 调用；仓库与双账本检查）
+- 遗留问题：授权全文/gold corpus/真实 MD/独立复验、长任务队列/重启续跑、生产数据库、备份恢复、Web/认证和真实投稿均未验收
 
 ## 验收标准
 
@@ -47,6 +47,7 @@
 | A-FND-016 | Writer 使用受管 GLM 与固定 Nature skill，完整保留中间工作流且无人工正文模板 | 已通过 | skill hash 负例、30 tests、真实 GLM receipt、Nature preflight | E-GLM-NATURE-001 |
 | A-FND-017 | 固定高 Star STORM 可通过受管 GLM-5.2 和受控公开摘要 corpus 生成完整带引综述，且外部工具不进入五 Agent registry | 已通过 | commit/license/Star、真实 receipt、36 tests、引用/主题/秘密 Gate、双账本 | E-STORM-REVIEW-001 |
 | A-FND-018 | 内部 Writer 通过项目内 scientific-review skill 独立生成综述，并在生成后与指定基准做可复核盲评 | 已通过 | 真实 GLM、候选/基准哈希、44 tests、六维盲评、引用/数字/主题 Gate | E-AGENT-REVIEW-001 |
+| A-FND-019 | scientific-review 通过原后端 Writer/Application/API/CLI 正式调用并保存状态、失败、审计、幂等与受限产物路径 | 已通过 | 50 tests、HTTP POST/GET、2 个全新 GLM 编辑阶段、路径越界与失败负例 | E-REVIEW-BACKEND-001 |
 
 ### 产品运行时验收标准
 
@@ -92,6 +93,7 @@
 | E-GLM-NATURE-001 | 2026-08-23 | `glm-5.2` 真实五 Agent run、Writer、revision、Figure Legends；Nature preflight；30 tests | 0 | skill commit `878fb404...b7`；digest `5c415ba2...b63` | 2 papers/2 cards/3 innovations；主稿与 4 个中间产物生成；preflight 0 error/0 warning/5 notes | `docs/GLM_NATURE_WRITING.md`、论文 `05_writing/`、`tests/test_writing_skill.py` | 模型、skill、Writer 或稿件变化前 |
 | E-STORM-REVIEW-001 | 2026-08-23 | GitHub 实时比较与固定 clone；corpus builder；真实 STORM + `glm-5.2`；Ruff；36 tests；doctor；质量/claim 审计；双账本；repo-task-sync | 0（生成器初次因 `[100]` 晶向误报退出 2，修复负例后复验 0） | STORM `fb951af...5f83`；artifact hash 见脱敏 receipt | 21 条摘要；7,300 中文字符；254 次引用/21 来源；15/15 覆盖；0 未知引用；五 Agent 不变；repo check 9/9 valid | `docs/STORM_GLM_REVIEW.md`、`paper-projects/md-metal-ductile-fracture-review/`、`tests/test_storm_review.py` | 上游、模型、corpus、校验器或稿件变化前 |
 | E-AGENT-REVIEW-001 | 2026-08-23 | 内部 Writer + scientific-review skill + 受管 `glm-5.2`；指定绝对路径基准；Ruff；44 tests；doctor；双账本；repo-task-sync | 0（中间 schema/JSON/thinking 与过严数字门禁失败均保留并修复） | candidate `52520d40...a0b6`；baseline `3b959ecc...c6c49`；skill `843f1544...135a9a` | 候选 6,303 中文字符、141 次引用/21 来源、全部门禁 PASS；盲评 candidate 4、baseline 1、tie 1；五 Agent 不变 | `paper-projects/md-metal-ductile-fracture-review/05_writing/MANUSCRIPT_REVIEW_AGENT.md`、`06_review/REVIEW_COMPARISON.*`、`tests/test_agent_review.py` | 模型、skill、corpus、比较器、候选或基准变化前 |
+| E-REVIEW-BACKEND-001 | 2026-08-24 | Ruff；50 tests；正式 ASGI HTTP `POST/GET /review-runs`；Writer 委派；受管 `glm-5.2` compare-only 两阶段 | 0 | AR-011 分支提交固化；运行 `reviewrun_587f5b7612a54218` | HTTP 201；持久化 GET 一致；5 Agent/Writer 入口；2 个新鲜编辑阶段；失败/幂等/越界负例通过 | `evidence/AR011_REVIEW_BACKEND_LIVE.json`、`tests/test_review_workflow_service.py` | API、服务、Writer、模型配置或比较器变化前 |
 
 ## Gate 记录
 
@@ -103,11 +105,13 @@
 | G-AR006-WRITE-001 | 2026-08-23 | GLM/Nature 写作链 | 受管模型、固定 skill、workflow artifacts、clean manuscript、receipt、preflight | PASS | E-GLM-NATURE-001 | 无豁免；真实 Results 与外部发布仍阻断 |
 | G-AR007-REVIEW-001 | 2026-08-23 | STORM 摘要级综述链 | 固定上游、受管模型、公开摘要 corpus、中文稿、引用/主题/claim 审计 | PASS（摘要级） | E-STORM-REVIEW-001 | 无豁免；全文 G8 与外部 G9 仍阻断 |
 | G-AR010-AGENT-REVIEW-001 | 2026-08-23 | 内部 Writer 综述与指定基准比较 | 受管模型、项目 skill、独立候选、确定性门禁、盲化六维评估 | PASS（摘要级） | E-AGENT-REVIEW-001 | 无豁免；模型评估不替代专家审核，G8/G9 仍阻断 |
+| G-AR011-REVIEW-BACKEND-001 | 2026-08-24 | scientific-review 原后端接入 | Writer/Application/API/CLI、持久化状态、幂等、项目路径与真实 GLM HTTP 调用 | PASS（本地同步服务） | E-REVIEW-BACKEND-001 | 无豁免；未宣称队列、重启续跑、全文或专家审核 |
 
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
 
+- 2026-08-24｜AR-011 把 scientific-review 纳入原后端：Writer/Application/FastAPI/CLI 共用 Review Workflow Service，旧脚本不再旁路；50 tests 通过；正式 HTTP compare-only 触发两个全新 `glm-5.2` 阶段并持久化一致｜E-REVIEW-BACKEND-001｜G-AR011-REVIEW-BACKEND-001 PASS（本地同步服务）｜遗留：本次 live 未重写正文；无 durable queue/流式进度/进程重启续跑｜结论：A-FND-019 通过；生产级长任务能力仍未通过。
 - 2026-08-23｜AR-010 内部 Writer：同一 21 条摘要上独立规划、长文、全稿修订与最小主题修复；候选 6,303 中文字符、141 次引用、21 来源；与用户指定基准精确比较为 4 胜/1 负/1 平；44 tests、Ruff、doctor、双账本与协作校验通过｜E-AGENT-REVIEW-001｜G-AR010-AGENT-REVIEW-001 PASS（摘要级）｜遗留：局限/研究空白覆盖广度、全文 locator、专家审核｜结论：A-FND-018 通过；A-RUN-018 投稿级试点仍未通过。
 - 2026-08-23｜AR-007 STORM 摘要级综述：固定 commit/license、21 条公开摘要、真实 GLM-5.2、7,300 中文字符、254 次引用、21 来源、15/15 覆盖、36 tests、Ruff、doctor 与双账本通过；初次 `[100]` 晶向误报及修复过程保留｜E-STORM-REVIEW-001｜G-AR007-REVIEW-001 PASS（摘要级）｜遗留：全文 locator、系统性召回、专家审核、venue/图表｜结论：A-FND-017 通过；A-RUN-018 全文/原创研究试点仍未通过。
 - 2026-08-23｜AR-005 稿件框架：Writer 领域化框架回归、26 tests、Ruff、doctor、双账本和协作校验通过；完整论述稿无待填写/TODO，synthetic 未写成材料结果｜E-WRITE-001｜论文框架 PASS｜遗留：无许可全文/真实 MD/独立复验/图表｜结论：A-FND-015 通过；A-RUN-018 真实论文试点仍未通过。

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
@@ -47,6 +48,19 @@ class RunStatus(StrEnum):
     RUNNING = "running"
     BLOCKED = "blocked"
     INTERRUPTED = "interrupted"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class ReviewRunMode(StrEnum):
+    GENERATE_AND_COMPARE = "generate_and_compare"
+    GENERATE_ONLY = "generate_only"
+    COMPARE_ONLY = "compare_only"
+
+
+class ReviewRunStatus(StrEnum):
+    PENDING = "pending"
+    RUNNING = "running"
     COMPLETED = "completed"
     FAILED = "failed"
 
@@ -371,6 +385,56 @@ class Manuscript(BaseModel):
     generation_mode: str = "offline_blocked"
     writing_skill: dict[str, str] | None = None
     generation_receipt_id: str | None = None
+
+
+class ReviewRunRequest(BaseModel):
+    project_id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{1,63}$")
+    mode: ReviewRunMode = ReviewRunMode.GENERATE_AND_COMPARE
+    corpus_relative_path: str = Field(
+        default="02_literature/REVIEW_CORPUS.json",
+        min_length=1,
+        max_length=500,
+    )
+    baseline_relative_path: str = Field(
+        default="05_writing/MANUSCRIPT_REVIEW.md",
+        min_length=1,
+        max_length=500,
+    )
+    idempotency_key: str = Field(
+        min_length=8,
+        max_length=200,
+        pattern=r"^[A-Za-z0-9._:-]+$",
+    )
+
+    @model_validator(mode="after")
+    def paths_must_be_project_relative(self) -> ReviewRunRequest:
+        for field_name in ("corpus_relative_path", "baseline_relative_path"):
+            value = getattr(self, field_name)
+            normalized = value.replace("\\", "/")
+            parts = normalized.split("/")
+            if (
+                normalized.startswith("/")
+                or re.match(r"^[A-Za-z]:", normalized)
+                or any(part in {"", ".", ".."} for part in parts)
+            ):
+                raise ValueError(f"{field_name} must be a normalized project-relative path")
+        return self
+
+
+class ReviewRunRecord(BaseModel):
+    review_run_id: str = Field(default_factory=lambda: new_id("reviewrun"))
+    project_id: str
+    mode: ReviewRunMode
+    status: ReviewRunStatus = ReviewRunStatus.PENDING
+    idempotency_key: str
+    requested_at: datetime = Field(default_factory=utc_now)
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    artifacts: dict[str, str] = Field(default_factory=dict)
+    quality: dict[str, Any] = Field(default_factory=dict)
+    model: dict[str, Any] = Field(default_factory=dict)
+    error_type: str | None = None
+    error_message: str | None = Field(default=None, max_length=1000)
 
 
 class WritingWorkflowBundle(BaseModel):

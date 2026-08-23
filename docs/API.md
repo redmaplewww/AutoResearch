@@ -42,6 +42,29 @@ POST /runs/{id}/resume：
 
 非 interrupted run 恢复返回 409。
 
+## Scientific review workflow
+
+| 方法 | 路径 | 作用 |
+|---|---|---|
+| POST | /review-runs | 通过 Writer Agent 启动持久化综述运行 |
+| GET | /review-runs/{review_run_id} | 查询 completed/failed 运行与产物索引 |
+| GET | /projects/{project_id}/review-runs | 列出项目综述运行 |
+
+POST /review-runs 示例：
+
+    {
+      "project_id": "md-metal-ductile-fracture-review",
+      "mode": "generate_and_compare",
+      "corpus_relative_path": "02_literature/REVIEW_CORPUS.json",
+      "baseline_relative_path": "05_writing/MANUSCRIPT_REVIEW.md",
+      "idempotency_key": "md-review-20260824-v1"
+    }
+
+mode 可为 generate_and_compare、generate_only 或 compare_only。corpus 与 baseline 只能填写
+项目内规范化相对路径，绝对路径、反斜杠和 `..` 会在合同层拒绝。接口当前同步等待模型调用，
+但会在调用前保存运行状态；返回 failed 是可审计业务结果，不等于成功生成。相同项目与幂等键
+只执行一次。
+
 ## 证据与执行
 
 | 方法 | 路径 | 作用 |

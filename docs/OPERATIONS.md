@@ -35,6 +35,23 @@ seed JSON 每项可包含 title、abstract、authors、year、doi、url、source
 
     .venv\Scripts\autoresearch.exe status run_xxx --checkpoint
 
+运行 Writer Agent 的科学综述服务：
+
+    .venv\Scripts\autoresearch.exe run-review md-metal-ductile-fracture-review `
+      --idempotency-key md-review-20260824-v1
+
+只比较已有候选稿：
+
+    .venv\Scripts\autoresearch.exe run-review md-metal-ductile-fracture-review `
+      --mode compare_only --idempotency-key md-review-compare-20260824-v1
+
+查询：
+
+    .venv\Scripts\autoresearch.exe review-status reviewrun_xxx
+
+综述命令和 HTTP API 调用同一个 Application 与 Writer Agent。当前版本为同步、单进程本地能力；
+长调用期间客户端应使用不低于模型配置的超时。不要把它描述为已有队列、流式进度或跨进程自动续跑。
+
 ## 3. 模型配置
 
 默认离线。模型配置只通过本机 llm-api-config 受管档案注入 .env.local。不得：

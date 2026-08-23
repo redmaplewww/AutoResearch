@@ -16,6 +16,7 @@ from autoresearch.contracts import (
     PaperQuestion,
     ProjectCreate,
     ResumeRequest,
+    ReviewRunRequest,
     RunManifestCreate,
     RunRequest,
     UserProfileItem,
@@ -77,6 +78,24 @@ def create_api(application: AutoResearchApplication | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="run not found") from exc
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/review-runs", status_code=201)
+    def start_review_run(request: ReviewRunRequest):
+        try:
+            return runtime.run_scientific_review(request)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/review-runs/{review_run_id}")
+    def get_review_run(review_run_id: str):
+        record = runtime.get_review_run(review_run_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="review run not found")
+        return record
+
+    @app.get("/projects/{project_id}/review-runs")
+    def list_review_runs(project_id: str):
+        return runtime.list_review_runs(project_id)
 
     @app.post("/evidence", status_code=201)
     def add_evidence(item: EvidenceItem):

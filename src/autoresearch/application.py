@@ -28,6 +28,8 @@ from autoresearch.contracts import (
     ReadingAnswer,
     ResearchState,
     ResumeRequest,
+    ReviewRunRecord,
+    ReviewRunRequest,
     RunManifest,
     RunManifestCreate,
     RunRequest,
@@ -48,6 +50,7 @@ from autoresearch.llm import LLMService
 from autoresearch.profile_service import UserProfileService
 from autoresearch.project_service import ProjectService
 from autoresearch.reader_service import PaperReaderService
+from autoresearch.review_workflow_service import ReviewWorkflowService
 from autoresearch.search_service import PaperSearchService
 from autoresearch.state_machine import StateMachine
 from autoresearch.storage import RecordStore
@@ -71,6 +74,11 @@ class AutoResearchApplication:
             self.settings.projects_dir,
             self.settings.template_dir,
             self.store,
+        )
+        self.review_workflow = ReviewWorkflowService(
+            self.store,
+            self.projects,
+            self.review_writing,
         )
         self.search = PaperSearchService(
             self.store,
@@ -118,6 +126,7 @@ class AutoResearchApplication:
         self.writer_agent = WriterAgent(
             self.store,
             self.writing,
+            self.review_workflow,
             self.handoffs,
             self.state_machine,
         )
@@ -306,6 +315,15 @@ class AutoResearchApplication:
     def get_manuscript(self, manuscript_id: str) -> Manuscript | None:
         return self.writing.get(manuscript_id)
 
+    def run_scientific_review(self, request: ReviewRunRequest) -> ReviewRunRecord:
+        return self.writer_agent.run_scientific_review(request)
+
+    def get_review_run(self, review_run_id: str) -> ReviewRunRecord | None:
+        return self.review_workflow.get(review_run_id)
+
+    def list_review_runs(self, project_id: str) -> list[ReviewRunRecord]:
+        return self.review_workflow.list(project_id)
+
     def answer_paper(self, paper_id: str, question: str) -> ReadingAnswer:
         return self.reader.answer_question(paper_id, question)
 
@@ -322,6 +340,11 @@ class AutoResearchApplication:
             "settings": self.settings.safe_summary(),
             "nature_writing_skill": NatureWritingSkillLoader.safe_status(self.settings),
             "scientific_review_skill": ScientificReviewSkillLoader.safe_status(),
+            "scientific_review_backend": {
+                "available": True,
+                "entry_agent": self.writer_agent.agent_id.value,
+                "execution": "synchronous_persisted",
+            },
             "projects_dir_exists": Path(self.settings.projects_dir).is_dir(),
             "template_dir_exists": Path(self.settings.template_dir).is_dir(),
             "database_ready": self.settings.db_path.is_file(),

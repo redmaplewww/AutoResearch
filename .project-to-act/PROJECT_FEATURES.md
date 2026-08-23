@@ -27,7 +27,7 @@
 | F-GOV-002 | 论文项目文件夹模板与独立账本 | P0 | 已完成 | P0 | 目录 allowlist 完整、模板 `--validate` 通过、占位边界清晰 | E-TPL-001 |
 | F-GOV-003 | 论文项目实例化服务 | P0 | 进行中 | F-GOV-002 / P1 | 从模板创建唯一 project_id，原子写入 manifest/账本，失败可回滚 | E-RUN-001、E-PROJECT-001 |
 | F-GOV-004 | 里程碑到 Project-to-Act 同步 | P1 | 进行中 | F-WF-004 / P4 | 只在范围/里程碑/验收变化时更新，不把逐节点日志写入账本 | E-PROJECT-001 |
-| F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | 入口共享同一权限、schema、状态和 Gate，不出现旁路 | E-RUN-001、E-JOURNEY-001 |
+| F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | CLI/API 与未来 Web 共享 Application；scientific-review 已消除脚本旁路，Web UI、认证仍待补 | E-RUN-001、E-JOURNEY-001、E-REVIEW-BACKEND-001 |
 
 ### B. 五 Agent 业务能力
 
@@ -50,8 +50,8 @@
 | F-AG-015 | 论文读取 Agent：claim-evidence map | P0 | 进行中 | F-EG-003 / P2 | 每个关键主张绑定页/节/图/表和 evidence ID | E-RUN-001 |
 | F-AG-016 | 论文读取 Agent：跨论文综合与冲突分析 | P0 | 已规划 | F-KB-007 / P2 | 支持/反驳/不可比/未知分开，来源独立性可见 | 无 |
 | F-AG-017 | 论文读取 Agent：创新候选挖掘 | P0 | 进行中 | F-AG-016 / P3 | 输出最近似工作、区别特征、最小实验、反证条件，不直接宣称创新 | E-RUN-001、E-JOURNEY-001 |
-| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | GLM 应用固定 Nature skill；STORM 与内部 scientific-review 路径保留规划/草稿/source map，均不绕过业务 Gate | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001 |
-| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不含人工正文模板；拒绝未知引用/数字/过程话术；支持全稿修订、最小证据修复与脱敏 receipt | E-RUN-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001 |
+| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | GLM 应用固定 Nature skill；STORM 与 scientific-review 保留规划/草稿/source map；后者已通过 Writer/Application 正式后端调用 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001 |
+| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不含人工正文模板；拒绝未知引用/数字/过程话术；综述 run 支持状态、失败、审计、幂等与脱敏 receipt | E-RUN-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001 |
 | F-AG-020 | 写作 Agent：引用与目标模板适配 | P1 | 进行中 | F-KB-009 / P4 | AR-007 数字引用与 DOI source map 已通过；BibTeX/CSL 与目标 venue 适配待补 | E-STORM-REVIEW-001 |
 | F-AG-021 | 审核 Agent：证据/方法/创新/结果/引用审核 | P0 | 进行中 | F-EG-004 / P1–P4 | 输出问题等级、依据、回退目标和复验条件；不能修改证据自批 | E-RUN-001 |
 | F-AG-022 | 审核 Agent：定向打回与复验 | P0 | 进行中 | F-WF-004 / P1 | 明确打回阻止前进；修订后按原标准复验并保留历史 | E-RUN-001、E-JOURNEY-001 |
@@ -144,6 +144,7 @@
 
 按时间倒序追加：日期、功能 ID、变化、原因、影响、证据 ID 和确认来源。
 
+- 2026-08-24｜scientific-review 后端接入｜F-GOV-005 与 F-AG-018/019 增加统一 Writer/Application/API/CLI 调用、review-run 合同、项目内路径、状态/失败/审计/幂等；真实 HTTP 调用受管 GLM 通过；同步单进程边界保持可见｜证据：E-REVIEW-BACKEND-001｜确认来源：用户本轮指令。
 - 2026-08-23｜STORM 摘要级综述链｜F-AG-018/019 增加隔离外部 Agent 的研究/提纲/草稿/定稿适配，F-AG-020 增加确定性数字引用映射，F-QA-006/007 增加固定许可、摘要证据边界与本地交付证据；不把摘要稿外推为全文或通用产品能力｜证据：E-STORM-REVIEW-001｜确认来源：用户本轮指令。
 - 2026-08-23｜领域化 Writer｜F-AG-018/019 增加金属韧性损伤完整研究论证框架，证据不足时不再只输出一行占位稿；synthetic 与真实 Results 的 Gate 不变｜证据：E-WRITE-001｜确认来源：用户本轮指令。
 - 2026-08-22｜M08 金属韧性损伤纵切｜F-EX-002/003/004 继续保持“进行中”，但已增加可运行的 RunManifest、固定 Profile、输入/来源/输出 hash、幂等、失败记录、E1/E2 分类和 synthetic 稿件阻断；未因软件 fixture 将真实实验或通用生产能力标完成｜证据：E-M08-001、E-M08-LIVE-001｜确认来源：用户本轮指令。

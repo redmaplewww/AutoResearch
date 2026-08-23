@@ -19,6 +19,8 @@ from autoresearch.contracts import (
     PaperRecord,
     ProjectCreate,
     ResumeRequest,
+    ReviewRunMode,
+    ReviewRunRequest,
     RunManifestCreate,
     RunRequest,
 )
@@ -212,6 +214,53 @@ def status(
             raise typer.BadParameter(f"unknown run: {run_id}")
         if checkpoint:
             record = {**record, "checkpoint": runtime.graph_state(run_id)}
+        _echo(record)
+    finally:
+        runtime.close()
+
+
+@app.command("run-review")
+def run_review(
+    project_id: Annotated[str, typer.Argument(help="Existing paper project ID")],
+    idempotency_key: Annotated[str, typer.Option("--idempotency-key")],
+    mode: Annotated[ReviewRunMode, typer.Option("--mode")] = (
+        ReviewRunMode.GENERATE_AND_COMPARE
+    ),
+    corpus: Annotated[str, typer.Option("--corpus")] = (
+        "02_literature/REVIEW_CORPUS.json"
+    ),
+    baseline: Annotated[str, typer.Option("--baseline")] = (
+        "05_writing/MANUSCRIPT_REVIEW.md"
+    ),
+) -> None:
+    """Run the Writer Agent's persisted scientific-review workflow."""
+    runtime = AutoResearchApplication()
+    try:
+        _echo(
+            runtime.run_scientific_review(
+                ReviewRunRequest(
+                    project_id=project_id,
+                    mode=mode,
+                    corpus_relative_path=corpus,
+                    baseline_relative_path=baseline,
+                    idempotency_key=idempotency_key,
+                )
+            )
+        )
+    finally:
+        runtime.close()
+
+
+@app.command("review-status")
+def review_status(
+    review_run_id: Annotated[str, typer.Argument(help="Scientific review run ID")],
+) -> None:
+    """Read a persisted scientific-review run."""
+    runtime = AutoResearchApplication()
+    try:
+        record = runtime.get_review_run(review_run_id)
+        if record is None:
+            raise typer.BadParameter(f"unknown review run: {review_run_id}")
         _echo(record)
     finally:
         runtime.close()

@@ -2,10 +2,10 @@
 
 ## 当前验收结论
 
-- 结论：STORM 基准 `PG-AR007-G7 PASS`，内部 Writer 候选与指定基准比较 `PG-AR010-G7 PASS`；全文/投稿级 `PG-AR007-G8 BLOCKED`
-- 验收范围：固定 21 条公开摘要、STORM 基准、内部 Writer scientific-review、受管 GLM-5.2、引用映射、结构质量、盲化比较和中心 claim 摘要级抽查
-- 最后检查：2026-08-23
-- 遗留问题：授权全文、逐 claim locator、材料专家审稿、目标期刊、图表和外部批准
+- 结论：STORM 基准 `PG-AR007-G7 PASS`，内部 Writer 候选比较 `PG-AR010-G7 PASS`，原后端接入 `PG-AR011-BACKEND PASS`；全文/投稿级 `PG-AR007-G8 BLOCKED`
+- 验收范围：固定 21 条公开摘要、STORM 基准、Writer scientific-review、受管 GLM-5.2、正式 Application/API/CLI 调用、运行持久化、引用映射和盲化比较
+- 最后检查：2026-08-24
+- 遗留问题：授权全文、逐 claim locator、材料专家审稿、durable queue/重启续跑、目标期刊、图表和外部批准
 
 ## 验收标准
 
@@ -23,6 +23,7 @@
 | PA-010 | 可选外部投稿具有 H3 批准 | 候选 | G9 与外部结果审计 | 无 |
 | PA-011 | 内部 Writer 在生成阶段不读取基准且使用同一 corpus 独立成稿 | 已通过 | 服务接口、checkpoint、receipt 与候选/基准哈希 | PR-E06 |
 | PA-012 | 候选与用户指定绝对路径基准完成确定性指标和六维盲评 | 已通过 | 比较 JSON/Markdown、盲评原文和 SHA-256 | PR-E06 |
+| PA-013 | scientific-review 由原后端 Writer/Application/API/CLI 正式调用，状态、失败、审计、幂等与路径边界可复核 | 已通过 | 50 tests、HTTP POST/GET、2 个新鲜 GLM 编辑阶段 | PR-E07 |
 
 ## 证据索引
 
@@ -34,6 +35,7 @@
 | PR-E04 | 2026-08-23 | 21 条摘要逐条查看与中心 claim 抽查 | 人工通过 | 16 组中心 claim 摘要级支持；4 类硬限制显式保留 | `06_review/CLAIM_AUDIT.md` | 全文导入或稿件变化前 |
 | PR-E05 | 2026-08-23 | Ruff、36 tests、doctor、秘密样式、git diff、双账本和 repo-task-sync | 0 | 全部通过；repo-task-sync valid、9/9 | 根任务、`.ai-team/TASK.md` | 代码或账本变化前 |
 | PR-E06 | 2026-08-23 | 内部 Writer + 项目 scientific-review skill + 受管 `glm-5.2` + 指定原始绝对路径基准；Ruff；44 tests；doctor；双账本；repo-task-sync | 0（中间长文参数、JSON 外壳、组合引用、过严数字门禁与 thinking 空内容均 fail-closed 后修复） | 候选 6,303 中文字符、141 次引用、21/21 来源；全部门禁 PASS；candidate 4、baseline 1、tie 1 | `05_writing/MANUSCRIPT_REVIEW_AGENT.md`、`AGENT_REVIEW_RECEIPT.json`、`06_review/REVIEW_COMPARISON.*` | 模型、skill、corpus、候选、基准或比较器变化前 |
+| PR-E07 | 2026-08-24 | Writer/Application/FastAPI/CLI 正式接入；Ruff；50 tests；真实 HTTP compare-only + 受管 `glm-5.2` | 0 | HTTP 201、持久化 GET 一致、5 Agent、Writer 入口、2 个全新编辑阶段；失败/幂等/越界负例通过 | 根 `evidence/AR011_REVIEW_BACKEND_LIVE.json`、`tests/test_review_workflow_service.py` | API、服务、Writer、模型或比较器变化前 |
 
 ## Gate 记录
 
@@ -43,11 +45,13 @@
 | PG-AR007-G3 | 2026-08-23 | 摘要 corpus | 21 条 DOI/公开摘要 | PASS（摘要范围） | PR-E01 | 无豁免 |
 | PG-AR007-G7 | 2026-08-23 | 本地综述稿 | 稿件、引用、结构、receipt | PASS | PR-E02、PR-E03、PR-E04 | 无豁免 |
 | PG-AR010-G7 | 2026-08-23 | 内部 Writer 独立综述与指定基准比较 | 候选、引用/数字/主题 Gate、哈希固定、六维盲评 | PASS | PR-E06 | 无豁免；盲评不是人工同行评议 |
+| PG-AR011-BACKEND | 2026-08-24 | scientific-review 原后端接入 | Writer/Application/API/CLI、持久化状态/审计/幂等/路径与真实 GLM HTTP 调用 | PASS（本地同步） | PR-E07 | 无豁免；未宣称队列、重启续跑或专家审核 |
 | PG-AR007-G8 | 2026-08-23 | 全文级本地交付 | 全文 claim/locator 与专家审查 | BLOCKED | 无 | 不允许豁免 |
 | PG-AR007-G9 | 2026-08-23 | 外部投稿/发布 | 任意外部动作 | BLOCKED | 无 | 需 H3 |
 
 ## 验收记录
 
+- 2026-08-24｜scientific-review 已从脚本旁路改为原后端 Writer/Application/API/CLI 正式能力；50 tests 与真实 HTTP compare-only 两次新鲜 GLM 调用通过｜PR-E07｜PG-AR011-BACKEND 通过；同步单进程与 G8/G9 边界保持可见。
 - 2026-08-23｜内部 Writer 使用项目 scientific-review skill 与受管 GLM 独立完成候选稿；生成阶段不读取基准，落盘后与用户指定原始绝对路径稿件比较；候选 4 胜/基准 1 胜/1 平，局限与研究空白广度为唯一明确落后维度｜PR-E06｜PG-AR010-G7 通过；G8/G9 保持阻断。
 - 2026-08-23｜真实 STORM + GLM-5.2 生成完整中文综述；引用解析器先因 `[100]` 晶向误报而 fail，修复并增加负例后复验 PASS｜PR-E02、PR-E03｜摘要级 G7 通过。
 - 2026-08-23｜全部 21 条摘要与 16 组中心 claim 完成人工摘要级核对；未将该结果外推为全文方法审核｜PR-E04｜G8/G9 保持阻断。

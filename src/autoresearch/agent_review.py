@@ -981,9 +981,8 @@ def generation_receipt(
         "duration_seconds": round((ended - started).total_seconds(), 3),
         "workflow": "internal_writer_scientific_review",
         "checkpoint_provenance": (
-            "Plan, draft, and whole-document revision checkpoints originated from earlier live "
-            "GLM attempts in this acceptance run. Their original API call receipts were not "
-            "persisted after failed downstream stages; reused stages are marked explicitly."
+            "Each stage receipt records whether a governed checkpoint was reused. Raw prompts "
+            "and raw model responses are not persisted by this workflow."
         ),
         "llm": {
             "provider": result["receipts"][-1]["provider"],
