@@ -49,6 +49,7 @@
 - 已将 Web 拆为项目级路由和 11 个独立入口；删除 demo fixtures、静态假对话和旧单页工作台。
 - 后端 Ruff + 32 tests、前端 lint/typecheck/4 tests/build 通过；1440×900 与 390×844 浏览器验收无页面级横向溢出。
 - 浏览器实际创建 `browser-v2`、离线保存 Idea、导入题录、刷新恢复，并验证知识证据、项目文件和能力诊断。
+- 已提交并推送 `75501a2`，新实现位于 PR #3；旧 PR #2 已关闭并标记为 superseded prototype evidence。
 
 ## Pending
 
@@ -77,4 +78,4 @@
 
 - From: `Codex`
 - To: `user/team`
-- Summary: AR-008 正在实现 AutoResearch V2 项目证据工作台；软件闭环与真实语料质量 Pilot 分开验收。
+- Summary: AR-008 V2 软件闭环已在 PR #3 交付；软件验收通过，真实语料质量 Pilot 保持独立未通过 Gate。
