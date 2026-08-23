@@ -1,71 +1,67 @@
 # Current Task
 
-- ID: `AR-014`
-- Title: `Run three-domain short-review acceptance with managed GLM`
-- Status: `done`
+- ID: `AR-015`
+- Title: `Integrate scientific-review workflow into the AutoResearch V2 frontend`
+- Status: `active`
 - Owner: `Codex`
 - Next owner: `Codex`
 
 ## Goal
 
-使用同一 scientific-review Agent、同一 HTTP/API 合同和同一受管 `glm-5.2` 配置，在三个相互独立领域分别生成一篇简短中文综述，验证新增领域无需安装、选择或修改领域包即可直接开始工作。
+将 AR-013/AR-014 的任意主题 scientific-review 工作流正式接入 AutoResearch V2 项目工作台。用户在既有项目内直接输入主题和写作约束即可建立情境记忆、运行短综述、查看稿件与确定性质检；不得增加领域包选择器或把三个验收领域写入产品运行时。
 
 ## Acceptance scenarios
 
-- [x] 材料科学、软件工程、生物医学三个领域均从真实公开论文题录与公开摘要构建来源语料。
-- [x] 三个请求均使用相同 `ReviewRunRequest` 和 `generate_only` 工作流，不传递领域包或领域选择参数。
-- [x] 三次情境记忆、规划、草稿、全稿修订和确定性门禁均完成，正文来自受管 GLM 而非 Codex 手写。
-- [x] 每篇短综述正文达到通用 grounding 最低门槛，同时遵从用户的短篇长度约束。
-- [x] 输出保留 corpus、context、manuscript、receipt 和汇总证据；不保存密钥、鉴权头、原始 prompt 或原始 response。
-- [x] 根测试、独立包测试、Ruff、doctor、Project-to-Act validate、repo-task-sync、秘密与 diff 检查通过。
+- [ ] AR-008 项目工作台与最新 scientific-review 后端在同一完整分支可安装、启动和构建。
+- [ ] 论文写作工作区提供任意主题、目标、语言、读者、约束与运行模式输入，并调用正式 review-run API。
+- [ ] 页面可查看运行历史、情境工作记忆、稿件正文、来源/引用与质量诊断，明确情境精确术语覆盖不控制 Gate。
+- [ ] 生成入口只在受管 LLM 与项目 corpus 可用时运行；失败、超时和缺少语料均显示真实后端状态，不生成模板稿。
+- [ ] 前后端合同测试、Python/前端检查、生产构建、宽屏与移动端浏览器旅程通过。
+- [ ] Project-to-Act、repo-task-sync、diff 与秘密检查通过，并提交推送完整分支。
 
 ## Invariants
 
-- 三个领域只存在于验收用例和各自项目情境记忆中，不进入核心领域注册表、关键词路由或工具权限控制。
-- 科学正文由受管 LLM 生成；模型只能使用当前 corpus 中公开摘要支持事实和数字。
-- 公开摘要级验收不冒充全文系统综述、临床结论、专家审核或出版就绪。
-- 保持恰好五个业务 Agent；本任务不增加隐藏 Agent。
-- 不读取、打印、提交 `.env.local` 或任何 API 密钥。
+- 保持恰好五个业务 Agent；scientific-review 仍由 Writer Agent 进入进程内或独立服务。
+- 不新增领域注册表、领域包选择、关键词路由或领域特定底层流程。
+- 科学正文只由受管 LLM 生成；前端不得带演示正文、伪造引用或把 E0 预览数据当证据。
+- 工作记忆是当前请求/项目情境，不是写作流程控制器；事实 grounding Gate 继续 fail-closed。
+- 不读取、打印、提交 `.env.local`、密钥、鉴权头、原始 prompt 或原始 response。
 
 ## Decisions
 
-- 测试领域为：分子动力学中的金属韧性断裂、软件供应链中的可复现构建证据、肠道微生物组与免疫检查点治疗响应。
-- 文献语料优先从 OpenAlex 获取真实 DOI、题录和公开摘要；已有材料领域真实 corpus 可复用并复制到验收项目。
-- 三个短综述作为隔离的验收项目保存在 `evidence/AR014_THREE_DOMAIN_REVIEWS/`，测试脚本中的领域列表不是产品运行时配置。
-- 写作长度由请求的 `writing_constraints` 控制；核心不再用固定“至少 5000 字符”覆盖用户的短篇要求，但确定性 grounding 最低门槛保持不变。
-- 情境记忆的精确术语覆盖率是诊断信号，不是稿件通过 Gate；事实 grounding 仍 fail-closed。
+- 以 `codex/ar-008-autoresearch-v2` 的项目级 Next.js 工作台为现有前端基线，提交级合入 AR-013 完整分支后适配，不另做演示页。
+- scientific-review 能力放入既有“论文写作”工作区，并保留原报告→稿件版本链作为另一种写作入口。
+- Web 使用版本化 `/api/v1` 代理；后端新增工作台适配合同和受控 artifact 内容返回，不暴露任意本地路径。
+- 三领域只作为验收证据，不作为前端模板、下拉项或运行时配置。
 
 ## Completed
 
-- 已确认 AR-013 分支干净且与远端一致；GLM 受管配置元数据完整，未读取凭据。
-- 已审计当前生成提示，发现固定“至少 5000 content characters”会与短综述请求冲突。
-- 已完成三篇真实 GLM 短综述：材料 3,366、软件 3,809、生物医学 4,250 个非空白字符；每篇 8 个真实公开摘要来源。
-- 已修复术语嵌套包装、千位数字等价、裸来源 ID 数字误报和 corpus 变化后的 checkpoint 身份冲突。
-- 三篇分别包含 48、35、42 次引用；未知来源、语料外数字、占位符和过程泄漏均为 0。
-- 已将 context 精确术语覆盖从硬 Gate 改为诊断，避免工作记忆重新控制写作流程。
-- 已重新构建并干净安装 standalone 0.2.0；wheel SHA-256 为 `90572317...119b3`，ZIP 为 `5d4c550f...b3a3`。
-- 根 56 tests、独立包 2 tests、Ruff、doctor、双 Project-to-Act validate 与 repo-task-sync 通过。
+- 已确认最新后端分支干净，AR-014 三领域真实 GLM 验收完成。
+- 已定位现有 V2 前端位于兄弟分支 `codex/ar-008-autoresearch-v2`，与最新分支共同基线为 `4051476`。
+- 已开始提交级合入 V2 前端，并保留最新 scientific-review API/Application 修改。
 
 ## Pending
 
-- 无 AR-014 范围内待办。全文系统性召回、领域专家审核和出版级判断仍是后续 Gate。
+- 完成 AR-008 提交合入与治理账本冲突收敛。
+- 实现 review-run 工作台 API、前端表单/运行详情与测试。
+- 执行自动化、真实后端与浏览器宽屏/移动验收，提交并推送。
 
 ## Next step
 
-用户质检三篇短综述；如需提高某一领域的学术质量，再以该领域授权全文建立独立 gold set，而不是新增领域包。
+完成 V2 前端提交合入，审计 review-run 现有持久化产物合同后实现前端适配。
 
 ## Verification
 
-- [x] `py -3.12 -m ruff check src tests scripts packages/scientific-review-service`
-- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`（56 passed）
-- [x] 独立包 pytest（2 passed）与 clean wheel install
-- [x] 三领域真实受管 GLM `generate_only` 旅程
-- [x] 根与既有论文项目 Project-to-Act validate
-- [x] `node .ai-team/check.mjs --base codex/ar-013-contextual-domain-memory`
-- [x] `git diff --check`、tracked secret scan
+- [ ] `py -3.12 -m ruff check src tests scripts packages/scientific-review-service`
+- [ ] `PYTHONPATH=src py -3.12 -m pytest -W error -q`
+- [ ] `npm.cmd run lint && npm.cmd run typecheck && npm.cmd run test && npm.cmd run build`
+- [ ] Backend/API and browser wide/mobile customer journey
+- [ ] Root and paper-project Project-to-Act validate
+- [ ] `node .ai-team/check.mjs --base codex/ar-013-contextual-domain-memory`
+- [ ] `git diff --check` and tracked secret scan
 
 ## Handoff note
 
 - From: `Codex`
 - To: `Codex`
-- Summary: AR-014 已用同一 API/Writer/GLM 完成材料、软件、生物医学三篇真实公开摘要级短综述，并把 context 精确术语覆盖降为诊断而非控制 Gate。
+- Summary: AR-015 正在把任意主题 scientific-review 正式接入既有 AutoResearch V2 项目工作台。

@@ -55,6 +55,7 @@ from autoresearch.review_workflow_service import ReviewWorkflowService
 from autoresearch.search_service import PaperSearchService
 from autoresearch.state_machine import StateMachine
 from autoresearch.storage import RecordStore
+from autoresearch.workbench_service import WorkbenchService
 from autoresearch.writing_service import WritingService
 from autoresearch.writing_skill import NatureWritingSkillLoader
 
@@ -111,6 +112,7 @@ class AutoResearchApplication:
             self.evidence,
             self.settings.projects_dir,
         )
+        self.workbench = WorkbenchService(self)
 
         self.orchestrator_agent = OrchestratorAgent(
             self.store,

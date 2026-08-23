@@ -76,10 +76,24 @@
 | A-RUN-019 | 外部投稿/发布、删除/覆盖和高成本操作有 H3 人工批准 | 待检查 | E2E 负例 + audit | 无 |
 | A-RUN-020 | 备份、恢复、迁移、秘密扫描、许可和操作手册通过 | 待检查 | 发布清单 | 无 |
 
+### AR-008 V2 软件闭环验收
+
+| 标准 ID | 标准 | 状态 | 验证方法 | 证据 ID |
+|---|---|---|---|---|
+| A-V2-001 | V2 手册覆盖模块、状态对象、API、按钮追踪、质量门与验收矩阵 | 已通过 | 文档结构与人工复核 | E-AR008-SW-001 |
+| A-V2-002 | `/api/v1` 项目、Idea、论文、阅读、综合、报告、稿件、审核、文件、知识与 run 合同可运行 | 已通过 | Ruff、32 tests、ASGI 全客户旅程 | E-AR008-SW-001 |
+| A-V2-003 | 未配置模型/网络时不生成模板成果，项目/本地输入仍可保存 | 已通过 | 离线 API 负例与真实浏览器 Idea/检索禁用旅程 | E-AR008-SW-001、E-AR008-UI-001 |
+| A-V2-004 | 未人工确认报告不能生成论文稿；稿件修改产生新版本 | 已通过 | API Gate 负例、版本父链断言 | E-AR008-SW-001 |
+| A-V2-005 | 可见按钮无空操作，项目文件、知识证据和设置入口可运行 | 已通过 | 静态交互合同测试 + 浏览器实际点击 | E-AR008-UI-001 |
+| A-V2-006 | 宽屏和移动端无页面级横向溢出 | 已通过 | 1440×900、390×844 computed layout 与真实截图 | E-AR008-UI-001 |
+| A-V2-007 | 20 篇授权论文/30 gold 问题质量 Pilot | 待检查 | locator、引用、综合与冲突人工盲审 | 无 |
+
 ## 证据索引
 
 | 证据 ID | 时间 | 方法或命令 | 退出状态 | 版本或文件哈希 | 结果摘要 | 证据位置 | 有效期 |
 |---|---|---|---|---|---|---|---|
+| E-AR008-SW-001 | 2026-08-23 | Ruff；32 pytest；前端 lint/typecheck/4 tests/build；ASGI V2 全旅程 | 0 | AR-008 收口提交后固化 | 项目→Idea→题录→阅读→综合→报告确认→论文版本→审核通过；离线不产假结果 | `tests/test_workbench_v2.py`、`docs/AutoResearch_完整功能设计手册_V2.md` | 代码/合同变化前 |
+| E-AR008-UI-001 | 2026-08-23 | 本机 127.0.0.1:3118/8318；真实创建/保存/导入/刷新；1440×900、390×844 | 0 | 截图随分支固化 | 生成与检索准确禁用；Idea/题录持久化；知识证据/文件/诊断可达；无页面级横向溢出 | `evidence/ar008-ui/`、`web/components/interaction-contract.test.ts` | Web/CSS/API 变化前 |
 | E-BASE-001 | 2026-08-21 | `python -m unittest tests.test_evidence_and_gates tests.test_knowledge_memory_evolution tests.test_workflow_spec -v`；解析 AutoResearch JSON 与 pyproject | 0 | 嵌套仓库当前工作树 clean；hash 待最终收口 | 28 tests OK；现有模板 14 Agent；LangGraph 为 optional dependency | `DeepReason-Agents-Framework/` 与本轮工具日志 | 30 天或底座变更前 |
 | E-WEB-001 | 2026-08-21 | 官方文档核验 | 0 | URL/抓取日期 2026-08-21 | 核验 LangGraph persistence/subgraphs/interrupts 与 OpenAlex/Crossref/S2 API 边界 | `docs/AutoResearch_详细计划书.md` 官方链接 | 90 天；实现启动时刷新 |
 | E-PLAN-001 | 2026-08-21 | 根 `--validate`；22 术语/五角色/功能 ID/字段/相对链接/措辞/秘密样式检查 | 0 | 计划 SHA-256 `2b0b0d84...60c1b`；功能表 `6708f591...cb0203` | 计划 529 行；五角色恰好 5；86 个功能 ID 唯一且 7 字段合法；链接通过 | `evidence/P0_PLANNING_EVIDENCE.md` | 文件变化前 |
