@@ -41,6 +41,11 @@ from autoresearch.graph import build_research_graph
 from autoresearch.handoffs import HandoffService
 from autoresearch.knowledge import KnowledgeService
 from autoresearch.llm import LLMService
+from autoresearch.open_access_service import (
+    OpenAccessResolver,
+    OpenAlexOAProvider,
+    UnpaywallProvider,
+)
 from autoresearch.profile_service import UserProfileService
 from autoresearch.project_service import ProjectService
 from autoresearch.reader_service import PaperReaderService
@@ -66,11 +71,30 @@ class AutoResearchApplication:
             self.settings.template_dir,
             self.store,
         )
+        oa_providers = []
+
+        if self.settings.unpaywall_email:
+            oa_providers.append(
+                UnpaywallProvider(self.settings.unpaywall_email)
+            )
+
+        oa_providers.append(OpenAlexOAProvider())
+
+        self.open_access = OpenAccessResolver(
+            self.store,
+            oa_providers,
+        )
+
         self.search = PaperSearchService(
             self.store,
             self.evidence,
             self.knowledge,
             network_enabled=self.settings.network_enabled,
+            open_access=(
+                self.open_access
+                if self.settings.network_enabled
+                else None
+            ),
         )
         self.reader = PaperReaderService(self.store, self.evidence, self.knowledge)
         self.writing = WritingService(

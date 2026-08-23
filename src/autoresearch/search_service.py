@@ -16,6 +16,7 @@ from autoresearch.contracts import (
 )
 from autoresearch.evidence import EvidenceService
 from autoresearch.knowledge import KnowledgeService
+from autoresearch.open_access_service import OpenAccessResolver
 from autoresearch.storage import RecordStore
 
 
@@ -139,6 +140,7 @@ class PaperSearchService:
         *,
         network_enabled: bool,
         connectors: list[ScholarlyConnector] | None = None,
+        open_access: OpenAccessResolver | None = None,
     ):
         self.store = store
         self.evidence = evidence
@@ -149,6 +151,7 @@ class PaperSearchService:
             CrossrefConnector(),
             SemanticScholarConnector(),
         ]
+        self.open_access = open_access
 
     @staticmethod
     def _dedupe_key(paper: PaperRecord) -> str:
@@ -232,6 +235,9 @@ class PaperSearchService:
             seen.add(key)
             persisted, _ = self._persist(paper)
             outcome.papers.append(persisted)
+
+            if self.open_access is not None:
+                self.open_access.resolve(persisted)
 
         if not outcome.papers:
             outcome.diagnostics.append(

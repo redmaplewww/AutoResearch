@@ -90,6 +90,12 @@ class KnowledgePartition(StrEnum):
     PROJECTS = "projects"
 
 
+class OpenAccessStatus(StrEnum):
+    OPEN_ACCESS = "open_access"
+    NO_OPEN_FULLTEXT_FOUND = "no_open_fulltext_found"
+    UNKNOWN = "unknown"
+
+
 class ClaimStatus(StrEnum):
     UNKNOWN = "unknown"
     HYPOTHESIS = "hypothesis"
@@ -201,6 +207,18 @@ class PaperRecord(BaseModel):
     source_record_id: str | None = None
     full_text_path: str | None = None
     retrieved_at: datetime = Field(default_factory=utc_now)
+
+
+class OpenAccessRecord(BaseModel):
+    paper_id: str
+    project_id: str
+    status: OpenAccessStatus
+    fulltext_url: str | None = None
+    license: str | None = None
+    source: str | None = None
+    checked_sources: list[str] = Field(default_factory=list)
+    diagnostics: list[str] = Field(default_factory=list)
+    checked_at: datetime = Field(default_factory=utc_now)
 
 
 class ReadingCard(BaseModel):
