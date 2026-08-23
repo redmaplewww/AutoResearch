@@ -29,3 +29,6 @@ DeepReason-Agents-Framework/
 Thumbs.db
 .DS_Store
 /.env.local
+
+# Project specific
+/learning
