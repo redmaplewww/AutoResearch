@@ -28,6 +28,8 @@
 | F-GOV-003 | 论文项目实例化服务 | P0 | 进行中 | F-GOV-002 / P1 | 从模板创建唯一 project_id，原子写入 manifest/账本，失败可回滚 | E-RUN-001、E-PROJECT-001 |
 | F-GOV-004 | 里程碑到 Project-to-Act 同步 | P1 | 进行中 | F-WF-004 / P4 | 只在范围/里程碑/验收变化时更新，不把逐节点日志写入账本 | E-PROJECT-001 |
 | F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | 入口共享同一权限、schema、状态和 Gate，不出现旁路 | E-RUN-001、E-JOURNEY-001 |
+| F-GOV-006 | V2 项目级 Web 证据工作台 | P0 | 已完成 | AR-008 | 11 个路由入口、真实持久化或明确禁用；无 demo fixture/空按钮 | E-AR008-SW-001、E-AR008-UI-001 |
+| F-GOV-007 | 稳定 `/api/v1` 工作台合同 | P0 | 已完成 | AR-008 | 项目/能力/Idea/论文/阅读/综合/报告/稿件/审核/文件/知识/run 通过合同测试 | E-AR008-SW-001 |
 
 ### B. 五 Agent 业务能力
 

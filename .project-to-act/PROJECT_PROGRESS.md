@@ -17,6 +17,7 @@
 | P4 写作与审核 | 进行中 | Codex | GLM + 固定 Nature skill 的完整写作工作流、版本化修改、Figure Legends 与 L3 打回已通过；真实 Results 与 claim audit 待补 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001 | 2026-08-23 |
 | P5 Wiki+Graph、画像与自进化 | 进行中 | Codex | 分区 Wiki/一跳图、画像、经验晋级和 proposal-only 已落地；向量/灰度/回滚待补 | E-RUN-001 | 2026-08-22 |
 | P6 真实端到端试点与 v1.0 | 已规划 | 待指定 | `PROJECT_ACCEPTANCE.md` 全部运行时标准通过 | 无 | 未开始 |
+| AR-008 V2 项目证据工作台 | 软件闭环已完成 | Codex | 设计手册、API/UI、离线降级、版本/Gate、自动化与浏览器旅程通过 | E-AR008-SW-001、E-AR008-UI-001 | 2026-08-23 |
 
 ## 阻塞项
 
@@ -37,6 +38,7 @@
 
 按时间倒序追加：日期、完成事项、证据 ID、遗留问题、下一步和确认来源。不要覆盖旧记录。
 
+- 2026-08-23｜完成 AR-008 V2 软件闭环｜完整设计手册、版本化 `/api/v1`、项目级 Web 工作区、离线 fail-closed、报告确认→论文版本→审核链落地；32 个后端测试、4 个前端测试、lint/typecheck/build 和宽屏/移动浏览器旅程通过｜证据：E-AR008-SW-001、E-AR008-UI-001｜遗留：20 篇授权 corpus/30 gold 人工盲审、生产迁移/安全仍未完成｜下一步：真实质量 Pilot｜确认来源：用户本轮实施计划。
 - 2026-08-23｜补齐 AR-005 论文框架和 Writer 生成能力｜手工论述稿约 9800 字符、35 个标题且无待填写占位；Writer 对金属韧性损伤选题生成领域化完整章节，缺真实结果时保留论述而非空壳，并继续阻断材料结论；26 tests、Ruff、doctor 和双账本校验通过｜证据：E-WRITE-001｜遗留：全文、真实 MD、图表和 claim audit｜下一步：确认模拟协议并接入真实数据｜确认来源：用户本轮指令。
 - 2026-08-22｜完成 AR-005 M08 金属韧性损伤软件纵切｜新增领域 Profile、RunManifest、确定性后处理、artifact lineage、执行 API/CLI、25 tests、真实受管 DeepSeek scope、6 条 pass/1 条 timeout inconclusive HTTP 旅程和实例化论文 Project-to-Act｜证据：E-M08-001、E-M08-LIVE-001｜遗留：许可全文、真实 MD 数据、独立复验、生产 executor 未完成｜下一步：真实 `md_trajectory_summary` 与人工科研验收｜确认来源：用户本轮指令。
 

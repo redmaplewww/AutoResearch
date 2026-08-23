@@ -26,8 +26,17 @@ AutoResearch 是一个以证据为边界、以项目文件夹为账本的 LangGr
 
     .venv\Scripts\autoresearch.exe serve --host 127.0.0.1 --port 8010
 
+启动 V2 Web 工作台：
+
+    cd web
+    npm.cmd install
+    npm.cmd run dev -- --port 3000
+
+打开 `http://127.0.0.1:3000/projects`。V2 以项目路由组织 Idea、论文搜集、阅读、综合、报告、论文稿、审核、文件、知识与能力诊断；正式数据写入 `/api/v1`，浏览器不保存伪造研究产物。
+
 文档入口：
 
+- docs/AutoResearch_完整功能设计手册_V2.md：V2 产品模块、状态对象、API、按钮追踪、质量门与验收矩阵。
 - docs/AutoResearch_参考架构与功能设计.md：整合开源优秀设计的目标架构、完整功能、来源边界与 M00–M17 映射。
 - docs/ARCHITECTURE.md：总体架构与五 Agent。
 - docs/FUNCTION_MATRIX.md：基础版功能表与生产边界。

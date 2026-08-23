@@ -22,6 +22,7 @@ from autoresearch.contracts import (
     WikiPage,
     WorkPackageUpdate,
 )
+from autoresearch.workbench_api import register_workbench_api
 
 
 def create_api(application: AutoResearchApplication | None = None) -> FastAPI:
@@ -32,6 +33,7 @@ def create_api(application: AutoResearchApplication | None = None) -> FastAPI:
         description="Evidence-governed five-agent research workflow",
     )
     app.state.runtime = runtime
+    register_workbench_api(app, runtime)
 
     @app.get("/health")
     def health():

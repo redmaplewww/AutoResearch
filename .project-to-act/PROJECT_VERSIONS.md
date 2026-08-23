@@ -33,6 +33,7 @@
 
 按时间倒序追加：版本号、日期、状态、主要变更、原因、兼容性、证据 ID 和 Gate 结果。
 
+- `0.2.0.dev0`｜2026-08-23｜AR-008 V2 软件闭环｜新增完整功能设计手册、版本化 `/api/v1`、项目级 Next.js 工作区、离线降级、报告人工确认、稿件版本与审核闭环｜原因：原 Web 原型存在静态数据和无绑定按钮，底层线性状态阻断普通文献研究｜兼容性：旧无版本 API 保留；严格五 Agent 不变；实验执行变为可选 Profile｜证据：E-AR008-SW-001、E-AR008-UI-001｜Gate：软件闭环 PASS，真实 20 篇 corpus/30 gold 质量 Gate 未通过。
 - `0.2.0.dev0`｜2026-08-23｜AR-005 稿件框架更新｜金属韧性损伤 Writer 由占位式草稿升级为领域化完整论述框架，同时保留真实 Results Gate｜原因：用户要求正文可审阅且不能只留占位｜兼容性：Manuscript 合同不变；领域稿新增章节键｜证据：E-WRITE-001｜Gate：框架 PASS，真实论文/MD Gate 未通过。
 - `0.2.0.dev0`｜2026-08-22｜AR-005 开发分支｜金属韧性损伤领域 Profile、RunManifest、确定性后处理、artifact lineage、execution API/CLI、真实 LLM/HTTP Pilot 和实例化 Project-to-Act｜原因：用户要求参考新架构继续完整功能开发并以该领域真实测试｜兼容性：保留 0.1.0 五 Agent/SQLite 合同；新增可选 execution_input 与执行接口｜证据：E-M08-001、E-M08-LIVE-001｜Gate：软件纵切待最终收口，真实论文/MD/生产 Gate 未通过。
 
