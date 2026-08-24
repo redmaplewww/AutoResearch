@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -15,7 +16,9 @@ from autoresearch.contracts import (
     WikiPage,
 )
 from autoresearch.evidence import EvidenceService
+from autoresearch.full_text_service import FullTextMaterializer
 from autoresearch.knowledge import KnowledgeService
+from autoresearch.llm import LLMService
 from autoresearch.open_access_service import OpenAccessResolver
 from autoresearch.storage import RecordStore
 
@@ -24,6 +27,12 @@ from autoresearch.storage import RecordStore
 class SearchOutcome:
     papers: list[PaperRecord] = field(default_factory=list)
     diagnostics: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class _CandidateDecision:
+    paper: PaperRecord
+    relevance_score: int | None
 
 
 class ScholarlyConnector(Protocol):
@@ -141,6 +150,8 @@ class PaperSearchService:
         network_enabled: bool,
         connectors: list[ScholarlyConnector] | None = None,
         open_access: OpenAccessResolver | None = None,
+        llm: LLMService | None = None,
+        materializer: FullTextMaterializer | None = None,
     ):
         self.store = store
         self.evidence = evidence
@@ -152,6 +163,8 @@ class PaperSearchService:
             SemanticScholarConnector(),
         ]
         self.open_access = open_access
+        self.llm = llm
+        self.materializer = materializer
 
     @staticmethod
     def _dedupe_key(paper: PaperRecord) -> str:
@@ -198,6 +211,176 @@ class PaperSearchService:
         )
         return paper, evidence
 
+    def _persist_bibliographic(self, paper: PaperRecord) -> None:
+        self.store.put(
+            "paper",
+            paper.paper_id,
+            paper,
+            project_id=paper.project_id,
+            partition=KnowledgePartition.PAPERS.value,
+        )
+
+    @staticmethod
+    def _normalized_tokens(value: str) -> list[str]:
+        return re.findall(r"\w+", value.lower(), flags=re.UNICODE)
+
+    @classmethod
+    def _lexical_score(cls, paper: PaperRecord, queries: list[str]) -> float:
+        title = cls._normalized_tokens(paper.title)
+        abstract = cls._normalized_tokens(paper.abstract)
+        title_set = set(title)
+        abstract_set = set(abstract)
+        best = 0.0
+        for query in queries:
+            query_tokens = set(cls._normalized_tokens(query))
+            if not query_tokens:
+                continue
+            score = 2 * len(query_tokens & title_set) + len(query_tokens & abstract_set)
+            query_text = " ".join(cls._normalized_tokens(query))
+            document_text = " ".join(title + abstract)
+            if query_text and query_text in document_text:
+                score += 0.5
+            best = max(best, float(score))
+        return best
+
+    @classmethod
+    def _identity(cls, paper: PaperRecord) -> str:
+        return (paper.doi or "").strip().lower() or " ".join(cls._normalized_tokens(paper.title))
+
+    def _semantic_screen_batches(
+        self,
+        queries: list[str],
+        candidates: list[PaperRecord],
+        diagnostics: list[str],
+        *,
+        relevance_context: str | None = None,
+    ) -> dict[str, int | None]:
+        decisions: dict[str, int | None] = {}
+        if not candidates:
+            return decisions
+        if self.llm is None or not getattr(self.llm, "available", True):
+            diagnostics.append(
+                "LLM semantic relevance screening unavailable; all connector candidates "
+                "retained for lexical fallback ordering."
+            )
+            return {paper.paper_id: None for paper in candidates}
+
+        context = relevance_context or "\n".join(f"- {query}" for query in queries if query.strip())
+        batch_size = 8
+        abstract_limit = 1200
+        for batch_number, start in enumerate(range(0, len(candidates), batch_size), start=1):
+            batch = candidates[start : start + batch_size]
+            requested_ids = [paper.paper_id for paper in batch]
+            payload = [
+                {
+                    "paper_id": paper.paper_id,
+                    "title": paper.title,
+                    "abstract": (paper.abstract or "")[:abstract_limit],
+                }
+                for paper in batch
+            ]
+            user = (
+                f"Original research intent:\n{context}\n\n"
+                "Judge each paper only for whether it is worth sending to Reader. "
+                "Papers:\n"
+                f"{json.dumps(payload, ensure_ascii=False)}"
+            )
+            try:
+                result = self.llm.complete_json(
+                    system=(
+                        "Return JSON exactly as {\"scores\":[{\"paper_id\":\"...\","
+                        "\"relevance_score\":0}]}. Include every requested paper exactly once. "
+                        "Scores: 0 clearly unrelated, 1 weakly related, 2 relevant, "
+                        "3 highly relevant. Judge relevance to the original research intent only; "
+                        "do not judge scientific truth, evidence validity, or conclusions."
+                    ),
+                    user=user,
+                )
+                batch_scores = self._validate_batch_scores(result, requested_ids)
+            except Exception as exc:
+                diagnostics.append(
+                    f"LLM semantic screening failed for batch {batch_number} "
+                    f"({len(batch)} papers): {type(exc).__name__}; batch retained unscored."
+                )
+                continue
+            decisions.update(batch_scores)
+        return decisions
+
+    @staticmethod
+    def _validate_batch_scores(
+        result: object, requested_ids: list[str]
+    ) -> dict[str, int]:
+        if not isinstance(result, dict) or not isinstance(result.get("scores"), list):
+            raise ValueError("invalid batch response")
+        scores = result["scores"]
+        if len(scores) != len(requested_ids):
+            raise ValueError("batch response count mismatch")
+        requested = set(requested_ids)
+        validated: dict[str, int] = {}
+        for item in scores:
+            if not isinstance(item, dict):
+                raise ValueError("invalid batch score item")
+            paper_id = item.get("paper_id")
+            score = item.get("relevance_score")
+            if paper_id not in requested or paper_id in validated:
+                raise ValueError("unknown or duplicate paper_id")
+            if not isinstance(score, int) or isinstance(score, bool) or score not in {0, 1, 2, 3}:
+                raise ValueError("invalid relevance score")
+            validated[paper_id] = score
+        if set(validated) != requested:
+            raise ValueError("missing paper_id")
+        return validated
+
+    @classmethod
+    def _fallback_order(
+        cls, candidates: list[PaperRecord], queries: list[str]
+    ) -> list[_CandidateDecision]:
+        return [
+            _CandidateDecision(paper, None)
+            for paper in sorted(
+                candidates,
+                key=lambda paper: (-cls._lexical_score(paper, queries), cls._identity(paper)),
+            )
+        ]
+
+    @classmethod
+    def _workset(
+        cls,
+        seeds: list[PaperRecord],
+        connector_decisions: list[_CandidateDecision],
+        queries: list[str],
+        diagnostics: list[str],
+    ) -> tuple[list[PaperRecord], list[PaperRecord]]:
+        relevant = [
+            decision
+            for decision in connector_decisions
+            if decision.relevance_score is None or decision.relevance_score >= 2
+        ]
+        ordered = sorted(
+            relevant,
+            key=lambda decision: (
+                2 if decision.relevance_score is None else 3 - decision.relevance_score,
+                -cls._lexical_score(decision.paper, queries)
+                if decision.relevance_score is None
+                else 0,
+                cls._identity(decision.paper),
+            ),
+        )
+        if len(seeds) > 20:
+            diagnostics.append(
+                f"{len(seeds) - 20} explicit seed papers deferred because the Reader "
+                "workset is capped at 20."
+            )
+        capacity = max(0, 20 - len(seeds))
+        current = [*seeds[:20], *(decision.paper for decision in ordered[:capacity])]
+        deferred = [*seeds[20:], *(decision.paper for decision in ordered[capacity:])]
+        if deferred:
+            diagnostics.append(
+                f"{len(deferred)} relevant or fail-open connector/seed candidates deferred by "
+                "the Reader workset limit."
+            )
+        return current, deferred
+
     def search(
         self,
         project_id: str,
@@ -205,9 +388,11 @@ class PaperSearchService:
         *,
         seed_papers: list[PaperRecord] | None = None,
         per_connector_limit: int = 5,
+        relevance_context: str | None = None,
     ) -> SearchOutcome:
         outcome = SearchOutcome()
-        candidates = list(seed_papers or [])
+        seeds = list(seed_papers or [])
+        discovered: list[PaperRecord] = []
         if not self.network_enabled:
             outcome.diagnostics.append(
                 "Network search is disabled; only user-supplied seed papers were processed."
@@ -217,7 +402,7 @@ class PaperSearchService:
                 for connector in self.connectors:
                     try:
                         for raw in connector.search(query, per_connector_limit):
-                            candidates.append(
+                            discovered.append(
                                 PaperRecord(project_id=project_id, source=connector.name, **raw)
                             )
                     except Exception as exc:
@@ -226,18 +411,54 @@ class PaperSearchService:
                         )
 
         seen: set[str] = set()
-        for paper in candidates:
-            if paper.project_id != project_id:
-                paper = paper.model_copy(update={"project_id": project_id})
-            key = self._dedupe_key(paper)
-            if key in seen:
-                continue
-            seen.add(key)
-            persisted, _ = self._persist(paper)
-            outcome.papers.append(persisted)
+        unique_seeds: list[PaperRecord] = []
+        unique_discovered: list[PaperRecord] = []
+        for candidates, destination in (
+            (seeds, unique_seeds),
+            (discovered, unique_discovered),
+        ):
+            for paper in candidates:
+                if paper.project_id != project_id:
+                    paper = paper.model_copy(update={"project_id": project_id})
+                key = self._dedupe_key(paper)
+                if key in seen:
+                    continue
+                seen.add(key)
+                destination.append(paper)
 
+        all_candidates = [*unique_seeds, *unique_discovered]
+        for paper in all_candidates:
+            self._persist_bibliographic(paper)
+
+        scores = self._semantic_screen_batches(
+            queries,
+            unique_discovered,
+            outcome.diagnostics,
+            relevance_context=relevance_context,
+        )
+        if self.llm is None or not getattr(self.llm, "available", True):
+            connector_decisions = self._fallback_order(unique_discovered, queries)
+        else:
+            connector_decisions = [
+                _CandidateDecision(paper, scores.get(paper.paper_id))
+                for paper in unique_discovered
+            ]
+        current, deferred = self._workset(
+            unique_seeds,
+            connector_decisions,
+            queries,
+            outcome.diagnostics,
+        )
+        for paper in current:
+            persisted, _ = self._persist(paper)
+            oa_record = None
             if self.open_access is not None:
-                self.open_access.resolve(persisted)
+                oa_record = self.open_access.resolve(persisted)
+            if self.materializer is not None and oa_record is not None:
+                materialized = self.materializer.materialize(persisted, oa_record)
+                persisted = materialized.paper
+                outcome.diagnostics.extend(materialized.diagnostics)
+            outcome.papers.append(persisted)
 
         if not outcome.papers:
             outcome.diagnostics.append(
@@ -248,6 +469,8 @@ class PaperSearchService:
             {
                 "queries": queries,
                 "paper_ids": [paper.paper_id for paper in outcome.papers],
+                "reader_workset_paper_ids": [paper.paper_id for paper in outcome.papers],
+                "deferred_paper_ids": [paper.paper_id for paper in deferred],
                 "diagnostics": outcome.diagnostics,
             },
             project_id=project_id,

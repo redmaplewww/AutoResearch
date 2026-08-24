@@ -36,6 +36,7 @@ from autoresearch.contracts import (
 from autoresearch.evidence import EvidenceService
 from autoresearch.evolution_service import EvolutionService, ExperienceService
 from autoresearch.execution_service import ExecutionService
+from autoresearch.full_text_service import FullTextMaterializer
 from autoresearch.gates import GateService
 from autoresearch.graph import build_research_graph
 from autoresearch.handoffs import HandoffService
@@ -84,6 +85,7 @@ class AutoResearchApplication:
             self.store,
             oa_providers,
         )
+        self.full_text = FullTextMaterializer(self.store, self.settings.projects_dir)
 
         self.search = PaperSearchService(
             self.store,
@@ -95,6 +97,8 @@ class AutoResearchApplication:
                 if self.settings.network_enabled
                 else None
             ),
+            llm=self.llm,
+            materializer=self.full_text,
         )
         self.reader = PaperReaderService(self.store, self.evidence, self.knowledge)
         self.writing = WritingService(
