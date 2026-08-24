@@ -42,41 +42,73 @@ class OrchestratorAgent:
         self.llm = llm
 
     @staticmethod
-    def _queries(idea: str) -> list[str]:
-        cleaned = re.sub(r"[^\w\u4e00-\u9fff -]+", " ", idea)
-        tokens = [token for token in cleaned.split() if len(token) > 1]
-        base = " ".join(tokens[:12]) or idea[:120]
-        return list(
-            dict.fromkeys(
-                [
-                    base,
-                    f"{base} systematic review",
-                    f"{base} benchmark evaluation",
-                ]
+    def _query_tokens(value: str) -> list[str]:
+        cleaned = re.sub(r"[^\w\u4e00-\u9fff -]+", " ", value)
+        return [token for token in cleaned.split() if len(token) > 1]
+
+    @classmethod
+    def _fallback_queries(cls, idea: str) -> list[str]:
+        tokens = cls._query_tokens(idea)
+        base = " ".join(tokens[:10]) or idea.strip()[:120]
+        if len(tokens) >= 4:
+            first = " ".join(tokens[: len(tokens) // 2])
+            second = " ".join(tokens[len(tokens) // 2 : 10])
+            candidates = [base, first, second]
+            if len({cls._normalized_query(query) for query in candidates}) == 3:
+                return candidates
+        return [base, f"{base} research", f"{base} literature"]
+
+    @staticmethod
+    def _normalized_query(value: str) -> str:
+        return " ".join(re.findall(r"\w+", value.lower(), flags=re.UNICODE))
+
+    @classmethod
+    def _valid_queries(cls, value: object) -> list[str] | None:
+        if not isinstance(value, list) or len(value) != 3:
+            return None
+        queries = [item.strip() for item in value if isinstance(item, str)]
+        if len(queries) != 3 or any(not query or len(query) > 160 for query in queries):
+            return None
+        normalized = [cls._normalized_query(query) for query in queries]
+        if any(not query for query in normalized) or len(set(normalized)) != 3:
+            return None
+        token_sets = [set(query.split()) for query in normalized]
+        if any(
+            len(first & second) / len(first | second) >= 0.8
+            for index, first in enumerate(token_sets)
+            for second in token_sets[index + 1 :]
+        ):
+            return None
+        return queries
+
+    def _queries(self, idea: str) -> tuple[list[str], str | None]:
+        fallback = self._fallback_queries(idea)
+        if not self.llm.available:
+            return fallback, "LLM query rewriting unavailable; deterministic fallback used."
+        try:
+            result = self.llm.complete_json(
+                system=(
+                    "Return JSON with exactly three strings in search_queries. They must be "
+                    "concise, distinct scholarly keyword queries for the user's research intent: "
+                    "core topic, academic terminology or synonym, and a faithful complementary "
+                    "angle. Do not add unsupported methods, datasets, populations, diseases, "
+                    "interventions, benchmarks, "
+                    "or review terminology unless the user asks for them."
+                ),
+                user=idea,
             )
-        )
+            queries = self._valid_queries(result.get("search_queries") if result else None)
+            if queries is not None:
+                return queries, "Managed LLM generated three scholarly search queries."
+            return fallback, "LLM query rewriting returned invalid output; fallback used."
+        except Exception as exc:
+            return fallback, (
+                f"LLM query rewriting unavailable: {type(exc).__name__}; fallback used."
+            )
 
     def scope(self, raw_state: WorkflowState) -> dict:
         state = ResearchState.model_validate(raw_state)
-        queries = self._queries(state.idea)
-        llm_note = None
-        if self.llm.available:
-            try:
-                result = self.llm.complete_json(
-                    system=(
-                        "You decompose a research idea. Return JSON with a 'search_queries' "
-                        "array only. Do not claim novelty or results."
-                    ),
-                    user=state.idea,
-                )
-                candidates = result.get("search_queries", []) if result else []
-                if candidates:
-                    queries = list(
-                        dict.fromkeys([str(item)[:300] for item in candidates if str(item).strip()])
-                    )[:8]
-                    llm_note = "Managed LLM refined the search query plan."
-            except Exception as exc:
-                llm_note = f"LLM query refinement unavailable: {type(exc).__name__}; fallback used."
+        queries, llm_note = self._queries(state.idea)
 
         charter_id = new_id("charter")
         charter = {

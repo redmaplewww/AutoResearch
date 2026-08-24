@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     template_dir: Path = Field(
         default=Path("paper-projects/_template"), alias="AUTORESEARCH_TEMPLATE_DIR"
     )
+    unpaywall_email: str | None = Field(
+        default=None,
+        alias="UNPAYWALL_EMAIL",
+    )
     network_enabled: bool = Field(default=False, alias="AUTORESEARCH_NETWORK_ENABLED")
 
     @property
@@ -55,6 +59,7 @@ class Settings(BaseSettings):
             "network_enabled": self.network_enabled,
             "db_path": str(self.db_path),
             "checkpoint_path": str(self.checkpoint_path),
+            "unpaywall_email_configured": bool(self.unpaywall_email),
         }
 
 

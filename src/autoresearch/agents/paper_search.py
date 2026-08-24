@@ -45,6 +45,7 @@ class PaperSearchAgent:
             state.project_id,
             state.search_queries,
             seed_papers=seeds,
+            relevance_context=state.idea,
         )
         diagnostics = [*state.diagnostics, *outcome.diagnostics]
         if not outcome.papers:

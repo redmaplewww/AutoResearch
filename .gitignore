@@ -20,6 +20,9 @@ dist/
 var/
 .langgraph_api/
 
+# Opt-in live M05 smoke artifacts remain local for manual inspection.
+/paper-projects/live-m05-smoke-*/
+
 # Local reference repository; not part of the AutoResearch source tree
 DeepReason-Agents-Framework/
 
