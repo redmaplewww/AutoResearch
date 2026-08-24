@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException, Query
 
-from autoresearch.application import AutoResearchApplication
+from autoresearch.application import AutoResearchApplication, RunExecutionError
 from autoresearch.contracts import (
     EvidenceInvalidationRequest,
     EvidenceItem,
@@ -54,6 +54,20 @@ def create_api(application: AutoResearchApplication | None = None) -> FastAPI:
     def start_run(request: RunRequest):
         try:
             return runtime.run(request)
+        except RunExecutionError as exc:
+            raise HTTPException(
+                status_code=(
+                    503
+                    if exc.record["resumable"] or exc.record.get("retry_mode") == "resume"
+                    else 500
+                ),
+                detail={
+                    "message": str(exc),
+                    "run_id": exc.record["run_id"],
+                    "resumable": exc.record["resumable"],
+                    "retry_mode": exc.record.get("retry_mode"),
+                },
+            ) from exc
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -70,6 +84,43 @@ def create_api(application: AutoResearchApplication | None = None) -> FastAPI:
     def resume_run(run_id: str, request: ResumeRequest):
         try:
             return runtime.resume(run_id, request)
+        except RunExecutionError as exc:
+            raise HTTPException(
+                status_code=(
+                    503
+                    if exc.record["resumable"] or exc.record.get("retry_mode") == "resume"
+                    else 500
+                ),
+                detail={
+                    "message": str(exc),
+                    "run_id": exc.record["run_id"],
+                    "resumable": exc.record["resumable"],
+                    "retry_mode": exc.record.get("retry_mode"),
+                },
+            ) from exc
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/runs/{run_id}/continue")
+    def continue_run(run_id: str):
+        try:
+            return runtime.continue_run(run_id)
+        except RunExecutionError as exc:
+            raise HTTPException(
+                status_code=(
+                    503
+                    if exc.record["resumable"] or exc.record.get("retry_mode") == "resume"
+                    else 500
+                ),
+                detail={
+                    "message": str(exc),
+                    "run_id": exc.record["run_id"],
+                    "resumable": exc.record["resumable"],
+                    "retry_mode": exc.record.get("retry_mode"),
+                },
+            ) from exc
         except KeyError as exc:
             raise HTTPException(status_code=404, detail="run not found") from exc
         except ValueError as exc:

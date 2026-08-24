@@ -13,6 +13,7 @@ from autoresearch.contracts import (
 )
 from autoresearch.evidence import EvidenceService
 from autoresearch.llm import LLMService
+from autoresearch.reader_parser import legacy_locator
 from autoresearch.storage import RecordStore
 
 
@@ -33,10 +34,30 @@ class WritingService:
     def _citations(cards: list[ReadingCard]) -> str:
         if not cards:
             return "尚无可引用阅读卡。"
-        return "\n".join(
-            f"- [{card.paper_id}] {card.findings[0]} (locator: {', '.join(card.locators[:3])})"
-            for card in cards
-        )
+        lines = []
+        for card in cards:
+            if not card.claims:
+                lines.append(
+                    f"- [{card.paper_id}] {card.findings[0]} "
+                    f"(locator: {', '.join(card.locators[:3]) or 'unresolved'})"
+                )
+                continue
+            finding = next((claim for claim in card.claims if claim.kind == "finding"), None)
+            if finding is None:
+                lines.append(
+                    f"- [{card.paper_id}] No evidence-backed finding "
+                    "(locator: unresolved)"
+                )
+                continue
+            locators = [
+                legacy_locator(binding.locator, card.source_scope)
+                for binding in finding.bindings[:3]
+            ]
+            lines.append(
+                f"- [{card.paper_id}] {finding.text} "
+                f"(locator: {', '.join(locators) or 'unresolved'})"
+            )
+        return "\n".join(lines)
 
     def draft(
         self,

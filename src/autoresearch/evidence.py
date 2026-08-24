@@ -10,7 +10,12 @@ class EvidenceService:
 
     def add(self, item: EvidenceItem, *, actor: str = "system") -> EvidenceItem:
         existing = self.store.get("evidence", item.evidence_id)
-        if existing is not None and existing != item.model_dump(mode="json"):
+        normalized_existing = (
+            EvidenceItem.model_validate(existing).model_dump(mode="json")
+            if existing is not None
+            else None
+        )
+        if normalized_existing is not None and normalized_existing != item.model_dump(mode="json"):
             raise ValueError(f"evidence is immutable: {item.evidence_id}")
         if existing is None:
             self.store.put(

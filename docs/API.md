@@ -29,6 +29,7 @@ project_id 只接受小写字母、数字、下划线和连字符。已有目录
 | GET | /runs/{run_id} | 查看运行记录 |
 | GET | /runs/{run_id}?include_checkpoint=true | 同时查看 checkpoint/next/interrupt |
 | POST | /runs/{run_id}/resume | 恢复 L4 人工 interrupt |
+| POST | /runs/{run_id}/continue | 从普通节点异常的 checkpoint 重试 |
 
 POST /runs 可包含 seed_papers。没有真实论文时返回 201，但 run.status=blocked，这是有效的 fail-closed 业务结果，不是 HTTP 故障。
 
@@ -41,6 +42,15 @@ POST /runs/{id}/resume：
     }
 
 非 interrupted run 恢复返回 409。
+
+`resume` 与 `continue` 不是同一个动作：`resume` 必须携带人工审批数据，只恢复
+`interrupt()`；`continue` 不接收审批数据，只重试保留在同一 thread_id 中的失败节点。
+工作流节点抛出未知异常时，`POST /runs` 返回 503，响应 detail 中包含 `run_id` 和
+`resumable`。仅当该 run 为 `failed` 且仍有待执行 checkpoint 时，`continue` 才接受请求。
+人工 resume 已提交但节点出现瞬时系统错误时，run 保持 `interrupted`、保留原 interrupt，
+并返回 `retry_mode=resume`；客户端应使用同一审批内容再次调用 `/resume`，不能改走
+`/continue`。重试请求必须与首次 approval、reviewer、note 完全一致；不同 payload 返回
+409，避免 LangGraph 重放已消费审批时忽略后来改变的决定。
 
 ## 证据与执行
 
@@ -58,10 +68,17 @@ POST /runs/{id}/resume：
 
 | 方法 | 路径 | 作用 |
 |---|---|---|
-| POST | /papers/{paper_id}/questions | 证据限定的陪读问答 |
+| POST | /papers/{paper_id}/questions | 无会话的单次论文证据问答（非章节级陪读） |
 | POST | /manuscripts/{manuscript_id}/revisions | 生成修改或润色版本 |
 
 阅读材料不足时返回 unresolved=true，不生成猜测答案。修订不会覆盖原稿，继承 evidence IDs 和 unresolved gaps，并强制 release_ready=false。
+
+单次问答答案中的 `citations` 包含 document checksum、block ID、页码（PDF）、字符偏移和
+精确引文。相关证据失效后，同一问题不会继续返回旧的 resolved 答案。
+
+该接口没有章节 cursor、暂停点、恢复请求或阅读会话；它不能作为计划书中“章节级阅读陪跑”
+的验收证据。章节级陪读应作为独立功能块接入 LangGraph，并复用现有 document/block/locator，
+而不是把本接口改名后冒充完成。
 
 ## Wiki、Graph 与画像
 

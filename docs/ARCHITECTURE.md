@@ -35,7 +35,7 @@ LLM 是可选认知增强器，不是授权器。LLM 不可覆盖 GateDecision�
 |---|---|---|---|
 | 总控 Agent | idea、项目约束、证据引用 | research charter、检索式、工作包、结构化派单 | 自行确认创新或实验结果 |
 | 论文搜索 Agent | 检索式、seed paper | 去重 PaperRecord、题录证据、检索诊断 | 无结果时编造论文 |
-| 论文读取 Agent | PaperRecord、全文或摘要 | ReadingCard、陪读回答、InnovationCandidate | 把摘要推断写成全文事实；把候选写成已证实创新 |
+| 论文读取 Agent | PaperRecord、M05 OA/许可记录、全文或摘要 | 标准 ReadingCard、单次证据回答、InnovationCandidate | 把摘要推断写成全文事实；把候选写成已证实创新 |
 | 写作 Agent | 放行的阅读卡、证据、实验记录 | 论文草稿、修改/润色版本、缺口清单 | 新增无证据数字；把草稿标记为可发布 |
 | 审核 Agent | 候选、稿件、Evidence IDs | ReviewReport、Gate 建议、定向打回 | 修改证据后自批；越过人工外发 Gate |
 
@@ -56,6 +56,12 @@ LLM 是可选认知增强器，不是授权器。LLM 不可覆盖 GateDecision�
 
 每个业务节点调用对应 Agent 的 LangGraph 子图。SQLite checkpointer 以 run_id 作为 thread_id。L4 节点调用 interrupt；恢复必须用同一个 run_id 和 Command(resume=...)。
 
+Paper Reader 是其中一个业务 Agent，不是解析器的别名。其子图逐篇调度阅读；PDF/TXT
+解析、checksum、block/locator 校验、EvidenceItem 持久化和 reader_cursor 更新均为确定性
+组件。配置 LLM 时，模型只提出绑定到既有 block 和逐字 quote 的结构化候选；代码验证
+block、quote 和 offset 后才允许形成 supported claim。普通节点异常使用同一 thread_id 的
+continue，人工 release interrupt 仍使用 Command(resume=...)。
+
 父状态只保留 typed state、稳定 ID、短诊断和不超过 2000 字符的 bounded_context。论文全文、完整聊天和大产物不进入 handoff。
 
 ## 5. 数据与持久化
@@ -66,6 +72,14 @@ LLM 是可选认知增强器，不是授权器。LLM 不可覆盖 GateDecision�
 - checkpoints.sqlite3：LangGraph checkpoint、interrupt 与恢复游标。
 
 RecordStore 使用 kind + record_id 作为主键，project_id 和 partition_name 作为检索边界。关键操作同时写 append-only audit_events。
+
+M06 额外保存 ParsedDocument、DocumentBlock、ReaderDiagnostic 和 ReadingCard。ReadingCard 包含
+规范引用/版本/访问快照/全文 hash、研究问题与作者主张、方法和实验要素、关键结果、边界与失败、
+复现资源、idea 关系、创新分栏、待补读项及审核状态。M05 的 `fulltext_url` 只作为访问元数据，
+不会被 Reader 当成本地正文或触发下载。
+ReadingClaim 与 ClaimEvidenceBinding 当前嵌在 ReadingCard JSON 中，并不是可独立检索的规范记录。
+ParsedDocument/DocumentBlock 使用内容寻址 ID；ReadingCard 同时保留旧字段和嵌套的结构化
+claim map，以兼容现有 Writer/Reviewer 消费者。
 
 基础版 SQLite 适合本地开发和单进程验证。生产部署目标仍是 PostgreSQL/pgvector 规范源、对象存储大产物和可重建的 Neo4j 投影；当前代码没有把 SQLite 冒充该生产拓扑。
 
