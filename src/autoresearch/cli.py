@@ -7,7 +7,7 @@ from typing import Annotated
 import typer
 import uvicorn
 
-from autoresearch.application import AutoResearchApplication
+from autoresearch.application import AutoResearchApplication, RunExecutionError
 from autoresearch.contracts import (
     EvidenceGrade,
     EvidenceItem,
@@ -89,16 +89,20 @@ def run(
         seeds = [PaperRecord.model_validate({**raw, "project_id": project_id}) for raw in raw_items]
     runtime = AutoResearchApplication()
     try:
-        _echo(
-            runtime.run(
-                RunRequest(
-                    project_id=project_id,
-                    idea=idea,
-                    seed_papers=seeds,
-                    request_release=request_release,
+        try:
+            _echo(
+                runtime.run(
+                    RunRequest(
+                        project_id=project_id,
+                        idea=idea,
+                        seed_papers=seeds,
+                        request_release=request_release,
+                    )
                 )
             )
-        )
+        except RunExecutionError as exc:
+            _echo({"error": str(exc), **exc.record})
+            raise typer.Exit(code=1) from exc
     finally:
         runtime.close()
 
@@ -113,12 +117,32 @@ def resume(
     """Resume an L4 human interrupt using the same durable thread ID."""
     runtime = AutoResearchApplication()
     try:
-        _echo(
-            runtime.resume(
-                run_id,
-                ResumeRequest(approval=approve, reviewer=reviewer, note=note),
+        try:
+            _echo(
+                runtime.resume(
+                    run_id,
+                    ResumeRequest(approval=approve, reviewer=reviewer, note=note),
+                )
             )
-        )
+        except RunExecutionError as exc:
+            _echo({"error": str(exc), **exc.record})
+            raise typer.Exit(code=1) from exc
+    finally:
+        runtime.close()
+
+
+@app.command("continue-run")
+def continue_run(
+    run_id: Annotated[str, typer.Argument(help="Failed resumable LangGraph run ID")],
+) -> None:
+    """Retry the failed graph node from the same durable checkpoint."""
+    runtime = AutoResearchApplication()
+    try:
+        try:
+            _echo(runtime.continue_run(run_id))
+        except RunExecutionError as exc:
+            _echo({"error": str(exc), **exc.record})
+            raise typer.Exit(code=1) from exc
     finally:
         runtime.close()
 

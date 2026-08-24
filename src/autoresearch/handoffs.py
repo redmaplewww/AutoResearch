@@ -9,6 +9,14 @@ class HandoffService:
         self.store = store
 
     def issue(self, envelope: HandoffEnvelope) -> HandoffEnvelope:
+        raw_existing = self.store.get("handoff", envelope.handoff_id)
+        if raw_existing is not None:
+            existing = HandoffEnvelope.model_validate(raw_existing)
+            expected = envelope.model_dump(mode="json", exclude={"created_at"})
+            actual = existing.model_dump(mode="json", exclude={"created_at"})
+            if actual != expected:
+                raise ValueError(f"stable handoff collision: {envelope.handoff_id}")
+            return existing
         self.store.put(
             "handoff",
             envelope.handoff_id,
@@ -37,10 +45,15 @@ class HandoffService:
             raise ValueError(f"handoff addressed to {envelope.to_agent}, not {expected_receiver}")
         if envelope.project_id != project_id or envelope.run_id != run_id:
             raise ValueError("handoff project/run identity mismatch")
-        self.store.append_event(
+        if self.store.remember_idempotent(
             "handoff.accepted",
-            {"handoff_id": envelope.handoff_id, "receiver": expected_receiver.value},
-            project_id=project_id,
-            actor=expected_receiver.value,
-        )
+            f"{envelope.handoff_id}:{expected_receiver.value}",
+            {"run_id": run_id},
+        ):
+            self.store.append_event(
+                "handoff.accepted",
+                {"handoff_id": envelope.handoff_id, "receiver": expected_receiver.value},
+                project_id=project_id,
+                actor=expected_receiver.value,
+            )
         return envelope

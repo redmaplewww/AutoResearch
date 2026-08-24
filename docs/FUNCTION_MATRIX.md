@@ -10,8 +10,9 @@
 | idea 深化 | 已实现 | OrchestratorAgent.scope | 可证伪问题、非目标、工作包 | 尚无领域专用模板库 |
 | 相关论文检索 | 已实现 | PaperSearchService | PaperRecord、题录证据、诊断 | 三个连接器已编码；默认关闭网络，live 质量未作为本地测试结论 |
 | 论文去重 | 已实现 | PaperSearchService._dedupe_key | DOI/标题归一结果 | 尚未实现预印本到期刊版本图 |
-| 论文总结 | 已实现 | PaperReaderService.read | ReadingCard、locator、置信度 | 结构化抽取为基础算法；图表/公式解析待增强 |
-| 阅读陪跑 | 已实现 | POST /papers/{id}/questions、ask-paper | ReadingAnswer、locator、evidence IDs | 只回答已供应文本；无材料时 unresolved=true |
+| 标准论文阅读卡 | 已实现 | PaperReaderService.read | 十项 ReadingCard、claim/evidence/locator、置信度 | 识别正文中的章节/表图标签；复杂表格、公式语义解析待开发 |
+| 单次论文证据问答 | 已实现 | POST /papers/{id}/questions、ask-paper | ReadingAnswer、locator、evidence IDs | 无会话、无章节 cursor；只回答已供应文本，不等同章节级陪读 |
+| 章节级阅读陪跑 | 未实现 | 独立功能块待定 | 章节 checkpoint、当前段落上下文、暂停/恢复 | 需项目负责人确认任务、会话合同及图表/公式依赖 |
 | 创新点挖掘 | 已实现 | PaperReaderService.mine_innovations | InnovationCandidate、反证测试 | 永远先标记 hypothesis，不自动宣称 novelty |
 | 工作量辅助 | 已实现 | WorkPackage、ExecutionService | 四类工作包、依赖、验收、状态 | 完成状态必须绑定有效证据；资源估算器待增强 |
 | 论文写作 | 已实现 | WriterAgent、WritingService.draft | MANUSCRIPT_DRAFT.md | 缺实验时 Results 固定为待真实实验 |

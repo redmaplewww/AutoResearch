@@ -17,7 +17,13 @@ class WorkflowState(TypedDict, total=False):
     search_queries: list[str]
     seed_papers: list[dict[str, Any]]
     paper_ids: list[str]
+    parsed_document_ids: list[str]
     reading_card_ids: list[str]
+    reader_cursor: int
+    reader_current_paper_id: str | None
+    reader_completed_paper_ids: list[str]
+    reader_failed_paper_ids: list[str]
+    reader_diagnostic_ids: list[str]
     innovation_ids: list[str]
     work_package_ids: list[str]
     manuscript_id: str | None
@@ -36,4 +42,4 @@ def single_node_subgraph(name: str, function: Callable[[WorkflowState], dict]) -
     builder.add_node(name, function)
     builder.add_edge(START, name)
     builder.add_edge(name, END)
-    return builder.compile(checkpointer=False)
+    return builder.compile()

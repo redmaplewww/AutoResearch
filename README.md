@@ -31,6 +31,7 @@ AutoResearch 是一个以证据为边界、以项目文件夹为账本的 LangGr
 - docs/ARCHITECTURE.md：总体架构与五 Agent。
 - docs/FUNCTION_MATRIX.md：基础版功能表与生产边界。
 - docs/WORKFLOW_AND_STATE.md：状态机、handoff、checkpoint/resume。
+- docs/M06_PAPER_READER.md：可定位阅读证据、claim map、单次证据问答与逐篇恢复。
 - docs/EVIDENCE_AND_GATES.md：证据等级与 L0–L4 门禁。
 - docs/KNOWLEDGE_AND_EVOLUTION.md：Wiki+Graph、画像、经验与自进化。
 - docs/API.md、docs/OPERATIONS.md、docs/DEVELOPMENT.md：接口、运行和开发。
