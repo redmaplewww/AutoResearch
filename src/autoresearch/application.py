@@ -32,6 +32,7 @@ from autoresearch.contracts import (
     WorkPackage,
     WorkPackageUpdate,
     new_id,
+    stable_id,
 )
 from autoresearch.evidence import EvidenceService
 from autoresearch.evolution_service import EvolutionService, ExperienceService
@@ -48,6 +49,23 @@ from autoresearch.search_service import PaperSearchService
 from autoresearch.state_machine import StateMachine
 from autoresearch.storage import RecordStore
 from autoresearch.writing_service import WritingService
+
+
+class RunExecutionError(RuntimeError):
+    def __init__(self, record: dict[str, Any]):
+        self.record = record
+        run_id = record.get("run_id", "unknown")
+        if record.get("resumable"):
+            message = f"research run {run_id} stopped at a resumable checkpoint"
+        elif record.get("retry_mode") == "resume":
+            message = f"research run {run_id} failed while resuming; retry the human resume"
+        else:
+            message = f"research run {run_id} failed without a resumable checkpoint"
+        super().__init__(message)
+
+
+class ResumableRunError(RunExecutionError):
+    pass
 
 
 class AutoResearchApplication:
@@ -72,7 +90,12 @@ class AutoResearchApplication:
             self.knowledge,
             network_enabled=self.settings.network_enabled,
         )
-        self.reader = PaperReaderService(self.store, self.evidence, self.knowledge)
+        self.reader = PaperReaderService(
+            self.store,
+            self.evidence,
+            self.knowledge,
+            llm=self.llm,
+        )
         self.writing = WritingService(
             self.store,
             self.evidence,
@@ -165,6 +188,10 @@ class AutoResearchApplication:
             "status": status,
             "state": state,
             "interrupts": interrupts or [],
+            "resumable": False,
+            "retry_mode": None,
+            "resume_request_fingerprint": None,
+            "error": None,
         }
         self.store.put(
             "run",
@@ -185,6 +212,175 @@ class AutoResearchApplication:
         )
         self.projects.sync_run_projection(record)
         return record
+
+    @staticmethod
+    def _snapshot_reader_progress(snapshot: Any) -> tuple[dict[str, Any], list[str]]:
+        reader_keys = {
+            "parsed_document_ids",
+            "reading_card_ids",
+            "reader_cursor",
+            "reader_current_paper_id",
+            "reader_completed_paper_ids",
+            "reader_failed_paper_ids",
+            "reader_diagnostic_ids",
+            "evidence_ids",
+            "diagnostics",
+        }
+        progress: dict[str, Any] = {}
+        errors: list[str] = []
+        pending = [snapshot]
+        seen: set[int] = set()
+        while pending:
+            item = pending.pop()
+            if id(item) in seen:
+                continue
+            seen.add(id(item))
+            values = getattr(item, "values", None)
+            if isinstance(values, dict) and "reader_cursor" in values:
+                candidate = {key: values[key] for key in reader_keys if key in values}
+                if candidate.get("reader_cursor", -1) >= progress.get("reader_cursor", -1):
+                    progress = candidate
+            for task in getattr(item, "tasks", ()):
+                error = getattr(task, "error", None)
+                if error:
+                    errors.append(str(error)[:1000])
+                nested = getattr(task, "state", None)
+                if hasattr(nested, "values"):
+                    pending.append(nested)
+        return progress, errors
+
+    def _save_failed_run(
+        self,
+        state: dict[str, Any],
+        snapshot: Any,
+        exc: Exception,
+    ) -> dict[str, Any]:
+        progress, task_errors = self._snapshot_reader_progress(snapshot)
+        projected_state = {**state, **progress}
+        projected_state["run_status"] = RunStatus.FAILED.value
+        error_message = f"{type(exc).__name__}: {str(exc)}"[:1000]
+        diagnostics = list(
+            dict.fromkeys(
+                [
+                    *projected_state.get("diagnostics", []),
+                    f"workflow_checkpoint_error: {error_message}",
+                ]
+            )
+        )[-100:]
+        projected_state["diagnostics"] = diagnostics
+        resumable = bool(getattr(snapshot, "next", ()))
+        record = {
+            "run_id": projected_state["run_id"],
+            "project_id": projected_state["project_id"],
+            "status": RunStatus.FAILED.value,
+            "state": projected_state,
+            "interrupts": [],
+            "resumable": resumable,
+            "retry_mode": "continue" if resumable else None,
+            "resume_request_fingerprint": None,
+            "error": {
+                "type": type(exc).__name__,
+                "message": str(exc)[:1000],
+                "checkpoint_errors": task_errors[-20:],
+            },
+        }
+        self.store.put(
+            "run",
+            projected_state["run_id"],
+            record,
+            project_id=projected_state["project_id"],
+            partition="runs",
+        )
+        self.store.append_event(
+            "run.failed_at_checkpoint",
+            {
+                "run_id": projected_state["run_id"],
+                "resumable": resumable,
+                "error_type": type(exc).__name__,
+            },
+            project_id=projected_state["project_id"],
+            actor="application",
+        )
+        self.projects.sync_run_projection(record)
+        return record
+
+    def _save_resume_failure(
+        self,
+        existing: dict[str, Any],
+        snapshot: Any,
+        exc: Exception,
+        request: ResumeRequest,
+    ) -> dict[str, Any]:
+        checkpoint_state = dict(snapshot.values) or existing["state"]
+        projected_state = dict(checkpoint_state)
+        projected_state["run_status"] = RunStatus.INTERRUPTED.value
+        error_message = f"{type(exc).__name__}: {str(exc)}"[:1000]
+        projected_state["diagnostics"] = list(
+            dict.fromkeys(
+                [
+                    *projected_state.get("diagnostics", []),
+                    f"human_resume_checkpoint_error: {error_message}",
+                ]
+            )
+        )[-100:]
+        record = {
+            "run_id": projected_state["run_id"],
+            "project_id": projected_state["project_id"],
+            "status": RunStatus.INTERRUPTED.value,
+            "state": projected_state,
+            "interrupts": existing.get("interrupts", []),
+            "resumable": False,
+            "retry_mode": "resume",
+            "resume_request_fingerprint": self._resume_request_fingerprint(
+                projected_state["run_id"],
+                request,
+            ),
+            "error": {
+                "type": type(exc).__name__,
+                "message": str(exc)[:1000],
+                "checkpoint_errors": [str(getattr(task, "error", ""))[:1000]
+                                      for task in snapshot.tasks
+                                      if getattr(task, "error", None)],
+            },
+        }
+        self.store.put(
+            "run",
+            projected_state["run_id"],
+            record,
+            project_id=projected_state["project_id"],
+            partition="runs",
+        )
+        self.store.append_event(
+            "run.human_resume_failed",
+            {
+                "run_id": projected_state["run_id"],
+                "error_type": type(exc).__name__,
+            },
+            project_id=projected_state["project_id"],
+            actor="application",
+        )
+        self.projects.sync_run_projection(record)
+        return record
+
+    @staticmethod
+    def _resume_request_fingerprint(run_id: str, request: ResumeRequest) -> str:
+        return stable_id(
+            "resume_request",
+            run_id,
+            request.approval,
+            request.reviewer,
+            request.note,
+        )
+
+    def _snapshot(self, run_id: str):
+        config = {"configurable": {"thread_id": run_id}}
+        return self.graph.get_state(config, subgraphs=True)
+
+    @staticmethod
+    def _execution_error(record: dict[str, Any]) -> RunExecutionError:
+        if record.get("resumable"):
+            return ResumableRunError(record)
+        return RunExecutionError(record)
 
     def create_project(self, request: ProjectCreate, *, owner: str = "user") -> dict[str, Any]:
         path = self.projects.create(request, owner=owner)
@@ -210,8 +406,42 @@ class AutoResearchApplication:
             project_id=state.project_id,
             actor="user",
         )
+        initial_state = state.model_dump(mode="json")
+        self._save_run(initial_state)
+        try:
+            with self._graph_lock:
+                result = self.graph.invoke(initial_state, config=config, durability="sync")
+        except Exception as exc:
+            with self._graph_lock:
+                snapshot = self._snapshot(state.run_id)
+            checkpoint_state = dict(snapshot.values) or initial_state
+            record = self._save_failed_run(checkpoint_state, snapshot, exc)
+            raise self._execution_error(record) from exc
+        interrupts = self._interrupts(result)
+        return self._save_run(result, interrupts=interrupts)
+
+    def continue_run(self, run_id: str) -> dict[str, Any]:
+        existing = self.get_run(run_id)
+        if existing is None:
+            raise KeyError(run_id)
+        if existing.get("interrupts"):
+            raise ValueError("run is waiting for a human interrupt; use resume instead")
+        if existing.get("status") != RunStatus.FAILED.value or not existing.get("resumable"):
+            raise ValueError("run has no resumable failed checkpoint")
+        config = {"configurable": {"thread_id": run_id}}
         with self._graph_lock:
-            result = self.graph.invoke(state.model_dump(mode="json"), config=config)
+            snapshot = self._snapshot(run_id)
+        if not snapshot.next:
+            raise ValueError("run checkpoint has no pending graph task")
+        try:
+            with self._graph_lock:
+                result = self.graph.invoke(None, config=config, durability="sync")
+        except Exception as exc:
+            with self._graph_lock:
+                failed_snapshot = self._snapshot(run_id)
+            state = dict(failed_snapshot.values) or existing["state"]
+            record = self._save_failed_run(state, failed_snapshot, exc)
+            raise self._execution_error(record) from exc
         interrupts = self._interrupts(result)
         return self._save_run(result, interrupts=interrupts)
 
@@ -221,12 +451,24 @@ class AutoResearchApplication:
             raise KeyError(run_id)
         if not existing["interrupts"]:
             raise ValueError("run is not waiting for a human interrupt")
+        expected_fingerprint = existing.get("resume_request_fingerprint")
+        if existing.get("retry_mode") == "resume" and expected_fingerprint:
+            actual_fingerprint = self._resume_request_fingerprint(run_id, request)
+            if actual_fingerprint != expected_fingerprint:
+                raise ValueError("human resume retry must use the identical approval payload")
         config = {"configurable": {"thread_id": run_id}}
-        with self._graph_lock:
-            result = self.graph.invoke(
-                Command(resume=request.model_dump(mode="json")),
-                config=config,
-            )
+        try:
+            with self._graph_lock:
+                result = self.graph.invoke(
+                    Command(resume=request.model_dump(mode="json")),
+                    config=config,
+                    durability="sync",
+                )
+        except Exception as exc:
+            with self._graph_lock:
+                failed_snapshot = self._snapshot(run_id)
+            record = self._save_resume_failure(existing, failed_snapshot, exc, request)
+            raise RunExecutionError(record) from exc
         interrupts = self._interrupts(result)
         return self._save_run(result, interrupts=interrupts)
 
@@ -234,9 +476,10 @@ class AutoResearchApplication:
         return self.store.get("run", run_id)
 
     def graph_state(self, run_id: str) -> dict[str, Any]:
-        config = {"configurable": {"thread_id": run_id}}
         with self._graph_lock:
-            snapshot = self.graph.get_state(config)
+            snapshot = self._snapshot(run_id)
+        reader_progress, errors = self._snapshot_reader_progress(snapshot)
+        record = self.get_run(run_id) or {}
         return {
             "values": dict(snapshot.values),
             "next": list(snapshot.next),
@@ -246,6 +489,10 @@ class AutoResearchApplication:
                 for task in snapshot.tasks
                 for interrupt_item in task.interrupts
             ],
+            "reader_progress": reader_progress,
+            "errors": errors,
+            "resumable": bool(record.get("resumable")),
+            "retry_mode": record.get("retry_mode"),
         }
 
     def add_evidence(self, item: EvidenceItem, *, actor: str = "user") -> EvidenceItem:

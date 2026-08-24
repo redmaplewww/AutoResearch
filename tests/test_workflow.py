@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from autoresearch.application import AutoResearchApplication
+import pytest
+
+from autoresearch.application import AutoResearchApplication, RunExecutionError
 from autoresearch.contracts import (
     EvidenceGrade,
     EvidenceItem,
@@ -223,5 +225,83 @@ def test_release_pauses_and_resumes_with_human_approval(
             note="Evidence ledger and manuscript reviewed.",
         ),
     )
+    assert resumed["status"] == RunStatus.COMPLETED
+    assert resumed["state"]["lifecycle_state"] == LifecycleState.RELEASED
+
+
+def test_failed_release_resume_keeps_human_retry_path(
+    runtime: AutoResearchApplication,
+    project,
+    tmp_path: Path,
+):
+    text_a = tmp_path / "resume-failure-a.txt"
+    text_b = tmp_path / "resume-failure-b.txt"
+    text_a.write_text(
+        "We propose a method and benchmark. Results show reproducible improvement.",
+        encoding="utf-8",
+    )
+    text_b.write_text(
+        "This study evaluates a baseline. Results show an independent improvement.",
+        encoding="utf-8",
+    )
+    papers = _abstract_papers("demo")
+    papers[0] = papers[0].model_copy(update={"full_text_path": str(text_a)})
+    papers[1] = papers[1].model_copy(update={"full_text_path": str(text_b)})
+    runtime.add_evidence(
+        EvidenceItem(
+            project_id="demo",
+            evidence_type=EvidenceType.EXPERIMENT,
+            grade=EvidenceGrade.E3,
+            title="Resume failure evaluation",
+            claim="The registered release evaluation completed with traceable outputs.",
+            source_id="eval-resume-failure",
+            locator="run manifest",
+            checksum="sha256:resume-failure",
+            independent_source="experiment:resume-failure",
+        )
+    )
+    interrupted = runtime.run(
+        RunRequest(
+            project_id="demo",
+            idea="Verify human resume retry semantics.",
+            seed_papers=papers,
+            request_release=True,
+        )
+    )
+    assert interrupted["status"] == RunStatus.INTERRUPTED
+
+    original_evaluate = runtime.gates.evaluate
+    failed_once = False
+
+    def flaky_evaluate(request):
+        nonlocal failed_once
+        if request.operation == "external_manuscript_release" and not failed_once:
+            failed_once = True
+            raise RuntimeError("transient release gate failure")
+        return original_evaluate(request)
+
+    runtime.gates.evaluate = flaky_evaluate
+    approval = ResumeRequest(
+        approval=True,
+        reviewer="principal-investigator",
+        note="Evidence reviewed.",
+    )
+    with pytest.raises(RunExecutionError) as caught:
+        runtime.resume(interrupted["run_id"], approval)
+    assert caught.value.record["status"] == RunStatus.INTERRUPTED
+    assert caught.value.record["interrupts"]
+    assert caught.value.record["retry_mode"] == "resume"
+
+    with pytest.raises(ValueError, match="identical approval payload"):
+        runtime.resume(
+            interrupted["run_id"],
+            ResumeRequest(
+                approval=False,
+                reviewer="principal-investigator",
+                note="Changed decision must not be ignored.",
+            ),
+        )
+
+    resumed = runtime.resume(interrupted["run_id"], approval)
     assert resumed["status"] == RunStatus.COMPLETED
     assert resumed["state"]["lifecycle_state"] == LifecycleState.RELEASED

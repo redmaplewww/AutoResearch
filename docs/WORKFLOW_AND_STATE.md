@@ -23,6 +23,8 @@
 - FAILED：系统错误，不能当作证据不足。
 - RunStatus.BLOCKED：可通过补证据并启动新 run 重新评估。
 - RunStatus.INTERRUPTED：必须用同一 thread_id 执行 resume。
+- RunStatus.FAILED 且 resumable=true：系统异常停在 checkpoint，必须用同一 thread_id
+  执行 continue；不得伪造人工 `Command(resume=...)`。
 
 ## 2. 关键 Gate
 
@@ -49,9 +51,15 @@
 ## 4. Checkpoint 与恢复
 
 - 初次运行用 run_id 作为 LangGraph thread_id。
-- 每个 super-step 由 SqliteSaver 持久化。
+- 每个 super-step 由 SqliteSaver 以 `durability=sync` 持久化；所有业务子图继承父图
+  checkpointer，避免子图禁用持久化时产生伪 checkpoint。
 - release_gate 调用 interrupt，payload 必须可 JSON 序列化。
 - resume 接收 approval、reviewer、note。
+- Paper Reader 子图按 `prepare_batch -> read_one_paper -> finalize_batch` 执行。每成功或
+  业务失败一篇才推进 reader_cursor；未知异常向上抛出，使当前论文留在 checkpoint 中。
+- continue 不携带业务输入，使用 `graph.invoke(None, same_thread_config)` 重试失败节点。
+- Reader checkpoint 只保存 document/card/evidence/diagnostic IDs、游标和短诊断；全文块
+  只存在规范记录库，不进入 ResearchState。
 - interrupt 前不执行非幂等写操作；人工证据 ID 对同一 run 保持稳定。
 - 普通证据阻断运行保持不可变审计历史；补证据后创建新 run，避免静默重写旧结论。
 
