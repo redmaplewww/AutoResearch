@@ -213,6 +213,10 @@ def register_workbench_api(app: FastAPI, runtime: AutoResearchApplication) -> No
             idempotency_key=idempotency_key,
         )
 
+    @app.post("/api/v1/manuscripts/{manuscript_id}/approve")
+    def approve_manuscript(manuscript_id: str, request: ReportApproval):
+        return runtime.workbench.approve_manuscript(manuscript_id, request)
+
     @app.get("/api/v1/projects/{project_id}/reviews")
     def list_reviews(project_id: str):
         return runtime.workbench.list_reviews(project_id)

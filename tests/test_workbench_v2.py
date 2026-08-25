@@ -39,9 +39,11 @@ class WorkbenchTestLLM:
             return {
                 "method": "Source-bound abstract extraction",
                 "setting": "Reported study setting",
-                "findings": ["The abstract reports a bounded association."],
-                "limitations": ["Only the abstract was available."],
-                "quoted_support": ["bounded association"],
+                # Some OpenAI-compatible providers return a scalar for a requested
+                # one-item array. The workbench must normalize that valid content.
+                "findings": "The abstract reports a bounded association.",
+                "limitations": "Only the abstract was available.",
+                "quoted_support": "bounded association",
             }
         if "academic manuscript draft" in system:
             payload = json.loads(user)
@@ -141,7 +143,10 @@ async def test_v2_customer_journey_is_persisted_and_evidence_gated(
                 json={"paper_id": paper_id, "research_question": "What is reported?"},
             )
             assert response.status_code == 201
-            card_ids.append(response.json()["card_id"])
+            card = response.json()
+            assert card["findings"] == ["The abstract reports a bounded association."]
+            assert card["limitations"] == ["Only the abstract was available."]
+            card_ids.append(card["card_id"])
 
         synthesis = await client.post(
             "/api/v1/projects/v2-journey/syntheses",
@@ -191,12 +196,28 @@ async def test_v2_customer_journey_is_persisted_and_evidence_gated(
         assert revision.status_code == 201
         assert revision.json()["parent_version_id"] == manuscript_data["manuscript_id"]
 
+        premature_approval = await client.post(
+            f"/api/v1/manuscripts/{revision.json()['manuscript_id']}/approve",
+            json={"approved": True, "reviewer": "local-user", "note": "too early"},
+        )
+        assert premature_approval.status_code == 409
+        assert premature_approval.json()["code"] == "manuscript_review_required"
+
         review = await client.post(
             "/api/v1/projects/v2-journey/reviews",
             json={"target_type": "manuscript", "target_id": revision.json()["manuscript_id"]},
         )
         assert review.status_code == 201
         assert review.json()["verdict"] == "pass"
+
+        final = await client.post(
+            f"/api/v1/manuscripts/{revision.json()['manuscript_id']}/approve",
+            json={"approved": True, "reviewer": "local-user", "note": "finalized"},
+        )
+        assert final.status_code == 200
+        assert final.json()["status"] == "accepted"
+        assert final.json()["review_id"] == review.json()["review_id"]
+        assert final.json()["release_ready"] is False
 
         reopened = await client.get("/api/v1/projects/v2-journey/manuscripts")
         evidence = await client.get("/api/v1/projects/v2-journey/evidence")

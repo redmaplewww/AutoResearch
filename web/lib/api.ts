@@ -23,6 +23,8 @@ export class ApiError extends Error {
   }
 }
 
+const MODEL_TASK_TIMEOUT_MS = 190_000;
+
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 30_000): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -73,6 +75,7 @@ export const api = {
     request<{ user_message: IdeaMessage; assistant_message?: IdeaMessage; run_id?: string }>(
       `/projects/${id}/idea/messages`,
       json("POST", { content, request_reply: requestReply }),
+      MODEL_TASK_TIMEOUT_MS,
     ),
   briefs: (id: string) => request<Brief[]>(`/projects/${id}/briefs`),
   createBrief: (id: string, payload: Record<string, unknown>) =>
@@ -95,21 +98,21 @@ export const api = {
     request<ReadingCard>(
       `/projects/${id}/reading-cards`,
       json("POST", { paper_id: paperId, research_question: researchQuestion }),
-      60_000,
+      MODEL_TASK_TIMEOUT_MS,
     ),
   syntheses: (id: string) => request<Synthesis[]>(`/projects/${id}/syntheses`),
   createSynthesis: (id: string, title: string, readingCardIds: string[]) =>
     request<Synthesis>(
       `/projects/${id}/syntheses`,
       json("POST", { title, reading_card_ids: readingCardIds }),
-      60_000,
+      MODEL_TASK_TIMEOUT_MS,
     ),
   reports: (id: string) => request<VersionedArtifact[]>(`/projects/${id}/reports`),
   createReport: (id: string, synthesisId: string, title: string) =>
     request<VersionedArtifact>(
       `/projects/${id}/reports`,
       json("POST", { synthesis_id: synthesisId, title }),
-      60_000,
+      MODEL_TASK_TIMEOUT_MS,
     ),
   approveReport: (reportId: string, approved: boolean, note: string) =>
     request<VersionedArtifact>(
@@ -122,7 +125,7 @@ export const api = {
     request<VersionedArtifact>(
       `/projects/${id}/manuscripts`,
       json("POST", { report_id: reportId, venue, article_type: "Article" }),
-      60_000,
+      MODEL_TASK_TIMEOUT_MS,
     ),
   reviseManuscript: (
     id: string,
@@ -133,6 +136,11 @@ export const api = {
     request<VersionedArtifact>(
       `/manuscripts/${id}/versions`,
       json("POST", { title, sections, note }),
+    ),
+  approveManuscript: (id: string, approved: boolean, note: string) =>
+    request<VersionedArtifact>(
+      `/manuscripts/${id}/approve`,
+      json("POST", { approved, reviewer: "local-user", note }),
     ),
   reviews: (id: string) => request<Review[]>(`/projects/${id}/reviews`),
   createReview: (id: string, targetType: string, targetId: string) =>

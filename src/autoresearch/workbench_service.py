@@ -326,6 +326,9 @@ class WorkbenchService:
 
     @staticmethod
     def _string_list(value: Any, *, limit: int = 20) -> list[str]:
+        if isinstance(value, str):
+            item = value.strip()
+            return [item[:1000]] if item else []
         if not isinstance(value, list):
             return []
         return [str(item).strip()[:1000] for item in value if str(item).strip()][:limit]
@@ -626,9 +629,13 @@ class WorkbenchService:
                     raise ValueError("paper has no readable text")
                 response = self.llm.complete_json(
                     system=(
-                        "Extract a reading card only from the supplied paper text. Return JSON "
-                        "with method, setting, findings, limitations, and quoted_support. Do not "
-                        "use outside knowledge. If absent, use an explicit unknown string."
+                        "Extract a reading card only from the supplied paper text. Return exactly "
+                        "one JSON object with this shape: {\"method\": \"...\", \"setting\": "
+                        "\"...\", \"findings\": [\"...\"], \"limitations\": [\"...\"], "
+                        "\"quoted_support\": [\"...\"]}. findings, limitations, and "
+                        "quoted_support must always be JSON arrays, even when they contain one "
+                        "item. Do not use outside knowledge. If a scalar field is absent, use an "
+                        "explicit unknown string; if a list field is absent, use an empty array."
                     ),
                     user=(
                         f"Research question: {request.research_question}\n"
@@ -694,7 +701,10 @@ class WorkbenchService:
                     code="reading_card_invalid",
                     message="没有生成可定位、可验证的阅读卡。",
                     retryable=True,
-                    resolution="补充可读摘要或授权全文后重试。",
+                    resolution=(
+                        "模型结构化输出未通过校验，请重试；只有论文没有摘要或可读文本时，"
+                        "才需要补充授权全文。"
+                    ),
                     details={"run_id": run.run_id, "error_type": type(exc).__name__},
                 ) from exc
 
@@ -726,9 +736,13 @@ class WorkbenchService:
             try:
                 response = self.llm.complete_json(
                     system=(
-                        "Synthesize only the supplied reading cards. Return JSON with themes, "
-                        "agreements, conflicts, gaps, and claims. Every claim must contain text "
-                        "and paper_ids. Do not invent citations or claim novelty."
+                        "Synthesize only the supplied reading cards. Return exactly one JSON "
+                        "object with this shape: {\"themes\": [\"...\"], \"agreements\": "
+                        "[\"...\"], \"conflicts\": [\"...\"], \"gaps\": [\"...\"], "
+                        "\"claims\": [{\"text\": \"...\", \"paper_ids\": [\"paper_...\"]}]}. "
+                        "All five top-level fields must be JSON arrays. Every claim must contain "
+                        "text and paper_ids copied exactly from the supplied cards. Do not invent "
+                        "citations or claim novelty."
                     ),
                     user=json.dumps(cards, ensure_ascii=False, default=str),
                 )
@@ -841,10 +855,15 @@ class WorkbenchService:
                 response = self.llm.complete_json(
                     system=(
                         "Write an evidence-bounded research report from the supplied brief and "
-                        "synthesis. Return JSON with sections and claim_ids. Required sections: "
-                        "scope, search_method, synthesis, conflicts, gaps, limitations, "
-                        "next_steps, references. Do not add paper IDs, numbers, or facts absent "
-                        "from input."
+                        "synthesis. Return exactly one JSON object with this shape: "
+                        "{\"sections\": {\"scope\": \"...\", \"search_method\": \"...\", "
+                        "\"synthesis\": \"...\", \"conflicts\": \"...\", \"gaps\": \"...\", "
+                        "\"limitations\": \"...\", \"next_steps\": \"...\", "
+                        "\"references\": \"...\"}, \"claim_ids\": [\"claim_...\"]}. All "
+                        "eight required sections must be non-empty strings nested under sections. "
+                        "claim_ids must be a non-empty JSON array containing only IDs copied "
+                        "exactly from the supplied synthesis claims. Do not put section fields at "
+                        "the top level. Do not add paper IDs, numbers, or facts absent from input."
                     ),
                     user=json.dumps(
                         {"brief": briefs[-1], "synthesis": synthesis},
@@ -982,9 +1001,16 @@ class WorkbenchService:
                 response = self.llm.complete_json(
                     system=(
                         "Convert the approved research report into an academic manuscript draft "
-                        "for the requested venue. Return JSON with title, outline, sections, and "
-                        "claim_ids. Preserve every evidence boundary and do not add citations, "
-                        "numbers, experiments, or claims."
+                        "for the requested venue. Return exactly one JSON object with this shape: "
+                        "{\"title\": \"...\", \"outline\": [\"Introduction\", \"Results\", "
+                        "\"Discussion\"], \"sections\": {\"Introduction\": \"...\", "
+                        "\"Results\": \"...\", \"Discussion\": \"...\"}, \"claim_ids\": "
+                        "[\"claim_...\"]}. outline and claim_ids must be JSON arrays, "
+                        "sections must "
+                        "be an object with at least three non-empty substantive sections, and "
+                        "claim_ids must copy only IDs from the approved report. Preserve every "
+                        "evidence boundary and do not add citations, numbers, experiments, "
+                        "or claims."
                     ),
                     user=json.dumps(
                         {
@@ -1111,6 +1137,51 @@ class WorkbenchService:
             idempotency_key,
             create,
         )
+
+    def approve_manuscript(self, manuscript_id: str, request: ReportApproval) -> dict[str, Any]:
+        manuscript = self.store.get("manuscript_v2", manuscript_id)
+        if manuscript is None:
+            raise WorkbenchError(
+                status_code=404,
+                code="manuscript_not_found",
+                message="论文稿不存在。",
+            )
+        reviews = [
+            item
+            for item in self.list_reviews(manuscript["project_id"])
+            if item.get("target_type") == "manuscript"
+            and item.get("target_id") == manuscript_id
+        ]
+        passing_review = next(
+            (item for item in reversed(reviews) if item.get("verdict") == "pass"),
+            None,
+        )
+        if request.approved and passing_review is None:
+            raise WorkbenchError(
+                status_code=409,
+                code="manuscript_review_required",
+                message="只有通过确定性审核的论文版本才能确认定稿。",
+                resolution="先在审核修改页对当前论文版本执行审核并处理全部 finding。",
+            )
+        updated = {
+            **manuscript,
+            "status": (
+                ArtifactStatus.ACCEPTED.value if request.approved else ArtifactStatus.DRAFT.value
+            ),
+            "release_ready": False,
+            "approved_by": request.reviewer,
+            "approval_note": request.note,
+            "approved_at": utc_now().isoformat(),
+            "review_id": passing_review.get("review_id") if passing_review else None,
+        }
+        self.store.put(
+            "manuscript_v2",
+            manuscript_id,
+            updated,
+            project_id=manuscript["project_id"],
+            partition="projects",
+        )
+        return updated
 
     def list_reviews(self, project_id: str) -> list[dict[str, Any]]:
         self._project(project_id)
