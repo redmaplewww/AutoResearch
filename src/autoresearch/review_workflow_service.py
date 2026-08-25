@@ -95,6 +95,14 @@ class ReviewWorkflowService:
         ]
 
     @staticmethod
+    def safe_status() -> dict[str, object]:
+        return {
+            "mode": "in_process",
+            "health": "available",
+            "url_configured": False,
+        }
+
+    @staticmethod
     def _request_signature(request: ReviewRunRequest) -> dict[str, str]:
         return {
             "mode": request.mode.value,

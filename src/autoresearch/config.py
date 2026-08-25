@@ -23,6 +23,16 @@ class Settings(BaseSettings):
         default=None,
         alias="AUTORESEARCH_NATURE_WRITING_SKILL_DIR",
     )
+    review_service_url: str | None = Field(
+        default=None,
+        alias="AUTORESEARCH_REVIEW_SERVICE_URL",
+    )
+    review_service_timeout_seconds: float = Field(
+        default=650,
+        gt=0,
+        le=3600,
+        alias="AUTORESEARCH_REVIEW_SERVICE_TIMEOUT_SECONDS",
+    )
 
     data_dir: Path = Field(default=Path("var"), alias="AUTORESEARCH_DATA_DIR")
     db_path: Path = Field(default=Path("var/autoresearch.sqlite3"), alias="AUTORESEARCH_DB_PATH")
@@ -57,6 +67,8 @@ class Settings(BaseSettings):
             "llm_base_url_configured": bool(self.llm_base_url),
             "llm_api_key_configured": bool(self.llm_api_key),
             "nature_writing_skill_path_configured": bool(self.nature_writing_skill_dir),
+            "review_service_url_configured": bool(self.review_service_url),
+            "review_service_timeout_seconds": self.review_service_timeout_seconds,
             "network_enabled": self.network_enabled,
             "db_path": str(self.db_path),
             "checkpoint_path": str(self.checkpoint_path),

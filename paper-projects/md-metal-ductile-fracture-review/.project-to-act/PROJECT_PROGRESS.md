@@ -12,6 +12,7 @@
 | T-050 STORM + GLM-5.2 写作 | 已完成 | Codex | 提纲、草稿、完整中文定稿、来源映射与 receipt 齐全 | PR-E02 | 2026-08-23 |
 | T-055 内部 Writer 独立综述与基准比较 | 已完成 | Codex | scientific-review skill、独立候选、来源门禁、指定基准哈希与六维盲评齐全 | PR-E06 | 2026-08-23 |
 | T-058 scientific-review 正式后端接入 | 已完成 | Codex | Writer/Application/API/CLI 统一调用，运行状态/审计/幂等/项目路径与真实 GLM HTTP 验收齐全 | PR-E07 | 2026-08-24 |
+| T-059 scientific-review 独立服务包 | 已完成 | Codex | wheel/ZIP/FastAPI/CLI、原 Writer HTTP 适配、干净安装与真实 GLM 验收齐全 | PR-E08 | 2026-08-25 |
 | T-060 本地审核与交付 | 进行中 | Codex/用户 | 摘要级 G7 已过；授权全文、专家审核和 G8 待补 | PR-E03、PR-E04 | 2026-08-23 |
 
 ## 阻塞项
@@ -31,6 +32,7 @@
 
 ## 进度历史
 
+- 2026-08-25｜完成 scientific-review 独立服务包｜最终 wheel/ZIP 可在专用 Python 3.12 环境安装且无 LangGraph；原 FastAPI→Writer→远程 client→独立服务→受管 GLM 的 compare-only 链完成，54 根测试与 2 包测试通过｜证据：PR-E08｜遗留：同步执行、无认证/TLS/队列/重启续跑，全文与专家审核仍阻塞｜下一步：按独立服务手册部署或进入全文级审校。
 - 2026-08-24｜完成 scientific-review 原后端接入｜正式路径为 FastAPI/CLI → Application → Writer Agent → Review Workflow Service；50 tests 与真实 HTTP compare-only 两次全新 GLM 编辑调用通过；失败、审计、幂等和项目内相对路径可查询｜证据：PR-E07｜遗留：同步单进程，未新增队列/重启续跑，全文与专家审核仍阻塞｜下一步：前端调用正式 API 或进入全文级审校。
 - 2026-08-23｜完成内部 Writer 独立综述与指定 STORM 基准比较｜候选 6,303 中文字符、141 次引用、21/21 来源、全部质量 Gate PASS；盲化评估 candidate 4 胜、baseline 1 胜、1 平；明确落后项为局限与研究空白的覆盖广度｜证据：PR-E06｜遗留：全文与专家审核｜下一步：用户内容质检。
 - 2026-08-23｜完成真实 STORM + GLM-5.2 综述链｜21 条摘要、7,300 中文字符、254 次引用、21 个唯一来源和 15 项主题覆盖；结构/引用 Gate PASS｜证据：PR-E01–PR-E03｜遗留：全文与专家审核｜下一步：用户内容质检。

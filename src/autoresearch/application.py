@@ -50,6 +50,7 @@ from autoresearch.llm import LLMService
 from autoresearch.profile_service import UserProfileService
 from autoresearch.project_service import ProjectService
 from autoresearch.reader_service import PaperReaderService
+from autoresearch.review_client import RemoteReviewWorkflowClient, ReviewWorkflowBackend
 from autoresearch.review_workflow_service import ReviewWorkflowService
 from autoresearch.search_service import PaperSearchService
 from autoresearch.state_machine import StateMachine
@@ -75,11 +76,18 @@ class AutoResearchApplication:
             self.settings.template_dir,
             self.store,
         )
-        self.review_workflow = ReviewWorkflowService(
-            self.store,
-            self.projects,
-            self.review_writing,
-        )
+        self.review_workflow: ReviewWorkflowBackend
+        if self.settings.review_service_url:
+            self.review_workflow = RemoteReviewWorkflowClient(
+                self.settings.review_service_url,
+                timeout_seconds=self.settings.review_service_timeout_seconds,
+            )
+        else:
+            self.review_workflow = ReviewWorkflowService(
+                self.store,
+                self.projects,
+                self.review_writing,
+            )
         self.search = PaperSearchService(
             self.store,
             self.evidence,
@@ -341,7 +349,7 @@ class AutoResearchApplication:
             "nature_writing_skill": NatureWritingSkillLoader.safe_status(self.settings),
             "scientific_review_skill": ScientificReviewSkillLoader.safe_status(),
             "scientific_review_backend": {
-                "available": True,
+                **self.review_workflow.safe_status(),
                 "entry_agent": self.writer_agent.agent_id.value,
                 "execution": "synchronous_persisted",
             },

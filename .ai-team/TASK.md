@@ -1,71 +1,74 @@
 # Current Task
 
-- ID: `AR-011`
-- Title: `Integrate the scientific-review workflow into the original backend`
+- ID: `AR-012`
+- Title: `Package scientific review as an independently deployable writing service`
 - Status: `done`
 - Owner: `Codex`
-- Next owner: `User / frontend integrator`
+- Next owner: `Codex`
 
 ## Goal
 
-把 AR-010 已验证的科学综述能力正式接入 AutoResearch 原后端：Writer Agent 仍是唯一业务 Agent 入口，独立 Review Workflow Service 负责长耗时生成、比较、落盘和运行记录，Application、FastAPI、CLI 与旧验收脚本统一调用该服务，不再存在绕过后端的第二套编排。
+把 AR-011 已正式接入原后端的 scientific-review 写作模块单独封装为可安装、可启动、可独立持久化的服务包，同时让原 AutoResearch Writer 可按配置选择进程内服务或兼容 HTTP 远程服务。交付源码、wheel/ZIP、运行手册、离线合同测试和真实受管 GLM HTTP 验收。
 
 ## Acceptance scenarios
 
-- [x] 新增受约束的 review-run 请求、状态和结果契约；项目内相对路径不得逃逸项目目录。
-- [x] Review Workflow Service 复用 AR-010 生成/比较能力，持久化 pending/running/completed/failed 状态、审计事件、幂等键和产物索引。
-- [x] Writer Agent 暴露 scientific-review 入口，Application 通过该 Agent 调用；业务 Agent 数仍恰好为五。
-- [x] FastAPI 支持启动、查询和按项目列出 review run；CLI 支持启动与查询。
-- [x] `scripts/run_agent_glm_review.py` 改为调用 Application 正式入口，不再自行实例化 LLM 或写产物。
-- [x] 离线测试覆盖成功、失败、幂等冲突、路径越界、Writer 委派与真实 HTTP/CLI 边界。
-- [x] 使用受管 GLM 从正式后端入口完成真实验收，并保存脱敏证据。
-- [x] 文档、双 Project-to-Act 账本、repo-task-sync、测试、lint、doctor 和秘密检查通过。
+- [x] `packages/scientific-review-service` 形成独立 Python distribution，不依赖 LangGraph 或五 Agent 主运行时即可安装。
+- [x] 独立服务提供 health、启动 review run、查询 run、按项目列出 run 的 HTTP 合同，以及 doctor/serve/run/status CLI。
+- [x] 独立包携带 scientific-review skill 和所需最小核心模块，继续执行 corpus、引用、数字、主题、路径和基准隔离门禁。
+- [x] 原 AutoResearch 通过 `AUTORESEARCH_REVIEW_SERVICE_URL` 可切换远程适配器；未配置时保持现有进程内行为和恰好五个业务 Agent。
+- [x] 远程请求具有超时、HTTP 错误、合同校验、幂等冲突和不可用状态测试，不把配置等同于健康。
+- [x] wheel 与 ZIP 可构建，并在干净虚拟环境完成安装、导入、doctor 和 HTTP smoke。
+- [x] 安装后的独立服务通过真实 HTTP 调用受管 `glm-5.2` 完成 bounded live acceptance，保存脱敏证据。
+- [x] 根测试、独立包测试、Ruff、doctor、Project-to-Act、repo-task-sync、diff 与秘密检查通过。
 
 ## Invariants
 
-- 仍恰好五个业务 Agent；Review Workflow Service 是 Writer Agent 的体裁服务，不是第六个 Agent。
-- 基准稿只在候选稿落盘并通过引用校验后进入比较阶段，绝不进入生成 prompt。
-- 科学正文只能由受管 GLM 生成；Codex 不手写正文或冒充模型输出。
-- API 只接受项目内相对路径；不得把任意服务器文件路径暴露为读写能力。
-- 失败必须保留可查询的运行状态和审计记录，不伪装成 completed。
-- 不提交密钥、原始 prompt/response、第三方仓库、受限全文或 synthetic 材料结果。
+- 独立写作服务不是第六个业务 Agent；原后端仍由 Writer Agent 作为唯一写作入口。
+- 科学正文只能由受管 LLM 生成；Codex 不手写正文或冒充模型产物。
+- 基准稿不得进入生成 prompt；只在候选落盘并通过门禁后进入比较。
+- API 只接受项目内规范化相对路径；服务不开放任意服务器文件读写。
+- 独立包从环境读取 LLM 配置，不提交或输出密钥、鉴权头、原始 prompt/response。
+- offline/configured/healthy 必须区分；未真实调用不得显示 provider healthy。
+- 当前同步运行不冒充 durable queue、流式进度或进程重启自动续跑。
 
 ## Decisions
 
-- 采用“原后端内的独立 Review Workflow Service”适配方式：复用项目、SQLite、审计、Writer 身份和外部边界，但不强塞进面向原始研究的 LangGraph 主图。
-- 第一版使用同步启动接口，与现有 `/runs` 行为一致；运行状态先于模型调用持久化，调用者可在完成或失败后查询。暂不宣称进程重启后自动续跑。
-- 运行产物使用固定项目内位置，调用者只能选择受校验的 corpus/baseline 相对路径和 generate/compare 模式。
-- 幂等键在正式调用前占位，避免重复触发高成本模型工作。
+- 采用独立 distribution + 独立 FastAPI 进程；原后端通过兼容 HTTP client 选择性调用，不复制 Writer Agent 身份。
+- 为减少逻辑漂移，wheel 在构建时打入经过原后端测试的最小 `autoresearch` review core，而不是另写一套生成算法。
+- 独立服务沿用 `/review-runs` 合同和 SQLite/project-folder artifact 语义，便于现有前端和原后端无损切换。
+- 能力模式为 D4/C2，但本版只宣称同步持久化；跨重启自动恢复仍不在范围。
 
 ## Completed
 
-- 已从已推送 AR-010 完整分支创建 `codex/ar-011-review-backend-integration`。
-- 已确认缺口：Application 仅实例化低层服务，Writer Agent、API、CLI 未接入；旧脚本绕过后端直接创建 LLM 并写文件。
-- 已完成能力分级与适配边界：D4 持久协作者、C2 自适应流程；确定性代码约束项目绑定、路径、状态、来源与门禁。
-- 已实现正式调用链 `FastAPI/CLI -> Application -> WriterAgent -> ReviewWorkflowService -> AgentReviewService`，旧脚本已改走 Application。
-- review run 成功、失败、审计、幂等/冲突、项目内路径和产物索引均已持久化并通过回归。
-- 真实 `/review-runs` compare-only 验收触发两个全新受管 `glm-5.2` 编辑阶段，HTTP 201、持久化 GET 一致、五 Agent 不变。
+- 已从推送的 AR-011 提交 `10570b9` 创建 `codex/ar-012-standalone-review-service`。
+- 已确认 AR-011 的生成、比较、状态、审计、幂等、路径和真实 GLM 证据可作为封装基线。
+- 已确定 package/HTTP client 双边界，不改变五 Agent 主图。
+- 已实现 `autoresearch-scientific-review` 0.1.0 wheel/ZIP、FastAPI、CLI、独立 SQLite/project storage 与能力合同。
+- 已实现原后端 `RemoteReviewWorkflowClient`；默认进程内，配置 URL 后由原 Writer 远程调用。
+- 已完成 54 个根测试、2 个包测试、Ruff、双账本 validate、doctor、CRC 与 clean venv 安装；clean venv 无 LangGraph。
+- 已用最终 wheel 启动真实 HTTP 服务，经原 FastAPI/Writer 调用受管 `glm-5.2` 完成两个新鲜 compare-only 编辑阶段；脱敏证据为 `evidence/AR012_STANDALONE_REVIEW_LIVE.json`。
 
 ## Pending
 
-- 无 AR-011 必需项。durable queue、流式进度和进程重启续跑属于后续生产化任务；全文与专家 Gate 仍不在本任务范围。
+- 无；认证/TLS、durable queue、流式进度和进程重启续跑明确不在本任务范围。
 
 ## Next step
 
-前端直接调用 `POST /review-runs` 与查询接口；若进入生产部署，再单独设计 durable worker，不把当前同步服务冒充队列。
+由下一负责人从推送提交部署独立 wheel，使用专用虚拟环境，并在原后端配置 `AUTORESEARCH_REVIEW_SERVICE_URL`。
 
 ## Verification
 
-- [x] `py -3.12 -m ruff check src tests scripts`：pass
-- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`：50 passed
-- [x] `PYTHONPATH=src py -3.12 -m autoresearch doctor`：ok；5 agents；review backend available
-- [x] 正式 FastAPI/Application -> Writer Agent -> managed GLM acceptance：HTTP 201；2 fresh stages
-- [x] 根与论文 Project-to-Act validate：zero issues
-- [x] `node .ai-team/check.mjs --base codex/ar-010-agent-review-comparison`：valid
-- [x] `git diff --check` 与 tracked secret scan：pass
+- [x] `py -3.12 -m ruff check src tests scripts packages/scientific-review-service`
+- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`（54 passed）
+- [x] `PYTHONPATH=src;packages/scientific-review-service/src` 独立包 pytest（2 passed）
+- [x] clean venv wheel/ZIP install + doctor + HTTP smoke；未安装 LangGraph
+- [x] installed service -> real HTTP -> managed GLM acceptance（HTTP 201；2 fresh stages）
+- [x] 根与论文 Project-to-Act validate（均 valid，0 issues）
+- [x] `node .ai-team/check.mjs --base codex/ar-011-review-backend-integration`
+- [x] `git diff --check` 与 tracked secret scan
 
 ## Handoff note
 
 - From: `Codex`
-- To: `User / frontend integrator`
-- Summary: scientific-review 已正式纳入原后端 Writer/Application/API/CLI；真实 GLM HTTP 验收通过，当前边界为本地同步持久化服务。
+- To: `Codex`
+- Summary: AR-012 已完成独立服务包、原 Writer 远程适配、最终 wheel/ZIP、clean install 与真实 managed GLM HTTP 验收；下一负责人可直接部署。

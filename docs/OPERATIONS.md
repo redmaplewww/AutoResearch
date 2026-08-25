@@ -52,6 +52,15 @@ seed JSON 每项可包含 title、abstract、authors、year、doi、url、source
 综述命令和 HTTP API 调用同一个 Application 与 Writer Agent。当前版本为同步、单进程本地能力；
 长调用期间客户端应使用不低于模型配置的超时。不要把它描述为已有队列、流式进度或跨进程自动续跑。
 
+如需独立部署写作模块，安装 `packages/scientific-review-service/dist/` 中的 wheel，启动独立服务，
+再在原后端配置：
+
+    AUTORESEARCH_REVIEW_SERVICE_URL=http://127.0.0.1:8020
+    AUTORESEARCH_REVIEW_SERVICE_TIMEOUT_SECONDS=650
+
+独立服务应使用自己的虚拟环境、SQLite 和项目目录挂载。未配置认证/TLS 时只能绑定 loopback。
+完整构建、安装、切换和回退步骤见 `STANDALONE_SCIENTIFIC_REVIEW_SERVICE.md`。
+
 ## 3. 模型配置
 
 默认离线。模型配置只通过本机 llm-api-config 受管档案注入 .env.local。不得：

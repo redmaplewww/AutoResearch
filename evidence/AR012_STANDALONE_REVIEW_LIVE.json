@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "tested_at": "2026-08-25T08:59:08.085606+00:00",
+  "status": "pass",
+  "boundary": "Original FastAPI -> AutoResearchApplication -> WriterAgent -> RemoteReviewWorkflowClient -> installed standalone FastAPI -> ReviewWorkflowService -> managed LLM",
+  "package": {
+    "distribution": "autoresearch-scientific-review",
+    "version": "0.1.0",
+    "wheel": "autoresearch_scientific_review-0.1.0-py3-none-any.whl",
+    "wheel_sha256": "3478d45966f3cf58751dc53977e32cf3eaa83636f126b60064e490ee80642cf6",
+    "zip": "autoresearch-scientific-review-0.1.0.zip",
+    "zip_sha256": "88457cac03baa840c8588f01608384ed231fd502b85ab6bd9ba239fe21b15eae",
+    "langgraph_installed": false
+  },
+  "http": {
+    "original_backend_status": 201,
+    "persisted_get_match": true,
+    "standalone_provider_state": "healthy"
+  },
+  "runtime": {
+    "agent_count": 5,
+    "entry_agent": "writer",
+    "backend_mode": "remote_http"
+  },
+  "managed_llm": {
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "fresh_editor_stages": 2,
+    "raw_prompt_persisted": false,
+    "raw_response_persisted": false
+  },
+  "review_run": {
+    "review_run_id": "reviewrun_618b7f6a651a4611",
+    "project_id": "standalone-live-20260825085842",
+    "mode": "compare_only",
+    "status": "completed"
+  },
+  "limitations": [
+    "Live acceptance used compare_only and did not regenerate validated prose.",
+    "The service is synchronous and has no durable worker queue.",
+    "Model comparison is not human peer review."
+  ]
+}

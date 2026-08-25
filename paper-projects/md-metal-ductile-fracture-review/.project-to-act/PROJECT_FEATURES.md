@@ -27,9 +27,11 @@
 | PF-012 | 内部 Writer scientific-review 体裁 | P0 | 已完成 | PF-003 | 规划、草稿、全稿修订、组合引用与证据门禁均可复核 | PR-E06 |
 | PF-013 | 指定基准质量比较 | P0 | 已完成 | PF-006、PF-012 | 候选生成阶段隔离基准；精确路径/哈希、确定性指标和盲化六维评估齐全 | PR-E06 |
 | PF-014 | scientific-review 原后端调用 | P0 | 已完成 | PF-012–013 | Writer/Application/API/CLI 共用服务；状态/失败/审计/幂等/项目路径与真实 HTTP+GLM 验收通过 | PR-E07 |
+| PF-015 | scientific-review 独立服务包 | P0 | 已完成 | PF-014 | 独立 wheel/ZIP/FastAPI/CLI、专用存储、原 Writer 远程适配与安装后真实 GLM 验收通过 | PR-E08 |
 
 ## 功能变更历史
 
+- 2026-08-25｜PF-015｜把 scientific-review 封装为专用虚拟环境运行的独立服务包；原 Writer 可选 HTTP 调用，五 Agent 身份和前端原 API 不变｜证据：PR-E08｜确认来源：用户本轮指令。
 - 2026-08-24｜PF-014｜把 scientific-review 从同仓库直调脚本升级为原后端 Writer/Application/API/CLI 正式能力；独立服务不增加业务 Agent，长任务仍明确为同步单进程｜证据：PR-E07｜确认来源：用户本轮指令。
 - 2026-08-23｜PF-001–PF-011｜建立 AR-007 摘要级综述功能基线；自动优化明确不在范围；全文与外部发布保持阻断｜证据：PR-E01–PR-E04｜确认来源：用户本轮指令。
 - 2026-08-23｜PF-012–PF-013｜新增内部 Writer 综述 skill 与生成后指定基准比较；不覆盖 STORM 基准，不把模型盲评写成人工同行评议｜证据：PR-E06｜确认来源：用户本轮指令。

@@ -20,10 +20,10 @@ AutoResearch 把科研过程建模为“Agent 负责认知任务、确定性服�
     +-------------------------------------------------------+
           |                         Writer Agent
           |                              |
-          |                    Review Workflow Service
-          |                    (scientific review runs)
+          |                    Review Workflow Backend
+          |                    in-process | remote HTTP
           |                              |
-          |                    AgentReviewService + GLM
+          |       standalone package or AgentReviewService + GLM
           |
     deterministic services
     evidence | gate | handoff | state machine | execution
@@ -50,6 +50,12 @@ LLM 是可选认知增强器，不是授权器。LLM 不可覆盖 GateDecision�
 Scientific review 是 Writer Agent 的另一种体裁工作流，不是第六个 Agent。它复用原后端的
 Application、项目目录、SQLite 记录、审计事件、API 和 CLI，但由独立
 `ReviewWorkflowService` 执行；这样不把综述强制套入面向原始研究论文的 LangGraph 主图。
+
+AR-012 又把同一 review core 封装为 `autoresearch-scientific-review` 独立 distribution。
+未配置 `AUTORESEARCH_REVIEW_SERVICE_URL` 时，Writer 使用进程内服务；配置后由
+`RemoteReviewWorkflowClient` 调用独立 FastAPI。两条路径使用同一 `ReviewRunRequest`/
+`ReviewRunRecord` 合同，Writer 仍是原后端唯一业务入口。独立包不安装 LangGraph，也不注册
+新的业务 Agent。
 
 ## 4. LangGraph 结构
 

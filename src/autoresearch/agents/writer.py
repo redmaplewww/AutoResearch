@@ -15,7 +15,7 @@ from autoresearch.contracts import (
     utc_now,
 )
 from autoresearch.handoffs import HandoffService
-from autoresearch.review_workflow_service import ReviewWorkflowService
+from autoresearch.review_client import ReviewWorkflowBackend
 from autoresearch.state_machine import StateMachine
 from autoresearch.storage import RecordStore
 from autoresearch.writing_service import WritingService
@@ -28,7 +28,7 @@ class WriterAgent:
         self,
         store: RecordStore,
         writing: WritingService,
-        review_workflow: ReviewWorkflowService,
+        review_workflow: ReviewWorkflowBackend,
         handoffs: HandoffService,
         state_machine: StateMachine,
     ):

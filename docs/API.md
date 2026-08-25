@@ -65,6 +65,13 @@ mode 可为 generate_and_compare、generate_only 或 compare_only。corpus 与 b
 但会在调用前保存运行状态；返回 failed 是可审计业务结果，不等于成功生成。相同项目与幂等键
 只执行一次。
 
+原后端默认在进程内执行该合同。设置
+`AUTORESEARCH_REVIEW_SERVICE_URL=http://127.0.0.1:8020` 后，Writer Agent 会把同一请求代理到
+独立 `autoresearch-scientific-review` 服务。`/health` 中的
+`scientific_review_backend.mode` 会从 `in_process` 变为 `remote_http`；远程服务不可达时
+`health=unavailable`，不会仅因 URL 已配置就显示健康。独立部署说明见
+`STANDALONE_SCIENTIFIC_REVIEW_SERVICE.md`。
+
 ## 证据与执行
 
 | 方法 | 路径 | 作用 |
