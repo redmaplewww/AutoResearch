@@ -18,7 +18,7 @@
 - [x] 正式 Idea 消息、Brief、论文、阅读卡、综合、报告、稿件和审核记录持久化；刷新后可恢复，进程重启沿用 SQLite 规范源。
 - [x] 未配置模型或网络检索时明确降级；允许项目和本地资料管理，禁止生成型入口输出模板假成果。
 - [x] Next.js 按项目级工作区拆分，项目文件、知识与证据、设置等入口均可运行；无空操作按钮。
-- [x] 完成本机客户旅程：创建项目、Idea、导入真实题录、阅读、综合、报告、论文升级、审核、重新打开。
+- [x] 完成本机客户旅程：创建项目、Idea、导入真实题录、阅读、综合、报告、论文升级、审核、重新打开；真实受管 GLM 的 ReadingCard 输出通过 schema 兼容回归。当前证据为 3 篇 DOI 摘要软件旅程，不替代 20/30 质量 Pilot。
 - [x] 前后端自动化、生产构建、宽屏/移动端浏览器交互、Project-to-Act 与 repo-task-sync 检查通过。
 - [ ] 真实 20 篇授权 corpus/30 gold 问题保持单独质量 Pilot Gate；未完成人工盲审前不得标为通过。
 
@@ -50,15 +50,19 @@
 - 后端 Ruff + 32 tests、前端 lint/typecheck/4 tests/build 通过；1440×900 与 390×844 浏览器验收无页面级横向溢出。
 - 浏览器实际创建 `browser-v2`、离线保存 Idea、导入题录、刷新恢复，并验证知识证据、项目文件和能力诊断。
 - 已提交并推送 `75501a2`，新实现位于 PR #3；旧 PR #2 已关闭并标记为 superseded prototype evidence。
+- 已兼容真实受管 GLM 将 ReadingCard `findings`/`limitations` 返回为标量字符串的情况，并收紧阅读、综合、报告和稿件结构化输出 schema。
+- 已用流式 Route Handler 替代长任务 rewrite 代理，模型任务客户端超时调整为 190 秒；真实报告约 70 秒、稿件约 97 秒均从前端返回成功。
+- 已增加稿件定稿 Gate：确定性审核通过前拒绝确认，人工确认后状态为 accepted，仍保持 `release_ready=false`。
+- 已修复历史 blocked run 误报当前项目 blocker；历史失败仍保留在运行台账中。
+- 已通过可见前端将 `student-md-fracture-review` 推进到 3 张 ReadingCard、6 条 evidence、综合、报告 V1 确认、稿件 V2 人工修订、审核 pass、确认定稿，并在服务重启与项目重开后恢复。
 
 ## Pending
 
-- 真实 corpus/gold 人工质量 Pilot 仍需后续授权语料和人工评审。
-- 真实 20 篇 corpus/30 gold 人工质量 Pilot 仍未完成；该 Gate 不由软件自动化替代。
+- 真实 20 篇授权 corpus/30 gold 问题人工质量 Pilot 仍需后续授权全文与独立评审；该 Gate 不由当前 3 篇摘要软件旅程或自动化替代。
 
 ## Next step
 
-由用户/团队审阅 AR-008 PR；取得授权语料后单独启动真实质量 Pilot。
+取得许可明确的全文语料后执行 20 篇 corpus/30 gold 问题人工质量 Pilot，重点复核 locator、引用、跨论文综合和冲突识别。
 
 ## Verification
 
@@ -72,10 +76,11 @@
 - [x] `.venv\Scripts\autoresearch.exe doctor`（ok，agent_count=5）
 - [x] Root Project-to-Act `--validate`（valid，0 issues）
 - [x] Browser wide/mobile validation and no-op control audit
+- [x] 真实受管 `glm-5.2` 可见前端学生旅程（3 DOI 摘要；ReadingCard→综合→报告确认→稿件 V2→审核→定稿→重开恢复）
 - [x] `node .ai-team/check.mjs --base codex/ar-006-glm-nature-writing`（valid）
 
 ## Handoff note
 
 - From: `Codex`
 - To: `user/team`
-- Summary: AR-008 V2 软件闭环已在 PR #3 交付；软件验收通过，真实语料质量 Pilot 保持独立未通过 Gate。
+- Summary: AR-008 V2 软件闭环和真实受管 GLM 前端回归已通过；ReadingCard schema、长任务代理、报告/稿件结构、定稿 Gate 与 blocker 展示已修复。真实 20/30 质量 Pilot 保持独立未通过 Gate。

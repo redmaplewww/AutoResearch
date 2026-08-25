@@ -5,9 +5,9 @@
 
 ## 当前验收结论
 
-- 结论：0.1.0 Foundation 与 AR-005 M08 软件纵切验收通过；生产级 P1–P6 与真实论文/MD 项目仍未验收
+- 结论：0.1.0 Foundation、AR-005 M08 软件纵切与 AR-008 V2 软件闭环验收通过；生产级 P1–P6、20/30 质量 Pilot 与真实论文/MD 项目仍未验收
 - 验收范围：严格五 Agent 本地架构、M08 RunManifest/执行 lineage、领域化完整论文框架、CLI/API、证据门禁、实例化项目和隔离客户旅程
-- 最后检查：2026-08-23（AR-005 稿件框架检查）
+- 最后检查：2026-08-25（AR-008 真实受管 GLM 学生旅程回归）
 - 遗留问题：许可全文/gold corpus/真实 MD/独立复验、生产数据库、备份恢复、Web/认证和真实投稿均未验收
 
 ## 验收标准
@@ -82,6 +82,7 @@
 | A-V2-005 | 可见按钮无空操作，项目文件、知识证据和设置入口可运行 | 已通过 | 静态交互合同测试 + 浏览器实际点击 | E-AR008-UI-001 |
 | A-V2-006 | 宽屏和移动端无页面级横向溢出 | 已通过 | 1440×900、390×844 computed layout 与真实截图 | E-AR008-UI-001 |
 | A-V2-007 | 20 篇授权论文/30 gold 问题质量 Pilot | 待检查 | locator、引用、综合与冲突人工盲审 | 无 |
+| A-V2-008 | 真实受管 GLM 学生旅程可从 Idea/题录推进至阅读卡、综合、报告确认、论文修订、审核定稿并在重启后恢复 | 已通过 | 仅通过前端操作 3 篇真实 DOI 摘要；服务重启与项目重开 | E-AR008-LIVE-002 |
 
 ## 证据索引
 
@@ -89,6 +90,7 @@
 |---|---|---|---|---|---|---|---|
 | E-AR008-SW-001 | 2026-08-23 | Ruff；32 pytest；前端 lint/typecheck/4 tests/build；ASGI V2 全旅程 | 0 | AR-008 收口提交后固化 | 项目→Idea→题录→阅读→综合→报告确认→论文版本→审核通过；离线不产假结果 | `tests/test_workbench_v2.py`、`docs/AutoResearch_完整功能设计手册_V2.md` | 代码/合同变化前 |
 | E-AR008-UI-001 | 2026-08-23 | 本机 127.0.0.1:3118/8318；真实创建/保存/导入/刷新；1440×900、390×844 | 0 | 截图随分支固化 | 生成与检索准确禁用；Idea/题录持久化；知识证据/文件/诊断可达；无页面级横向溢出 | `evidence/ar008-ui/`、`web/components/interaction-contract.test.ts` | Web/CSS/API 变化前 |
+| E-AR008-LIVE-002 | 2026-08-25 | 本机 127.0.0.1:3120/8320；真实受管 `glm-5.2`；浏览器学生旅程；Ruff、32 pytest warnings-as-errors、doctor、前端 lint/typecheck/4 tests/build | 0 | 本轮收口提交后固化 | 3 DOI 摘要生成 3 ReadingCard/6 evidence/6 claims；报告 V1 人工确认；稿件 V2 人工修改、确定性审核与定稿；重启和重开恢复；旧失败保留但不误报当前 blocker | `tests/test_workbench_v2.py`、`src/autoresearch/workbench_service.py`、`web/app/backend/[...path]/route.ts` | 模型、提示 schema、API 或 Web 代理变化前；不替代 A-V2-007 |
 | E-BASE-001 | 2026-08-21 | `python -m unittest tests.test_evidence_and_gates tests.test_knowledge_memory_evolution tests.test_workflow_spec -v`；解析 AutoResearch JSON 与 pyproject | 0 | 嵌套仓库当前工作树 clean；hash 待最终收口 | 28 tests OK；现有模板 14 Agent；LangGraph 为 optional dependency | `DeepReason-Agents-Framework/` 与本轮工具日志 | 30 天或底座变更前 |
 | E-WEB-001 | 2026-08-21 | 官方文档核验 | 0 | URL/抓取日期 2026-08-21 | 核验 LangGraph persistence/subgraphs/interrupts 与 OpenAlex/Crossref/S2 API 边界 | `docs/AutoResearch_详细计划书.md` 官方链接 | 90 天；实现启动时刷新 |
 | E-PLAN-001 | 2026-08-21 | 根 `--validate`；22 术语/五角色/功能 ID/字段/相对链接/措辞/秘密样式检查 | 0 | 计划 SHA-256 `2b0b0d84...60c1b`；功能表 `6708f591...cb0203` | 计划 529 行；五角色恰好 5；86 个功能 ID 唯一且 7 字段合法；链接通过 | `evidence/P0_PLANNING_EVIDENCE.md` | 文件变化前 |
@@ -115,6 +117,8 @@
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
+
+- 2026-08-25｜AR-008 真实受管 GLM 学生旅程：仅通过可见前端完成 3 篇 DOI 摘要阅读卡、综合、报告确认、稿件生成/人工修改、确定性审核、确认定稿和重开恢复；修复 scalar/list schema 兼容、长任务代理/超时、嵌套报告/稿件 schema、旧 blocker 误报；32 tests、Ruff、doctor、前端 lint/typecheck/4 tests/build 通过｜E-AR008-LIVE-002｜软件闭环 PASS｜遗留：无 PDF 全文、只有 3 篇摘要，20 篇授权 corpus/30 gold 人工盲审未执行｜结论：A-V2-008 通过，A-V2-007 保持待检查。
 
 - 2026-08-23｜AR-005 稿件框架：Writer 领域化框架回归、26 tests、Ruff、doctor、双账本和协作校验通过；完整论述稿无待填写/TODO，synthetic 未写成材料结果｜E-WRITE-001｜论文框架 PASS｜遗留：无许可全文/真实 MD/独立复验/图表｜结论：A-FND-015 通过；A-RUN-018 真实论文试点仍未通过。
 - 2026-08-22｜AR-005 M08 软件纵切：25 tests、84% coverage、doctor、CLI、双账本、真实 DeepSeek scope、AAWO 6 pass/1 timeout inconclusive、真实 OpenAlex 题录+synthetic 完整 run 和稿件缺口｜E-M08-001、E-M08-LIVE-001｜G-M08-SW-001 PASS｜遗留：无许可全文/真实 MD/独立复验/生产 executor｜结论：A-RUN-010 软件合同通过；A-RUN-018 真实论文试点仍未通过。

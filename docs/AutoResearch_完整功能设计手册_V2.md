@@ -230,7 +230,7 @@ V2 不再用一个枚举表示整个项目所有阶段。
 
 ### 7.8 审核修改
 
-ReviewFinding 分类为范围、来源、证据、引用、方法、结果、结构和语言。每条 finding 必须包含目标版本、严重度、理由、证据或缺证说明、回退工作区和通过条件。修订后创建复审任务，不允许在 UI 直接改 Gate。
+ReviewFinding 分类为范围、来源、证据、引用、方法、结果、结构和语言。每条 finding 必须包含目标版本、严重度、理由、证据或缺证说明、回退工作区和通过条件。修订后创建复审任务。只有当前 ManuscriptVersion 的确定性审核 verdict 为 pass 时，用户才能人工“确认定稿”；确认写入 accepted 状态和审核回链，但 `release_ready` 仍为 false，不代表已投稿或可外发。
 
 ### 7.9 项目文件与设置
 
@@ -279,6 +279,7 @@ ReviewFinding 分类为范围、来源、证据、引用、方法、结果、结
 | POST | /api/v1/reports/{id}/approve | 人工确认报告 |
 | GET/POST | /api/v1/projects/{id}/manuscripts | 稿件列表/升级 |
 | POST | /api/v1/manuscripts/{id}/versions | 保存/生成修订版本 |
+| POST | /api/v1/manuscripts/{id}/approve | 审核通过后人工确认或撤销定稿 |
 | GET/POST | /api/v1/projects/{id}/reviews | 审核列表/启动 |
 | GET | /api/v1/projects/{id}/evidence | 证据列表 |
 | GET | /api/v1/projects/{id}/knowledge | 项目知识检索 |
@@ -333,6 +334,7 @@ ReviewFinding 分类为范围、来源、证据、引用、方法、结果、结
 | 升级论文 | 创建稿件版本 | POST manuscripts | manuscript version | 报告未确认 |
 | 保存版本 | 持久化正文 | POST manuscript versions | parent/version | 冲突返回 409 |
 | 发起审核 | 创建审核任务 | POST reviews | findings/run | 无目标版本 |
+| 确认定稿 | 人工确认审核通过的稿件版本 | POST manuscripts/{id}/approve | accepted + review ID | 未通过审核返回 409；始终不自动外发 |
 | 项目文件 | 打开文件工作区 | /files | 真实文件列表 | 目录不可用 |
 | 知识与证据 | 打开知识工作区 | /knowledge | 后端查询结果 | 空态可行动 |
 | 研究设置 | 打开能力工作区 | /settings | 最近健康检查 | 不显示秘密 |
@@ -376,6 +378,8 @@ ReviewFinding 分类为范围、来源、证据、引用、方法、结果、结
 | 未确认报告升级论文 | 409 + 解决建议 |
 | 引用不存在 | 质量门拒绝 |
 | 修订冲突 | 保留双方版本，不覆盖 |
+| 未审核稿件确认定稿 | 409 + 先执行审核的解决建议 |
+| 审核通过后确认定稿 | accepted 且绑定 review ID；release_ready=false |
 | 后端重启 | 项目、消息、产物、event 可恢复 |
 | 无操作按钮扫描 | 0 个违规按钮 |
 | 1440×1000 与 390×844 | 无水平溢出，关键动作可触达 |

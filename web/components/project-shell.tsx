@@ -52,10 +52,10 @@ export function ProjectShell({ projectId, workspace }: { projectId: string; work
 
   useEffect(() => { queueMicrotask(() => void refresh()); }, [refresh]);
 
-  const retried = new Set(runs.filter((run) => run.status === "completed").map((run) => run.retry_of));
-  const blocked = [...runs].reverse().find(
-    (run) => ["blocked", "failed"].includes(run.status) && !retried.has(run.run_id),
-  );
+  const latestRun = runs.at(-1);
+  const blocked = latestRun && ["blocked", "failed"].includes(latestRun.status)
+    ? latestRun
+    : undefined;
 
   return <main className="app-shell">
     <aside className="sidebar">
@@ -81,7 +81,7 @@ export function ProjectShell({ projectId, workspace }: { projectId: string; work
         </span>)}
       </div>
       {blocked && <div className="blocker-bar"><div><strong>{blocked.task_type} 已阻塞</strong><span>{blocked.blocker || "运行未通过质量门"}</span></div>
-        <Link className="button small" href={`/projects/${projectId}/overview`}>进入审核面板</Link></div>}
+        <Link className="button small" href={`/projects/${projectId}/review`}>进入审核面板</Link></div>}
       {error && <div className="notice danger" role="alert">{error}</div>}
       <WorkspacePanel projectId={projectId} workspace={workspace} capabilities={capabilities} runs={runs} revision={revision} onChanged={refresh} />
     </section>
