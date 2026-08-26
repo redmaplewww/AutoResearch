@@ -9,7 +9,7 @@ Build AutoResearch: a LangGraph-based, evidence-gated research system that takes
 ## Scope
 
 - In scope: exactly five business agents (`orchestrator`, `paper_search`, `paper_reader`, `writer`, `reviewer`).
-- In scope: typed state, deterministic lifecycle transitions, structured handoffs, evidence grades, fail-closed gates, checkpoint/resume, partitioned Wiki+Graph knowledge, user profiles, experience consolidation, evolution proposals, paper-project folders, CLI, HTTP API, tests, and documentation.
+- In scope: typed project/run/artifact/Gate states, deterministic lifecycle transitions, structured handoffs, evidence grades, fail-closed gates, checkpoint/resume, partitioned knowledge, paper-project folders, project-level Web workspaces, CLI, versioned HTTP API, tests, and documentation.
 - In scope: offline deterministic execution for development and an optional OpenAI-compatible LLM adapter selected only through environment configuration.
 - Out of scope: bypassing paywalls or access controls; fabricating citations, experiments, or approvals; autonomous submission/publication; destructive research-data operations; claims of publication readiness without a real paper pilot.
 
@@ -23,6 +23,8 @@ Build AutoResearch: a LangGraph-based, evidence-gated research system that takes
 - `src/autoresearch/agents/`: exactly five business-agent implementations.
 - `src/autoresearch/graph.py`: LangGraph parent graph, lifecycle routing, checkpoint/resume, and handoff validation.
 - `src/autoresearch/api.py` and `cli.py`: supported external boundaries.
+- `src/autoresearch/workbench_contracts.py`, `workbench_service.py`, and `workbench_api.py`: V2 project evidence workbench contracts, persistence, quality gates, run events and `/api/v1` routes.
+- `web/app/projects/` and `web/components/`: project-level Next.js workspaces; formal research data comes only from `/api/v1`.
 - `.project-to-act/`: canonical product scope, feature status, version, progress, evidence, and acceptance.
 - `.ai-team/TASK.md`: the single active implementation task and handoff checkpoint.
 - `docs/`: architecture, contracts, development, operations, API, and user guides.
@@ -35,6 +37,8 @@ Build AutoResearch: a LangGraph-based, evidence-gated research system that takes
 - Gate decisions are deterministic and fail closed; an LLM cannot override them or populate human approval identity.
 - Agent handoffs contain stable IDs and bounded summaries, never full chat history or full-paper dumps.
 - Model calls are optional and environment-configured. Offline tests must pass without an API key.
+- The default V2 chain is Idea → literature → reading/synthesis → research report → human confirmation → manuscript → review. Experiment/code/MD execution is an optional project Profile and cannot block ordinary literature research.
+- Browsers hold unsubmitted input only; Idea, Brief, papers, notes, reports and manuscript versions are backend records. Model or search failure never falls back to hard-coded research prose.
 - External publication, sending, deletion, and high-cost execution remain disabled unless explicit H3 approval and policy requirements pass.
 - Let tests and CI decide observable behavior; distinguish implemented local behavior from external integration and real research validation.
 

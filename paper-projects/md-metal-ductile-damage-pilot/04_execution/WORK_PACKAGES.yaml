@@ -1,0 +1,55 @@
+schema_version: "1.0"
+project_id: "md-metal-ductile-damage-pilot"
+work_packages:
+  - work_package_id: WP1-LITERATURE
+    objective: 建立金属韧性损伤分子动力学研究的可定位文献证据图
+    non_goals: [不绕过全文许可, 不把题录摘要冒充全文]
+    input_refs: [00_intake/IDEA.md, 01_scope/RESEARCH_CHARTER.md]
+    output_contract: Search ledger, ReadingCards, claim-evidence map
+    acceptance_checks: [gold query 人工验收, 关键机制 claim 有全文 locator]
+    dependencies: []
+    risk_level: L2
+    evidence_policy_id: paper-locator-v1
+    effort_estimate_and_assumptions: 需许可全文和科研负责人抽检
+    rollback: 保留原始检索与排除记录，撤销错误筛选 revision
+    owner: paper_search/paper_reader
+    status: blocked
+  - work_package_id: WP2-MD-PROTOCOL
+    objective: 固化材料、势函数、边界、平衡、加载和观测协议
+    non_goals: [不进行无限参数寻优, 不自动启动高成本模拟]
+    input_refs: [01_scope/RESEARCH_CHARTER.md]
+    output_contract: MD protocol, environment manifest, input checksums
+    acceptance_checks: [所有物理量带单位, 势函数与环境版本可追溯]
+    dependencies: [WP1-LITERATURE]
+    risk_level: L3
+    evidence_policy_id: md-protocol-v1
+    effort_estimate_and_assumptions: 需科研负责人和真实计算资源边界
+    rollback: 停止运行并保留失败 manifest，不覆盖原始输入
+    owner: orchestrator/human-researcher
+    status: blocked
+  - work_package_id: WP3-DAMAGE-ANALYSIS
+    objective: 对登记的轨迹衍生观测执行确定性损伤后处理并保存 lineage
+    non_goals: [不开放任意 shell, 不把相关性自动写成因果]
+    input_refs: [04_execution/SYNTHETIC_FIXTURE.json]
+    output_contract: RunManifest, RESULT.json, evidence item, checksums
+    acceptance_checks: [单调应变与有限值校验, 幂等, 输入输出 hash, synthetic 显式标记]
+    dependencies: [WP2-MD-PROTOCOL]
+    risk_level: L2
+    evidence_policy_id: metal-ductile-damage-v1
+    effort_estimate_and_assumptions: 当前仅 synthetic 软件 fixture；真实 MD 待提供
+    rollback: 失败状态 append-only 保存，不生成结果证据
+    owner: execution_service
+    status: in_progress
+  - work_package_id: WP4-MANUSCRIPT
+    objective: 生成只消费已放行证据的缺口稿与审核记录
+    non_goals: [不填补缺失结果, 不自动投稿]
+    input_refs: [WP1-LITERATURE, WP3-DAMAGE-ANALYSIS]
+    output_contract: manuscript revision, review report, GateDecision
+    acceptance_checks: [synthetic 不能关闭 Results Gate, 数字和引用可追溯]
+    dependencies: [WP1-LITERATURE, WP3-DAMAGE-ANALYSIS]
+    risk_level: L3
+    evidence_policy_id: manuscript-result-v1
+    effort_estimate_and_assumptions: 真实结果与全文证据尚未提供
+    rollback: 保留原稿和审核历史，定向回退到证据或执行阶段
+    owner: writer/reviewer
+    status: blocked

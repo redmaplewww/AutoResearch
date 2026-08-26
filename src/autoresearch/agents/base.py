@@ -20,6 +20,8 @@ class WorkflowState(TypedDict, total=False):
     reading_card_ids: list[str]
     innovation_ids: list[str]
     work_package_ids: list[str]
+    execution_manifest_ids: list[str]
+    execution_run_ids: list[str]
     manuscript_id: str | None
     review_ids: list[str]
     evidence_ids: list[str]

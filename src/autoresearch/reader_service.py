@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from autoresearch.contracts import (
 )
 from autoresearch.evidence import EvidenceService
 from autoresearch.knowledge import KnowledgeService
+from autoresearch.llm import LLMService
 from autoresearch.storage import RecordStore
 
 
@@ -29,10 +31,12 @@ class PaperReaderService:
         store: RecordStore,
         evidence: EvidenceService,
         knowledge: KnowledgeService,
+        llm: LLMService,
     ):
         self.store = store
         self.evidence = evidence
         self.knowledge = knowledge
+        self.llm = llm
 
     @staticmethod
     def _read_file(path_value: str | None) -> tuple[str, list[str]]:
@@ -169,6 +173,84 @@ class PaperReaderService:
         if not cards:
             return []
         evidence_ids = list(dict.fromkeys(eid for card in cards for eid in card.evidence_ids))
+        llm_candidates: list[dict[str, object]] = []
+        if self.llm.available:
+            try:
+                response = self.llm.complete_json_result(
+                    system=(
+                        "You analyse a research idea against supplied reading cards. Return JSON "
+                        "with a candidates array. Each candidate must contain statement, "
+                        "rationale, "
+                        "differentiators (array), and falsification_test. Treat every candidate as "
+                        "a hypothesis. Do not invent papers, results, citations, or confirmed "
+                        "novelty. Prefer concrete comparison axes and decisive tests over generic "
+                        "innovation "
+                        "language. Return at most three candidates."
+                    ),
+                    user=json.dumps(
+                        {
+                            "idea": idea,
+                            "reading_cards": [
+                                {
+                                    "paper_id": card.paper_id,
+                                    "question": card.research_question,
+                                    "method": card.method,
+                                    "findings": card.findings,
+                                    "limitations": card.limitations,
+                                    "locators": card.locators,
+                                }
+                                for card in cards[:20]
+                            ],
+                        },
+                        ensure_ascii=False,
+                    ),
+                )
+                raw_candidates = response.data.get("candidates", []) if response else []
+                if isinstance(raw_candidates, list):
+                    llm_candidates = [item for item in raw_candidates[:3] if isinstance(item, dict)]
+                if response:
+                    self.store.append_event(
+                        "innovation.llm_completed",
+                        {
+                            "model": response.model,
+                            "provider": response.provider,
+                            "request_count": len(response.receipts),
+                            "candidate_count": len(llm_candidates),
+                        },
+                        project_id=project_id,
+                        actor="paper_reader",
+                    )
+            except Exception as exc:
+                self.store.append_event(
+                    "innovation.llm_failed",
+                    {"error_type": type(exc).__name__},
+                    project_id=project_id,
+                    actor="paper_reader",
+                )
+
+        if llm_candidates:
+            candidates = []
+            for item in llm_candidates:
+                differentiators = item.get("differentiators", [])
+                if not isinstance(differentiators, list):
+                    differentiators = []
+                candidate = InnovationCandidate(
+                    project_id=project_id,
+                    statement=str(item.get("statement", ""))[:1000],
+                    rationale=str(item.get("rationale", ""))[:2000],
+                    differentiators=[str(value)[:500] for value in differentiators[:8]],
+                    evidence_ids=evidence_ids,
+                    status=ClaimStatus.HYPOTHESIS,
+                    falsification_test=str(item.get("falsification_test", ""))[:2000],
+                )
+                if not candidate.statement.strip() or not candidate.falsification_test.strip():
+                    continue
+                candidates.append(candidate)
+            if candidates:
+                for candidate in candidates:
+                    self._persist_innovation(candidate)
+                return candidates
+
         limitations = [
             limitation
             for card in cards
@@ -197,26 +279,29 @@ class PaperReaderService:
                 "if the claimed benefit is not reproduced or prior work already covers it."
             ),
         )
+        self._persist_innovation(candidate)
+        return [candidate]
+
+    def _persist_innovation(self, candidate: InnovationCandidate) -> None:
         self.store.put(
             "innovation",
             candidate.innovation_id,
             candidate,
-            project_id=project_id,
+            project_id=candidate.project_id,
             partition=KnowledgePartition.KNOWLEDGE.value,
         )
         self.knowledge.add_page(
             WikiPage(
                 page_id=candidate.innovation_id,
-                project_id=project_id,
+                project_id=candidate.project_id,
                 partition=KnowledgePartition.KNOWLEDGE,
                 title="Innovation candidate",
                 body=candidate.model_dump_json(indent=2),
                 tags=["innovation", "hypothesis"],
-                evidence_ids=evidence_ids,
+                evidence_ids=candidate.evidence_ids,
                 level=2,
             )
         )
-        return [candidate]
 
     def answer_question(self, paper_id: str, question: str) -> ReadingAnswer:
         raw_paper = self.store.get("paper", paper_id)

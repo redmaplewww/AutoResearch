@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from datetime import date
 from pathlib import Path
@@ -153,10 +154,14 @@ class ProjectService:
                 self.RUNTIME_END,
             ]
         )
-        if self.RUNTIME_BEGIN in progress and self.RUNTIME_END in progress:
-            before = progress.split(self.RUNTIME_BEGIN, 1)[0].rstrip()
-            after = progress.split(self.RUNTIME_END, 1)[1].lstrip()
-            progress = f"{before}\n\n{runtime_section}\n\n{after}"
+        runtime_pattern = re.compile(
+            r"<!--\s*autoresearch:runtime:(?:start|begin)\s*-->.*?"
+            r"<!--\s*autoresearch:runtime:(?:end)\s*-->",
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        if runtime_pattern.search(progress):
+            progress = runtime_pattern.sub(runtime_section, progress, count=1)
+            progress = runtime_pattern.sub("", progress).rstrip() + "\n"
         else:
             progress = progress.rstrip() + "\n\n" + runtime_section + "\n"
         progress_path.write_text(progress, encoding="utf-8")

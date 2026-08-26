@@ -51,8 +51,12 @@ POST /runs/{id}/resume：
 | POST | /evidence/{evidence_id}/invalidate | 追加失效状态 |
 | GET | /projects/{project_id}/work-packages | 列出工作包 |
 | PATCH | /work-packages/{work_package_id} | 更新 planned/in_progress/blocked/completed |
+| POST | /execution/manifests | 注册确定性执行 manifest |
+| GET | /projects/{project_id}/execution/manifests | 列出项目 manifest |
+| POST | /execution/manifests/{manifest_id}/execute | 执行已注册 Profile |
+| GET | /execution/runs/{execution_id} | 读取执行记录与 artifact lineage |
 
-工作包标记 completed 时必须提供至少一条同项目、有效的 evidence_id，否则返回 409。
+工作包标记 completed 时必须提供至少一条同项目、有效的 evidence_id，否则返回 409。M08 金属韧性损伤合同、数据分类和 checksum 规则见 `M08_METAL_DUCTILE_DAMAGE.md`。
 
 ## 论文阅读与写作
 
@@ -60,6 +64,7 @@ POST /runs/{id}/resume：
 |---|---|---|
 | POST | /papers/{paper_id}/questions | 证据限定的陪读问答 |
 | POST | /manuscripts/{manuscript_id}/revisions | 生成修改或润色版本 |
+| GET | /manuscripts/{manuscript_id} | 读取稿件、证据、缺口和 release 状态 |
 
 阅读材料不足时返回 unresolved=true，不生成猜测答案。修订不会覆盖原稿，继承 evidence IDs 和 unresolved gaps，并强制 release_ready=false。
 

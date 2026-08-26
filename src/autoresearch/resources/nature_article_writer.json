@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "name": "nature-article-writer",
+  "version": "2.0.0",
+  "source_repository": "https://github.com/tristanmanchester/agent-skills",
+  "source_commit": "878fb404593d082084f9ef3999e69af0c54c45b7",
+  "source_path": "nature-article-writer",
+  "license": "NOASSERTION",
+  "default_mode": "nature-article",
+  "files": {
+    "SKILL.md": "17623a6894e4117b35e6fe327ba1b21bce1a396e1a4b96da2106da3930e3e8f9",
+    "references/modes.md": "746f45bf91023cd9127b449444c7711ab864b4910ca8aabce9ad49060511c57e",
+    "references/journal-calibration.md": "352f3db9727ea80b1a583b9815606f87273fb9c11698620e0101fb422d808a33",
+    "references/editorial-architecture.md": "61fd0f55966fda9c73a20fbc1c58d1ae21b1ad1f193f31f1b26bd66d0f86051c",
+    "references/integrity-and-compliance.md": "bf4f3642713b005fcf1a0ca8b16bfe7675414e571bf83ad716b219feac92189e",
+    "references/section-rubric.md": "2107662b4df1e6d7d1c70de8d264bf4b49a7e1dd0021ce2091198900d56c8c47",
+    "references/sentence-craft.md": "0765911cd89ba66f4ec7cf59a8bfa2e1063e2d89b2732fe7e9c44dc2c926d017",
+    "references/voice-and-variation.md": "04725b91a997ad525daf0a958888a22610278a2619777960feaf36d8f8b4632e"
+  }
+}

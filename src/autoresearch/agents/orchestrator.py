@@ -17,6 +17,7 @@ from autoresearch.contracts import (
     new_id,
     utc_now,
 )
+from autoresearch.domain_profiles import select_domain_profile
 from autoresearch.evidence import EvidenceService
 from autoresearch.handoffs import HandoffService
 from autoresearch.llm import LLMService
@@ -59,22 +60,43 @@ class OrchestratorAgent:
     def scope(self, raw_state: WorkflowState) -> dict:
         state = ResearchState.model_validate(raw_state)
         queries = self._queries(state.idea)
+        domain_profile = select_domain_profile(state.idea)
         llm_note = None
+        llm_scope: dict[str, list[str] | str] | None = None
         if self.llm.available:
             try:
-                result = self.llm.complete_json(
+                response = self.llm.complete_json_result(
                     system=(
-                        "You decompose a research idea. Return JSON with a 'search_queries' "
-                        "array only. Do not claim novelty or results."
+                        "Decompose a research idea into an auditable research programme without "
+                        "claiming novelty or results. Return JSON with idea_decomposition, "
+                        "search_queries, research_questions, variables, falsification_tests, "
+                        "literature_questions, and innovation_axes arrays. Preserve unknowns and "
+                        "physical units. Search queries must be suitable for scholarly databases."
                     ),
                     user=state.idea,
                 )
+                result = response.data if response else None
                 candidates = result.get("search_queries", []) if result else []
                 if candidates:
                     queries = list(
                         dict.fromkeys([str(item)[:300] for item in candidates if str(item).strip()])
                     )[:8]
-                    llm_note = "Managed LLM refined the search query plan."
+                if result:
+                    llm_scope = {
+                        key: [str(item)[:500] for item in result.get(key, [])[:8]]
+                        for key in (
+                            "idea_decomposition",
+                            "research_questions",
+                            "variables",
+                            "falsification_tests",
+                            "literature_questions",
+                            "innovation_axes",
+                        )
+                        if isinstance(result.get(key), list)
+                    }
+                    llm_scope["model"] = response.model if response else "configured-model"
+                    llm_scope["provider"] = response.provider if response else "configured-provider"
+                llm_note = "Managed LLM refined the structured research scope."
             except Exception as exc:
                 llm_note = f"LLM query refinement unavailable: {type(exc).__name__}; fallback used."
 
@@ -83,11 +105,20 @@ class OrchestratorAgent:
             "charter_id": charter_id,
             "project_id": state.project_id,
             "idea": state.idea,
-            "research_questions": [
+            "domain_profile": domain_profile.profile_id if domain_profile else "general_v1",
+            "research_questions": list(domain_profile.research_questions)
+            if domain_profile
+            else [
                 f"What measurable problem does this idea address: {state.idea[:220]}?",
                 "Which prior methods are the strongest baselines and boundary cases?",
                 "What result would falsify the proposed contribution?",
             ],
+            "variables": list(domain_profile.variables) if domain_profile else [],
+            "falsification_tests": list(domain_profile.falsification_tests)
+            if domain_profile
+            else ["The proposed contribution must be rejected if its registered test fails."],
+            "required_inputs": list(domain_profile.required_inputs) if domain_profile else [],
+            "llm_scope": llm_scope,
             "success_criteria": [
                 "Every material claim links to evidence IDs.",
                 "At least two independent sources support manuscript-ready claims.",
@@ -127,7 +158,7 @@ class OrchestratorAgent:
             )
         )
 
-        packages = [
+        packages = domain_profile.work_packages(state.project_id) if domain_profile else [
             WorkPackage(
                 project_id=state.project_id,
                 title="WP1 Literature evidence",

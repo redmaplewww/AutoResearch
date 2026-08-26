@@ -1,0 +1,40 @@
+{
+  "receipt_id": "writing_receipt_1cffc2ec307a4862",
+  "project_id": "md-metal-ductile-damage-pilot",
+  "created_at": "2026-08-23T04:06:38.268893+00:00",
+  "provider": "openai-compatible",
+  "model": "glm-5.2",
+  "request_count": 1,
+  "requests": [
+    {
+      "id": "202608231202252c2593c28d8c402d",
+      "usage": {
+        "completion_tokens": 20065,
+        "completion_tokens_details": {
+          "reasoning_tokens": 13625
+        },
+        "prompt_tokens": 11668,
+        "prompt_tokens_details": {
+          "cached_tokens": 11648
+        },
+        "total_tokens": 31733
+      }
+    }
+  ],
+  "skill": {
+    "name": "nature-article-writer",
+    "version": "2.0.0",
+    "source_repository": "https://github.com/tristanmanchester/agent-skills",
+    "source_commit": "878fb404593d082084f9ef3999e69af0c54c45b7",
+    "source_path": "nature-article-writer",
+    "license": "NOASSERTION",
+    "mode": "nature-article",
+    "package_digest": "5c415ba24e6258ff5d0094622afcf017e3b7ac1ba6584bb888274362f01ceb63"
+  },
+  "source_counts": {
+    "papers": 2,
+    "reading_cards": 2,
+    "innovation_candidates": 3,
+    "registered_results": 0
+  }
+}
