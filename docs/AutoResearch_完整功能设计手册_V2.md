@@ -151,7 +151,7 @@ V2 不再用一个枚举表示整个项目所有阶段。
 | SearchSession | brief_id、queries、sources、budget、status、diagnostics | 记录停止原因与部分失败 |
 | QueryTrace | query、connector、time、result_count、error | 不用“连接成功”冒充覆盖充分 |
 | PaperRecord | metadata、source、doi/url、license、document_id | 来源可解析、去重 |
-| DocumentArtifact | file name、media type、checksum、license、parse status、locator model | 只能访问项目目录 |
+| DocumentArtifact | file name、media type、checksum、license、parse status、paper_id、page count、locator model | 只能访问项目目录；全文必须绑定当前项目 PaperRecord |
 | ReadingCard | question、method、setting、findings、limits、locators、evidence_ids | findings 必须可定位 |
 | Claim | text、kind、status、evidence_ids、source_count | 关键 claim 不能为空证据 |
 | EvidenceItem | type、grade、source、locator、checksum、validity | 失效只追加事件 |
@@ -271,7 +271,7 @@ ReviewFinding 分类为范围、来源、证据、引用、方法、结果、结
 | GET/POST | /api/v1/projects/{id}/briefs | Brief 列表/确认版本 |
 | GET/POST | /api/v1/projects/{id}/searches | 检索记录/启动 |
 | GET/POST | /api/v1/projects/{id}/papers | 论文列表/题录导入 |
-| POST | /api/v1/projects/{id}/documents | 上传并解析文件 |
+| POST | /api/v1/projects/{id}/documents | 上传并解析文件；`paper_id` 将许可全文绑定到 PaperRecord |
 | GET/POST | /api/v1/projects/{id}/reading-cards | 阅读卡列表/生成 |
 | POST | /api/v1/papers/{id}/questions | 证据限定问答 |
 | GET/POST | /api/v1/projects/{id}/syntheses | 综合列表/生成 |
@@ -326,7 +326,7 @@ ReviewFinding 分类为范围、来源、证据、引用、方法、结果、结
 | 确认 Brief | 创建确认版本 | POST briefs | Brief version | 必填未知项未处理 |
 | 启动检索 | 创建 SearchSession | POST searches | run/events | 网络不可用 |
 | 导入题录 | 持久化 PaperRecord | POST papers | paper ID | DOI/URL 无效 |
-| 导入文件 | 保存并解析 artifact | POST documents | checksum/parse status | 类型、许可或解析失败 |
+| 导入文件 | 选择 PaperRecord，保存 PDF 并解析页标记正文 | POST documents | checksum/parse status/page count | 类型、许可、论文归属或解析失败 |
 | 生成阅读卡 | 定位抽取 | POST reading-cards | card/evidence IDs | 无可读文本 |
 | 生成综合 | 跨文献综合 | POST syntheses | synthesis version | 模型/证据不足 |
 | 生成报告 | 生成并审核报告 | POST reports | report version/findings | Brief、Synthesis 或模型不足 |
@@ -375,6 +375,7 @@ ReviewFinding 分类为范围、来源、证据、引用、方法、结果、结
 | 重复 idempotency key | 不重复创建记录 |
 | provider timeout | run 保持可恢复 blocked/input_required |
 | 问答无 locator | unresolved=true |
+| PDF 全文绑定 | PaperRecord 标为 parsed；ReadingCard 使用 `p.N` locator 和 E2 evidence |
 | 未确认报告升级论文 | 409 + 解决建议 |
 | 引用不存在 | 质量门拒绝 |
 | 修订冲突 | 保留双方版本，不覆盖 |

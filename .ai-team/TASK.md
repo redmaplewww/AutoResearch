@@ -2,9 +2,9 @@
 
 - ID: `AR-008`
 - Title: `Rebuild AutoResearch as a runnable project evidence workbench`
-- Status: `handoff`
+- Status: `active`
 - Owner: `Codex`
-- Next owner: `user/team`
+- Next owner: `Codex`
 
 ## Goal
 
@@ -21,6 +21,7 @@
 - [x] 完成本机客户旅程：创建项目、Idea、导入真实题录、阅读、综合、报告、论文升级、审核、重新打开；真实受管 GLM 的 ReadingCard 输出通过 schema 兼容回归。当前证据为 3 篇 DOI 摘要软件旅程，不替代 20/30 质量 Pilot。
 - [x] 前后端自动化、生产构建、宽屏/移动端浏览器交互、Project-to-Act 与 repo-task-sync 检查通过。
 - [ ] 真实 20 篇授权 corpus/30 gold 问题保持单独质量 Pilot Gate；未完成人工盲审前不得标为通过。
+- [ ] 开放获取全文可从前端绑定到 PaperRecord，PDF 正文被安全解析并产生全文 locator；完成至少 3 篇 CC BY 论文的可见前端回归到最终定稿。
 
 ## Invariants
 
@@ -55,14 +56,17 @@
 - 已增加稿件定稿 Gate：确定性审核通过前拒绝确认，人工确认后状态为 accepted，仍保持 `release_ready=false`。
 - 已修复历史 blocked run 误报当前项目 blocker；历史失败仍保留在运行台账中。
 - 已通过可见前端将 `student-md-fracture-review` 推进到 3 张 ReadingCard、6 条 evidence、综合、报告 V1 确认、稿件 V2 人工修订、审核 pass、确认定稿，并在服务重启与项目重开后恢复。
+- 已实现许可全文上传绑定 PaperRecord、PDF 逐页解析、正文 checksum/page count、`p.N` locator 校验和 E2 evidence；解析失败保留 DocumentArtifact 并明确提示 OCR。
+- 已找到并核验 3 篇与金属孔洞/层裂相关的 CC BY 4.0 PDF（14–19 页），均可解析且 DOI、许可声明、SHA-256 可复核；原文只保存在本机临时 corpus，未提交仓库。
 
 ## Pending
 
+- 当前文件上传仅保存 DocumentArtifact，未解析 PDF，也未绑定 PaperRecord；必须先补齐全文导入合同。
 - 真实 20 篇授权 corpus/30 gold 问题人工质量 Pilot 仍需后续授权全文与独立评审；该 Gate 不由当前 3 篇摘要软件旅程或自动化替代。
 
 ## Next step
 
-取得许可明确的全文语料后执行 20 篇 corpus/30 gold 问题人工质量 Pilot，重点复核 locator、引用、跨论文综合和冲突识别。
+实现 PDF 解析与 PaperRecord 绑定，通过前端导入至少 3 篇许可明确的开放获取全文并重跑 ReadingCard→综合→报告→稿件→审核定稿；随后仍保持 20/30 人工质量 Pilot 为独立 Gate。
 
 ## Verification
 
@@ -71,8 +75,8 @@
 - [x] `npm.cmd run test`（4 tests）
 - [x] `npm.cmd run build`
 - [x] `.venv\Scripts\python.exe -m ruff check src tests`
-- [x] `.venv\Scripts\python.exe -m pytest -q`（32 tests）
-- [x] `.venv\Scripts\python.exe -m pytest -W error -q`（32 tests）
+- [x] `.venv\Scripts\python.exe -m pytest -q`（33 tests）
+- [x] `.venv\Scripts\python.exe -m pytest -W error -q`（33 tests）
 - [x] `.venv\Scripts\autoresearch.exe doctor`（ok，agent_count=5）
 - [x] Root Project-to-Act `--validate`（valid，0 issues）
 - [x] Browser wide/mobile validation and no-op control audit

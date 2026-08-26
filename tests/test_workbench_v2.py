@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+from io import BytesIO
 
 import httpx
 import pytest
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from autoresearch.api import create_api
 from autoresearch.application import AutoResearchApplication
@@ -44,6 +47,7 @@ class WorkbenchTestLLM:
                 "findings": "The abstract reports a bounded association.",
                 "limitations": "Only the abstract was available.",
                 "quoted_support": "bounded association",
+                "locators": "p.1",
             }
         if "academic manuscript draft" in system:
             payload = json.loads(user)
@@ -225,6 +229,87 @@ async def test_v2_customer_journey_is_persisted_and_evidence_gated(
         assert len(reopened.json()) == 2
         assert len(evidence.json()) >= 4
         assert all(item["status"] == "completed" for item in runs.json())
+
+
+def _text_pdf(text: str) -> bytes:
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=612, height=792)
+    font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Helvetica"),
+        }
+    )
+    page[NameObject("/Resources")] = DictionaryObject(
+        {
+            NameObject("/Font"): DictionaryObject(
+                {NameObject("/F1"): writer._add_object(font)}  # noqa: SLF001
+            )
+        }
+    )
+    stream = DecodedStreamObject()
+    safe_text = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    stream.set_data(f"BT /F1 12 Tf 72 720 Td ({safe_text}) Tj ET".encode("ascii"))
+    page[NameObject("/Contents")] = writer._add_object(stream)  # noqa: SLF001
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+@pytest.mark.anyio
+async def test_v2_open_access_pdf_is_parsed_bound_and_read_with_page_locator(
+    runtime: AutoResearchApplication,
+):
+    runtime.llm = WorkbenchTestLLM()
+    transport = httpx.ASGITransport(app=create_api(runtime))
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await client.post(
+            "/api/v1/projects",
+            json={"project_id": "oa-fulltext", "title": "OA full text", "description": ""},
+        )
+        paper = await client.post(
+            "/api/v1/projects/oa-fulltext/papers",
+            json={
+                "title": "Open access molecular dynamics paper",
+                "doi": "10.1000/oa-fulltext",
+                "source": "user_import",
+                "license": "metadata_only",
+            },
+        )
+        paper_id = paper.json()["paper_id"]
+        upload = await client.post(
+            "/api/v1/projects/oa-fulltext/documents",
+            data={"license_name": "open_access", "paper_id": paper_id},
+            files={
+                "file": (
+                    "open-access.pdf",
+                    _text_pdf("Molecular dynamics identifies bounded void growth in copper."),
+                    "application/pdf",
+                )
+            },
+        )
+        assert upload.status_code == 201, upload.text
+        assert upload.json()["parse_status"] == "parsed"
+        assert upload.json()["page_count"] == 1
+        assert upload.json()["paper_id"] == paper_id
+
+        stored_paper = (await client.get("/api/v1/projects/oa-fulltext/papers")).json()[0]
+        assert stored_paper["document_status"] == "parsed"
+        assert stored_paper["full_text_page_count"] == 1
+        assert stored_paper["license"] == "open_access"
+
+        card = await client.post(
+            "/api/v1/projects/oa-fulltext/reading-cards",
+            json={"paper_id": paper_id, "research_question": "What void growth is reported?"},
+        )
+        assert card.status_code == 201, card.text
+        assert card.json()["locators"] == ["p.1"]
+        evidence = (await client.get("/api/v1/projects/oa-fulltext/evidence")).json()
+        reading_evidence = next(item for item in evidence if item["title"].startswith("Reading"))
+        assert reading_evidence["grade"] == "E2"
+        assert reading_evidence["locator"] == "p.1"
+        assert reading_evidence["checksum"].startswith("sha256:")
 
 
 @pytest.mark.anyio

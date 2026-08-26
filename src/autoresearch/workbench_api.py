@@ -125,12 +125,14 @@ def register_workbench_api(app: FastAPI, runtime: AutoResearchApplication) -> No
         project_id: str,
         file: Annotated[UploadFile, File()],
         license_name: Annotated[str, Form()] = "user_authorized",
+        paper_id: Annotated[str | None, Form()] = None,
     ):
         return runtime.workbench.import_document(
             project_id,
             filename=file.filename or "document",
             content=await file.read(),
             license_name=license_name,
+            paper_id=paper_id,
         )
 
     @app.get("/api/v1/projects/{project_id}/reading-cards")
