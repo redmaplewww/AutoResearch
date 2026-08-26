@@ -59,6 +59,8 @@ export interface Paper {
   url?: string;
   source: string;
   license?: string;
+  document_status?: string;
+  full_text_page_count?: number;
   evidence_ids?: string[];
 }
 
@@ -72,6 +74,7 @@ export interface ReadingCard {
   data_or_setting?: string;
   findings?: string[];
   limitations?: string[];
+  locators?: string[];
   evidence_ids?: string[];
 }
 
@@ -137,6 +140,9 @@ export interface ProjectFile {
   size?: number;
   checksum?: string;
   license?: string;
+  paper_id?: string;
+  parse_status?: string;
+  page_count?: number;
 }
 
 export interface ApiProblem {

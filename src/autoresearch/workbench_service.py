@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 from pathlib import Path
 from typing import Any
+
+from pypdf import PdfReader
 
 from autoresearch.contracts import (
     EvidenceGrade,
@@ -632,10 +635,12 @@ class WorkbenchService:
                         "Extract a reading card only from the supplied paper text. Return exactly "
                         "one JSON object with this shape: {\"method\": \"...\", \"setting\": "
                         "\"...\", \"findings\": [\"...\"], \"limitations\": [\"...\"], "
-                        "\"quoted_support\": [\"...\"]}. findings, limitations, and "
-                        "quoted_support must always be JSON arrays, even when they contain one "
-                        "item. Do not use outside knowledge. If a scalar field is absent, use an "
-                        "explicit unknown string; if a list field is absent, use an empty array."
+                        "\"quoted_support\": [\"...\"], \"locators\": [\"p.1\"]}. findings, "
+                        "limitations, quoted_support, and locators must always be JSON arrays, "
+                        "even when they contain one item. When the text contains [Page N] markers, "
+                        "every finding must be supported by one or more locators using the exact "
+                        "p.N form. Do not use outside knowledge. If a scalar field is absent, use "
+                        "an explicit unknown string; if a list field is absent, use an empty array."
                     ),
                     user=(
                         f"Research question: {request.research_question}\n"
@@ -647,6 +652,21 @@ class WorkbenchService:
                 findings = self._string_list(response.get("findings"), limit=8)
                 if not findings:
                     raise ValueError("reading response had no findings")
+                locators = [locator]
+                if full_path:
+                    available_pages = {
+                        int(value) for value in re.findall(r"\[Page\s+(\d+)\]", source_text)
+                    }
+                    if available_pages:
+                        requested_pages: list[int] = []
+                        for value in self._string_list(response.get("locators"), limit=20):
+                            match = re.search(r"(?:p\.?|page\s*)(\d+)", value, flags=re.I)
+                            if match and int(match.group(1)) in available_pages:
+                                requested_pages.append(int(match.group(1)))
+                        requested_pages = list(dict.fromkeys(requested_pages))
+                        if not requested_pages:
+                            raise ValueError("reading response had no valid page locator")
+                        locators = [f"p.{page}" for page in requested_pages]
                 evidence = self.evidence.add(
                     EvidenceItem(
                         project_id=project_id,
@@ -656,12 +676,13 @@ class WorkbenchService:
                         claim=findings[0],
                         source_uri=raw.get("url") or full_path,
                         source_id=request.paper_id,
-                        locator=locator,
-                        checksum=None,
+                        locator=", ".join(locators),
+                        checksum=raw.get("full_text_checksum"),
                         independent_source=raw.get("doi") or raw.get("url") or request.paper_id,
                         metadata={
                             "model": self.settings.llm_model,
                             "full_text_used": bool(full_path),
+                            "document_id": raw.get("document_id"),
                         },
                     ),
                     actor="paper_reader",
@@ -675,7 +696,7 @@ class WorkbenchService:
                     findings=findings,
                     limitations=self._string_list(response.get("limitations"), limit=8)
                     or ["No explicit limitation was locatable."],
-                    locators=[locator],
+                    locators=locators,
                     evidence_ids=[evidence.evidence_id],
                     confidence=0.75 if full_path else 0.5,
                 )
@@ -1334,8 +1355,24 @@ class WorkbenchService:
         filename: str,
         content: bytes,
         license_name: str,
+        paper_id: str | None = None,
     ) -> dict[str, Any]:
         self._project(project_id)
+        if license_name not in {"open_access", "user_authorized"}:
+            raise WorkbenchError(
+                status_code=400,
+                code="document_license_required",
+                message="全文必须标记为开放获取或用户授权。",
+            )
+        paper = None
+        if paper_id:
+            paper = self.store.get("paper", paper_id)
+            if paper is None or paper.get("project_id") != project_id:
+                raise WorkbenchError(
+                    status_code=404,
+                    code="paper_not_found",
+                    message="要绑定全文的论文不在当前项目中。",
+                )
         suffix = Path(filename).suffix.lower()
         if suffix not in {".pdf", ".txt", ".md"}:
             raise WorkbenchError(
@@ -1362,6 +1399,36 @@ class WorkbenchService:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
         checksum = "sha256:" + hashlib.sha256(content).hexdigest()
+        parse_status = "parsed"
+        page_count = 0
+        extracted_text = ""
+        try:
+            if suffix == ".pdf":
+                reader = PdfReader(io.BytesIO(content))
+                pages = [(page.extract_text() or "").strip() for page in reader.pages]
+                page_count = len(pages)
+                extracted_text = "\n\n".join(
+                    f"[Page {index}]\n{text}"
+                    for index, text in enumerate(pages, start=1)
+                    if text
+                )
+            else:
+                extracted_text = content.decode("utf-8", errors="replace").strip()
+        except Exception:
+            parse_status = "parse_failed"
+        if not extracted_text.strip():
+            parse_status = "parse_failed"
+        parsed_path: Path | None = None
+        if parse_status == "parsed":
+            parsed_path = (root / "01_sources" / "parsed" / f"{document_id}.txt").resolve()
+            if not parsed_path.is_relative_to(root):
+                raise WorkbenchError(
+                    status_code=400,
+                    code="invalid_document_path",
+                    message="解析文件路径无法安全保存。",
+                )
+            parsed_path.parent.mkdir(parents=True, exist_ok=True)
+            parsed_path.write_text(extracted_text, encoding="utf-8")
         item = {
             "document_id": document_id,
             "project_id": project_id,
@@ -1371,7 +1438,10 @@ class WorkbenchService:
             "media_type": suffix.lstrip("."),
             "checksum": checksum,
             "license": license_name,
-            "parse_status": "stored",
+            "paper_id": paper_id,
+            "parse_status": parse_status,
+            "page_count": page_count,
+            "extracted_text_path": str(parsed_path) if parsed_path else None,
             "created_at": utc_now().isoformat(),
         }
         self.store.put(
@@ -1381,6 +1451,32 @@ class WorkbenchService:
             project_id=project_id,
             partition="projects",
         )
+        if parse_status != "parsed":
+            raise WorkbenchError(
+                status_code=422,
+                code="document_parse_failed",
+                message="文件已安全保存，但没有解析出可读正文。",
+                retryable=True,
+                resolution="确认 PDF 含可复制文字；扫描件需要先进行 OCR。",
+                details={"document_id": document_id},
+            )
+        if paper is not None and parsed_path is not None:
+            updated_paper = {
+                **paper,
+                "license": license_name,
+                "document_id": document_id,
+                "document_status": "parsed",
+                "full_text_path": str(parsed_path),
+                "full_text_checksum": checksum,
+                "full_text_page_count": page_count,
+            }
+            self.store.put(
+                "paper",
+                paper_id,
+                updated_paper,
+                project_id=project_id,
+                partition="papers",
+            )
         return item
 
     def list_runs(self, project_id: str) -> list[dict[str, Any]]:

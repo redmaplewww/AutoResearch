@@ -86,10 +86,11 @@ export const api = {
     request<Paper>(`/projects/${id}/papers`, json("POST", payload)),
   search: (id: string, queries: string[]) =>
     request(`/projects/${id}/searches`, json("POST", { queries }), 60_000),
-  upload: (id: string, file: File, license = "user_authorized") => {
+  upload: (id: string, file: File, license = "user_authorized", paperId?: string) => {
     const body = new FormData();
     body.append("file", file);
     body.append("license_name", license);
+    if (paperId) body.append("paper_id", paperId);
     return request<ProjectFile>(`/projects/${id}/documents`, { method: "POST", body }, 60_000);
   },
 
