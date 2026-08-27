@@ -187,6 +187,7 @@ class ReviewWorkflowService:
         review_dir = project_dir / "06_review"
         writing_dir.mkdir(parents=True, exist_ok=True)
         review_dir.mkdir(parents=True, exist_ok=True)
+        corpus_digest = hashlib.sha256(corpus_path.read_bytes()).hexdigest()
         generation_signature = {
             "project_id": request.project_id,
             "topic": request.topic,
@@ -195,12 +196,22 @@ class ReviewWorkflowService:
             "audience": request.audience,
             "writing_constraints": request.writing_constraints,
             "corpus_relative_path": request.corpus_relative_path,
+            "corpus_sha256": corpus_digest,
         }
         signature_json = json.dumps(generation_signature, ensure_ascii=False, sort_keys=True)
         checkpoint_dir = (
             writing_dir
             / "checkpoints"
             / hashlib.sha256(signature_json.encode("utf-8")).hexdigest()[:16]
+        )
+        pre_digest_signature = dict(generation_signature)
+        pre_digest_signature.pop("corpus_sha256")
+        pre_digest_checkpoint_dir = (
+            writing_dir
+            / "checkpoints"
+            / hashlib.sha256(
+                json.dumps(pre_digest_signature, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            ).hexdigest()[:16]
         )
         legacy_request = request.model_copy(update={"mode": ReviewRunMode.GENERATE_AND_COMPARE})
         legacy_signature = json.dumps(
@@ -211,8 +222,15 @@ class ReviewWorkflowService:
             / "checkpoints"
             / hashlib.sha256(legacy_signature.encode("utf-8")).hexdigest()[:16]
         )
-        if not checkpoint_dir.exists() and legacy_checkpoint_dir.is_dir():
-            checkpoint_dir = legacy_checkpoint_dir
+        if not checkpoint_dir.exists():
+            for compatible_dir in (pre_digest_checkpoint_dir, legacy_checkpoint_dir):
+                compatible_context = compatible_dir / "RESEARCH_CONTEXT_MEMORY.json"
+                if not compatible_context.is_file():
+                    continue
+                compatible_memory = json.loads(compatible_context.read_text(encoding="utf-8"))
+                if compatible_memory.get("corpus_sha256") == corpus_digest:
+                    checkpoint_dir = compatible_dir
+                    break
         candidate_path = writing_dir / "MANUSCRIPT_REVIEW_AGENT.md"
         receipt_path = writing_dir / "AGENT_REVIEW_RECEIPT.json"
         artifacts: dict[str, str] = {}

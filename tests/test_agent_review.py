@@ -8,11 +8,13 @@ from autoresearch.agent_review import (
     ScientificReviewSkillLoader,
     _blind_pair,
     _numbered_manuscript,
+    _numeric_tokens,
     _parse_editor_markdown,
     _sections,
     _validate_grounding,
     document_metrics,
 )
+from autoresearch.contracts import ResearchContextMemory
 from autoresearch.llm import LLMJsonResult
 from autoresearch.storm_review import load_review_corpus
 
@@ -28,8 +30,9 @@ HEADINGS = ["摘要", "问题与范围", "证据之间的关系", "关键争议"
 
 
 class FakeLLM:
-    def __init__(self, *, concepts: list[str]):
+    def __init__(self, *, concepts: list[str], omit_context_terms: bool = False):
         self.concepts = concepts
+        self.omit_context_terms = omit_context_terms
         self.calls = 0
         self.users: list[str] = []
 
@@ -58,7 +61,7 @@ class FakeLLM:
             }
         else:
             citations = "".join(f"[R{index:02d}]" for index in range(1, 16))
-            concepts = "、".join(self.concepts)
+            concepts = "、".join([] if self.omit_context_terms else self.concepts)
             paragraph = (
                 f"围绕{concepts}，不同研究提供了可比较但不能简单合并的证据。"
                 "相同现象在研究对象、方法选择与边界条件变化后可能指向不同解释，因此正文"
@@ -112,7 +115,26 @@ def test_same_service_starts_unrelated_topic_without_domain_switch() -> None:
     )
     assert result["context_memory"]["topic"] == "软件供应链中的可复现构建证据"
     assert "可复现构建" in result["manuscript"]
+    assert "Follow any length requirement in writing_constraints" in fake.users[1]
+    assert "Target at least 5000 content characters" not in fake.users[1]
     assert fake.calls == 3
+
+
+def test_context_exact_term_coverage_is_diagnostic_not_a_control_gate() -> None:
+    fake = FakeLLM(concepts=["情境甲", "情境乙", "情境丙"], omit_context_terms=True)
+    result = AgentReviewService(fake).generate(  # type: ignore[arg-type]
+        CORPUS,
+        project_id="demo",
+        topic="跨领域覆盖修订测试",
+        objective="验证遗漏概念的通用修订",
+        language="zh-CN",
+        audience="科研读者",
+        writing_constraints=["正文保持简短"],
+    )
+    assert fake.calls == 3
+    assert result["coverage_repair"] is None
+    assert result["quality"]["status"] == "pass"
+    assert result["quality"]["context_coverage_status"] == ("diagnostic_low_exact_term_coverage")
 
 
 def test_unknown_citation_and_outside_number_fail_closed() -> None:
@@ -120,6 +142,15 @@ def test_unknown_citation_and_outside_number_fail_closed() -> None:
     report = _validate_grounding("证据关系[R99]，并报告 999999 个样本。" * 400, sources)
     assert "unknown_source_ids" in report["failures"]
     assert "numbers_outside_source_corpus" in report["failures"]
+
+
+def test_numeric_tokens_normalize_thousands_separators() -> None:
+    assert _numeric_tokens("2,702 项中有 1,921 项，占 71.1%。") == {
+        "2702",
+        "1921",
+        "71.1",
+    }
+    assert _numeric_tokens("证据来自 R01、R04 与 R01–R08。") == set()
 
 
 def test_citations_are_renumbered_by_first_use() -> None:
@@ -156,3 +187,25 @@ def test_revision_accepts_common_wrappers_with_dynamic_headings() -> None:
         _sections({"answer": json.dumps({"sections": sections}, ensure_ascii=False)}, HEADINGS)
         == sections
     )
+
+
+def test_context_memory_flattens_common_terminology_wrapper() -> None:
+    memory = ResearchContextMemory(
+        project_id="demo",
+        topic="跨领域主题",
+        objective="形成简短综述",
+        language="zh-CN",
+        audience="科研读者",
+        central_question="不同证据如何共同解释这个跨领域问题？",
+        working_thesis="情境记忆应当综合当前证据，而不是选择预置领域包。",
+        concepts=[
+            {"name": f"概念{index}", "source_ids": [f"R{index:02d}"]} for index in range(1, 4)
+        ],
+        comparison_axes=["对象", "方法"],
+        section_headings=HEADINGS,
+        terminology={"canonical": {"可复现构建": "reproducible builds"}},
+        evidence_boundary="事实依据仅限当前公开摘要语料，不扩展到未提供全文。",
+        corpus_sha256="0" * 64,
+        request_sha256="1" * 64,
+    )
+    assert memory.terminology == {"可复现构建": "reproducible builds"}

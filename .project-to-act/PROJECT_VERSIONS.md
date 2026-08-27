@@ -33,6 +33,8 @@
 
 按时间倒序追加：版本号、日期、状态、主要变更、原因、兼容性、证据 ID 和 Gate 结果。
 
+- `0.2.0.dev0` / standalone `0.2.0`｜2026-08-27｜AR-014 three-domain short-review acceptance｜同一 Writer/API/受管 GLM 完成材料、软件、生物医学三篇真实公开摘要级短综述；长度约束优先、术语/数字格式归一化、corpus-hash checkpoint 与情境覆盖诊断落地｜原因：用户要求用三个领域验证无需领域包即可直接写作｜兼容性：API 字段不变；context 精确术语 coverage 由硬 Gate 改为诊断，来源与数字 grounding 仍 fail-closed；独立包重新构建｜证据：E-THREE-DOMAIN-001｜Gate：三领域公开摘要级 PASS，全文/专家/生产 Gate 仍 BLOCKED。
+
 - `0.2.0.dev0` / standalone `0.2.0`｜2026-08-27｜AR-013 contextual research memory｜取消领域包对写作与执行的控制；新主题直接通过同一 API 建立情境，正文链与独立包保持五 Agent/Writer 入口兼容｜原因：用户禁止把单一科研领域写死为底层 Agent｜兼容性：ReviewRunRequest 新增必填 topic 且 extra=forbid，旧调用必须补 topic；旧金属执行 schema 退出公共合同；0.1.0 独立包由 0.2.0 取代｜证据：E-CONTEXT-MEMORY-001｜Gate：跨领域软件能力 PASS，全文/专家/生产 Gate 仍 BLOCKED。
 
 - `0.2.0.dev0`｜2026-08-25｜AR-012 scientific-review 独立服务包｜独立 wheel/ZIP/FastAPI/CLI、原 Writer HTTP 适配器、专用存储与受管 GLM 验收｜原因：用户要求把写作模块单独打包｜兼容性：原后端默认进程内行为与五 Agent 不变；远程服务必须使用专用虚拟环境｜证据：E-REVIEW-PACKAGE-001｜Gate：独立本地服务 PASS，生产认证/队列与全文 G8/G9 BLOCKED。

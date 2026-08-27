@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "acceptance_kind": "three_domain_real_managed_llm_public_abstract_short_reviews",
+  "generated_at": "2026-08-27T08:09:31.024120+00:00",
+  "shared_contract": "ReviewRunRequest generate_only; no domain selector",
+  "provider": "openai-compatible",
+  "model": "glm-5.2",
+  "results": [
+    {
+      "field": "材料科学",
+      "project_id": "ar014-materials-ductile-fracture",
+      "topic": "分子动力学中的金属韧性断裂机制",
+      "review_run_id": "reviewrun_82f4db805d6b4d6b",
+      "status": "completed",
+      "model": {
+        "provider": "openai-compatible",
+        "model": "glm-5.2",
+        "managed_profile": true
+      },
+      "source_count": 8,
+      "grounding": {
+        "status": "pass",
+        "failures": [],
+        "content_characters": 3185,
+        "citation_occurrences": 48,
+        "distinct_sources": 8,
+        "required_distinct_sources": 6,
+        "required_citation_occurrences": 12,
+        "unknown_source_ids": [],
+        "outside_corpus_numbers": [],
+        "placeholders": [],
+        "process_leaks": []
+      },
+      "manuscript_quality": {
+        "status": "pass",
+        "failures": [],
+        "context_coverage_status": "pass",
+        "missing_concepts": [],
+        "concept_coverage_ratio": 1.0,
+        "concept_coverage": {
+          "孔洞聚合": true,
+          "孔洞长大": true,
+          "临界韧带距离": true,
+          "位错吸收式孔洞长大": true,
+          "位错环冲出": true,
+          "应力三轴度": true,
+          "孪生-位错流动转变": true,
+          "晶界介导塑性": true,
+          "沿晶断裂": true,
+          "孔洞分布非均质性": true
+        },
+        "metrics": {
+          "content_characters": 3366,
+          "chinese_characters": 2832,
+          "headings": 6,
+          "paragraphs": 10,
+          "sentences": 46,
+          "mean_sentence_characters": 73.5,
+          "max_sentence_characters": 247,
+          "citation_occurrences": 48,
+          "unique_citations": 8,
+          "citations_per_1000_characters": 14.26,
+          "evidence_boundary_repetitions": 2,
+          "generic_transition_count": 0
+        }
+      },
+      "content_characters": 3366,
+      "manuscript": "ar014-materials-ductile-fracture/05_writing/MANUSCRIPT_REVIEW_AGENT.md",
+      "corpus_sha256": "e902ec3ab52fce4e36f8cb0a463c05a28396849db5b6a0aa49102640e440809f",
+      "context_sha256": "51d9731d8c9cbd9dd6cb13264c9444dcb30cc384406f3c3f6cc75b50bd6ea84b",
+      "manuscript_sha256": "e99abc7d1909d8ff0c463d8e761d09064121640a2b734a26fd4fa395f98633a0",
+      "receipt_sha256": "b7595650ca086a5f7bd2689c683e7c63a3daea17b8b3607b1346c80beb208789"
+    },
+    {
+      "field": "软件工程",
+      "project_id": "ar014-software-reproducible-builds",
+      "topic": "软件供应链中的可复现构建证据",
+      "review_run_id": "reviewrun_07a459f4a7994c67",
+      "status": "completed",
+      "model": {
+        "provider": "openai-compatible",
+        "model": "glm-5.2",
+        "managed_profile": true
+      },
+      "source_count": 8,
+      "grounding": {
+        "status": "pass",
+        "failures": [],
+        "content_characters": 3606,
+        "citation_occurrences": 35,
+        "distinct_sources": 8,
+        "required_distinct_sources": 6,
+        "required_citation_occurrences": 12,
+        "unknown_source_ids": [],
+        "outside_corpus_numbers": [],
+        "placeholders": [],
+        "process_leaks": []
+      },
+      "manuscript_quality": {
+        "status": "pass",
+        "failures": [],
+        "context_coverage_status": "pass",
+        "missing_concepts": [
+          "依赖错误导致的不可复现"
+        ],
+        "concept_coverage_ratio": 0.9,
+        "concept_coverage": {
+          "可复现构建": true,
+          "源码-二进制对应性": true,
+          "构建隔离": true,
+          "依赖错误导致的不可复现": false,
+          "来源证明": true,
+          "供应链保证框架": true,
+          "安全设计属性": true,
+          "可复现构建的采用动因与障碍": true,
+          "源码仓库认证与安全更新": true,
+          "可复现软件环境": true
+        },
+        "metrics": {
+          "content_characters": 3809,
+          "chinese_characters": 3148,
+          "headings": 6,
+          "paragraphs": 13,
+          "sentences": 49,
+          "mean_sentence_characters": 79.5,
+          "max_sentence_characters": 191,
+          "citation_occurrences": 35,
+          "unique_citations": 8,
+          "citations_per_1000_characters": 9.19,
+          "evidence_boundary_repetitions": 5,
+          "generic_transition_count": 0
+        }
+      },
+      "content_characters": 3809,
+      "manuscript": "ar014-software-reproducible-builds/05_writing/MANUSCRIPT_REVIEW_AGENT.md",
+      "corpus_sha256": "3d3ca110f98620d55e0fa27770b0fd62f97fc647bd1a800d11a21ad7f5eff54f",
+      "context_sha256": "50508da6deaf3ccad28d0b9c435d1299d1fe91702af7721f48e98d0e3c8b8e4a",
+      "manuscript_sha256": "bb0fb599df668bbe950db676409e8fdee9901e422fa4d1b0461ef234ec0b8fd1",
+      "receipt_sha256": "9e3106d149f0a907e413e31a620816c52b5d663621a01fbdc939a09419ab59c9"
+    },
+    {
+      "field": "生物医学",
+      "project_id": "ar014-biomed-microbiome-ici",
+      "topic": "肠道微生物组与免疫检查点抑制剂治疗响应",
+      "review_run_id": "reviewrun_6c7b77eae5b84870",
+      "status": "completed",
+      "model": {
+        "provider": "openai-compatible",
+        "model": "glm-5.2",
+        "managed_profile": true
+      },
+      "source_count": 8,
+      "grounding": {
+        "status": "pass",
+        "failures": [],
+        "content_characters": 3817,
+        "citation_occurrences": 42,
+        "distinct_sources": 8,
+        "required_distinct_sources": 6,
+        "required_citation_occurrences": 12,
+        "unknown_source_ids": [],
+        "outside_corpus_numbers": [],
+        "placeholders": [],
+        "process_leaks": []
+      },
+      "manuscript_quality": {
+        "status": "pass",
+        "failures": [],
+        "context_coverage_status": "diagnostic_low_exact_term_coverage",
+        "missing_concepts": [
+          "跨队列微生物组-疗效关联的可重复性",
+          "Akkermansia muciniphila 与抗PD-1响应",
+          "Bacteroides 属与抗CTLA-4阻断的免疫刺激作用",
+          "抗生素暴露与免疫治疗疗效受损",
+          "研究设计与采样标准化不足"
+        ],
+        "concept_coverage_ratio": 0.5,
+        "concept_coverage": {
+          "免疫检查点抑制剂治疗响应": true,
+          "跨队列微生物组-疗效关联的可重复性": false,
+          "响应相关细菌类群": true,
+          "Akkermansia muciniphila 与抗PD-1响应": false,
+          "Bacteroides 属与抗CTLA-4阻断的免疫刺激作用": false,
+          "抗生素暴露与免疫治疗疗效受损": false,
+          "微生物源代谢物介导的抗肿瘤免疫增强": true,
+          "微生物特异性T细胞应答": true,
+          "粪菌移植逆转ICI无响应": true,
+          "研究设计与采样标准化不足": false
+        },
+        "metrics": {
+          "content_characters": 4250,
+          "chinese_characters": 3146,
+          "headings": 6,
+          "paragraphs": 15,
+          "sentences": 55,
+          "mean_sentence_characters": 77.9,
+          "max_sentence_characters": 436,
+          "citation_occurrences": 42,
+          "unique_citations": 8,
+          "citations_per_1000_characters": 9.88,
+          "evidence_boundary_repetitions": 1,
+          "generic_transition_count": 0
+        }
+      },
+      "content_characters": 4250,
+      "manuscript": "ar014-biomed-microbiome-ici/05_writing/MANUSCRIPT_REVIEW_AGENT.md",
+      "corpus_sha256": "26ee39c3d59c67dee734d448b3ed75c9a5b021e886479266d0b40b0db5c0cc3b",
+      "context_sha256": "16d43b1a10542efce36f4bcbe4a6940d4403f4c047d6fe54bda89a735fe10f81",
+      "manuscript_sha256": "fdc6bf0f985c855873bf45a8ebd9cda0e8638bd7e92e55c66e030c7c5bbbe918",
+      "receipt_sha256": "ae970707979dfb82658987c41e7a5bba49d852341680b049db3b66fbcf72bf66"
+    }
+  ],
+  "boundary": "All prose was generated by the managed LLM from public metadata and abstracts. This validates workflow portability, not full-text systematic-review or expert quality."
+}

@@ -45,6 +45,7 @@ class FakeReviewGenerator:
         self.fail = fail
         self.generate_calls = 0
         self.compare_calls = 0
+        self.checkpoint_dirs: list[Path] = []
 
     def generate(
         self,
@@ -63,6 +64,7 @@ class FakeReviewGenerator:
             raise RuntimeError("fixture generation failure")
         assert corpus_path.is_file()
         assert checkpoint_dir is not None
+        self.checkpoint_dirs.append(checkpoint_dir)
         return {
             "context_memory": {
                 "memory_id": "context_fixture",
@@ -165,6 +167,37 @@ def test_review_failure_remains_queryable(runtime: AutoResearchApplication, proj
     assert failed.error_type == "RuntimeError"
     assert failed.error_message == "fixture generation failure"
     assert runtime.get_review_run(failed.review_run_id) == failed
+
+
+def test_review_corpus_change_uses_a_new_checkpoint_identity(
+    runtime: AutoResearchApplication, project
+) -> None:
+    project_dir = _prepare_review_project(runtime, "demo")
+    fake = FakeReviewGenerator()
+    runtime.review_workflow.generator = fake  # type: ignore[assignment]
+    first = runtime.run_scientific_review(
+        ReviewRunRequest(
+            project_id="demo",
+            topic="跨领域证据综合测试",
+            mode=ReviewRunMode.GENERATE_ONLY,
+            idempotency_key="review-corpus-v1",
+        )
+    )
+    (project_dir / "02_literature" / "REVIEW_CORPUS.json").write_text(
+        json.dumps({"sources": [], "revision": 2}), encoding="utf-8"
+    )
+    second = runtime.run_scientific_review(
+        ReviewRunRequest(
+            project_id="demo",
+            topic="跨领域证据综合测试",
+            mode=ReviewRunMode.GENERATE_ONLY,
+            idempotency_key="review-corpus-v2",
+        )
+    )
+
+    assert first.status == ReviewRunStatus.COMPLETED
+    assert second.status == ReviewRunStatus.COMPLETED
+    assert fake.checkpoint_dirs[0] != fake.checkpoint_dirs[1]
 
 
 def test_review_idempotency_key_cannot_change_the_request(

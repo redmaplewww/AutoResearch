@@ -1,0 +1,160 @@
+{
+  "memory_id": "context_a92c2aced6ee4992",
+  "project_id": "ar014-software-reproducible-builds",
+  "topic": "软件供应链中的可复现构建证据",
+  "objective": "简要比较可复现构建、构建隔离、来源证明和供应链保证之间的关系",
+  "language": "zh-CN",
+  "audience": "软件工程与供应链安全科研读者",
+  "central_question": "在软件供应链安全中，可复现构建提供的证据与构建隔离、来源证明以及更广义的供应链保证机制之间存在何种机制关系与证据边界？",
+  "working_thesis": "可复现构建通过独立重构建验证源码与二进制工件的对应性，是供应链完整性证据中最强的一类，但其成立依赖构建隔离与依赖稳定性等过程前提；来源证明与逻辑化保证框架（如 SLSA、Macaron）将可复现性与其他过程属性（构建出处、防篡改、平台透明性）组合为可增量评估的供应链保证，然而摘要级证据显示多数头部开源项目尚未产出构建出处，且商业采用受限于缺乏有形价值主张，说明\"可复现性—隔离性—出处证明—整体保证\"构成一条证据强度递减但可行性递增的谱系。",
+  "concepts": [
+    {
+      "name": "可复现构建",
+      "aliases": [
+        "reproducible builds",
+        "R-Bs",
+        "可重现构建"
+      ],
+      "source_ids": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R07"
+      ]
+    },
+    {
+      "name": "源码-二进制对应性",
+      "aliases": [
+        "source–binary correspondence",
+        "源码与可执行文件的对应关系"
+      ],
+      "source_ids": [
+        "R01",
+        "R03"
+      ]
+    },
+    {
+      "name": "构建隔离",
+      "aliases": [
+        "build hermeticity",
+        "hermetic build",
+        "构建密闭性",
+        "封闭构建"
+      ],
+      "source_ids": [
+        "R08"
+      ]
+    },
+    {
+      "name": "依赖错误导致的不可复现",
+      "aliases": [
+        "dependency errors",
+        "依赖版本漂移",
+        "构建不可复现成因"
+      ],
+      "source_ids": [
+        "R04"
+      ]
+    },
+    {
+      "name": "来源证明",
+      "aliases": [
+        "build provenance",
+        "构建出处",
+        "provenance tracking",
+        "出处追踪"
+      ],
+      "source_ids": [
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "name": "供应链保证框架",
+      "aliases": [
+        "supply chain security assurance",
+        "SLSA",
+        "逻辑化保证",
+        "incremental supply chain security"
+      ],
+      "source_ids": [
+        "R05",
+        "R06"
+      ]
+    },
+    {
+      "name": "安全设计属性",
+      "aliases": [
+        "transparency, validity, separation",
+        "透明性、有效性与分离性",
+        "secure design properties"
+      ],
+      "source_ids": [
+        "R06"
+      ]
+    },
+    {
+      "name": "可复现构建的采用动因与障碍",
+      "aliases": [
+        "adoption of reproducible builds",
+        "专家访谈发现",
+        "商业采用"
+      ],
+      "source_ids": [
+        "R02",
+        "R03"
+      ]
+    },
+    {
+      "name": "源码仓库认证与安全更新",
+      "aliases": [
+        "Git revision authentication",
+        "Guix 认证模型",
+        "防降级攻击"
+      ],
+      "source_ids": [
+        "R07"
+      ]
+    },
+    {
+      "name": "可复现软件环境",
+      "aliases": [
+        "reproducible software environments",
+        "bootstrappable builds"
+      ],
+      "source_ids": [
+        "R07"
+      ]
+    }
+  ],
+  "comparison_axes": [
+    "验证机制类型",
+    "证据强度与可行性谱系",
+    "不可复现的成因层",
+    "生态与采用语境",
+    "威胁模型",
+    "证据等级"
+  ],
+  "section_headings": [
+    "摘要",
+    "可复现构建作为源码-二进制对应性的证据机制",
+    "从依赖漂移到非密闭工具链：不可复现的成因谱系",
+    "来源证明与供应链保证框架：组合式保证中的可复现性",
+    "结论"
+  ],
+  "terminology": {
+    "canonical_terms": "canonical_terms",
+    "term_sources": "术语身份依据本次请求的运行上下文与证据目录摘要措辞，不引入外部词表"
+  },
+  "evidence_boundary": "全部记录（R01–R08）仅含公开摘要，属摘要级证据：支持机制关系的有界综合、概念比较以及摘要中明示数值（如 PyDFix 对 2,702 次构建的检测比例、Macaron 对 top-30 项目的评估结论）的忠实转述；不支持对研究方法的统计效度、参数拟合、可复现性细节或个案反驳的深入评估。跨来源的综合判断须与单一研究的报告发现明确区分，不得将综合推断表述为任何原文的原始观察；R01 为短篇观点性文章摘要，仅支持概念界定层面的引用。语料未建立可复现性与密闭性工具链成因之间的直接实证链（R04 与 R08 属不同生态与成因层），该缺失链须在正文中明示。",
+  "writing_constraints": [
+    "正文不含参考文献，控制在 3000 至 4200 个非空白字符",
+    "正文使用 5 个二级章节，必须包含摘要与结论",
+    "以机制关系和证据边界为主，避免逐篇罗列"
+  ],
+  "corpus_sha256": "3d3ca110f98620d55e0fa27770b0fd62f97fc647bd1a800d11a21ad7f5eff54f",
+  "request_sha256": "3e20c015c584da45bc2985419b1ccc3472e8741b6d577d7abba20881a14a91de",
+  "version": 1,
+  "created_at": "2026-08-27T07:02:58.565737Z"
+}

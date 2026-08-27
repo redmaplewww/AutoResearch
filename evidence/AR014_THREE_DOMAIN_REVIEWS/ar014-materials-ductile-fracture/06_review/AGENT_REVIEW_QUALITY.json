@@ -1,0 +1,48 @@
+{
+  "grounding": {
+    "status": "pass",
+    "failures": [],
+    "content_characters": 3185,
+    "citation_occurrences": 48,
+    "distinct_sources": 8,
+    "required_distinct_sources": 6,
+    "required_citation_occurrences": 12,
+    "unknown_source_ids": [],
+    "outside_corpus_numbers": [],
+    "placeholders": [],
+    "process_leaks": []
+  },
+  "manuscript": {
+    "status": "pass",
+    "failures": [],
+    "context_coverage_status": "pass",
+    "missing_concepts": [],
+    "concept_coverage_ratio": 1.0,
+    "concept_coverage": {
+      "孔洞聚合": true,
+      "孔洞长大": true,
+      "临界韧带距离": true,
+      "位错吸收式孔洞长大": true,
+      "位错环冲出": true,
+      "应力三轴度": true,
+      "孪生-位错流动转变": true,
+      "晶界介导塑性": true,
+      "沿晶断裂": true,
+      "孔洞分布非均质性": true
+    },
+    "metrics": {
+      "content_characters": 3366,
+      "chinese_characters": 2832,
+      "headings": 6,
+      "paragraphs": 10,
+      "sentences": 46,
+      "mean_sentence_characters": 73.5,
+      "max_sentence_characters": 247,
+      "citation_occurrences": 48,
+      "unique_citations": 8,
+      "citations_per_1000_characters": 14.26,
+      "evidence_boundary_repetitions": 2,
+      "generic_transition_count": 0
+    }
+  }
+}

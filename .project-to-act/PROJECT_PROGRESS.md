@@ -14,7 +14,7 @@
 | P1-02 最小 LangGraph 父图与五子图 | 进行中 | Codex | SQLite checkpoint/interrupt/resume 已通过；进程重启、分布式幂等待补 | E-RUN-001、E-JOURNEY-001 | 2026-08-22 |
 | P2 论文搜索与读取纵向切片 | 进行中 | Codex | 三连接器和基础阅读已落地；AR-007 增加 21 条公开摘要 corpus、受控检索和摘要级 claim 审计；全文 locator/gold corpus 待补 | E-RUN-001、E-LIVE-001、E-STORM-REVIEW-001 | 2026-08-23 |
 | P3 创新挖掘与工作执行 | 进行中 | Codex | AR-005 已补 RunManifest、确定性金属损伤后处理、artifact lineage、幂等和 synthetic 结果门禁；真实 MD 待补 | E-RUN-001、E-M08-001、E-M08-LIVE-001 | 2026-08-22 |
-| P4 写作与审核 | 进行中 | Codex | GLM/Nature、固定 STORM 与内部 Writer scientific-review 链均已真实运行；AR-012 已交付独立 wheel/ZIP/FastAPI/CLI，原 Writer 可选远程调用并完成安装后真实 HTTP+GLM 验收；全文与原创 Results Gate 待补 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001 | 2026-08-25 |
+| P4 写作与审核 | 进行中 | Codex | GLM/Nature、固定 STORM 与内部 Writer scientific-review 链均已真实运行；独立 wheel/ZIP/FastAPI/CLI 已交付；同一 Writer/API 已完成材料、软件、生物医学三领域公开摘要级短综述；全文与原创 Results Gate 待补 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001、E-THREE-DOMAIN-001 | 2026-08-27 |
 | P5 Wiki+Graph、画像与自进化 | 进行中 | Codex | 分区 Wiki/一跳图、画像、经验晋级和 proposal-only 已落地；向量/灰度/回滚待补 | E-RUN-001 | 2026-08-22 |
 | P6 真实端到端试点与 v1.0 | 已规划 | 待指定 | `PROJECT_ACCEPTANCE.md` 全部运行时标准通过 | 无 | 未开始 |
 
@@ -36,6 +36,8 @@
 ## 进度历史
 
 按时间倒序追加：日期、完成事项、证据 ID、遗留问题、下一步和确认来源。不要覆盖旧记录。
+
+- 2026-08-27｜完成 AR-014 三领域短综述真实验收｜同一 `ReviewRunRequest generate_only` 和受管 `glm-5.2` 对材料科学、软件工程、生物医学分别生成 3,366/3,809/4,250 字符短综述；每篇 8 个真实公开摘要来源，引用 48/35/42 次，未知来源、语料外数字、占位符和过程泄漏均为 0；修复术语包装、千位数字、来源 ID 数字误报与 corpus-hash checkpoint 身份；情境精确术语覆盖降为诊断项｜证据：E-THREE-DOMAIN-001｜遗留：公开摘要范围，不替代全文系统综述、专家审核或临床判断｜下一步：用户直接质检三篇稿件｜确认来源：用户本轮指令。
 
 - 2026-08-27｜完成 AR-013 情境记忆重构｜删除核心领域 profile/关键词路由与金属专用执行输入；review 请求严格接收 topic/objective/language/audience/constraints，新增 `context_only`；模型形成 `ResearchContextMemory`，代码只编译计划并执行来源/数字/状态门禁；同一 HTTP 入口真实 `glm-5.2` 完成原主题长文和软件供应链新情境；独立包 0.2.0 构建/CRC/clean install 且无 LangGraph/领域控制内容｜证据：E-CONTEXT-MEMORY-001｜遗留：第二领域语料为明确 synthetic acceptance fixture，未生成可发布综述；同步服务仍无 durable worker｜下一步：用户质检新候选，生产化另建 worker｜确认来源：用户本轮指令。
 

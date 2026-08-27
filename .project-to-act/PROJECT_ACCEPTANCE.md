@@ -98,6 +98,7 @@
 | E-REVIEW-BACKEND-001 | 2026-08-24 | Ruff；50 tests；正式 ASGI HTTP `POST/GET /review-runs`；Writer 委派；受管 `glm-5.2` compare-only 两阶段 | 0 | AR-011 分支提交固化；运行 `reviewrun_587f5b7612a54218` | HTTP 201；持久化 GET 一致；5 Agent/Writer 入口；2 个新鲜编辑阶段；失败/幂等/越界负例通过 | `evidence/AR011_REVIEW_BACKEND_LIVE.json`、`tests/test_review_workflow_service.py` | API、服务、Writer、模型配置或比较器变化前 |
 | E-REVIEW-PACKAGE-001 | 2026-08-25 | Ruff；54 根测试；2 包测试；wheel/ZIP 构建与 CRC；clean Python 3.12 安装；安装后 FastAPI 经原 Writer 调用受管 `glm-5.2` | 0 | wheel `3478d459...42cf6`；ZIP `88457cac...15eae`；运行 `reviewrun_618b7f6a651a4611` | HTTP 201、持久化一致、5 Agent/Writer、remote_http、2 个新鲜编辑阶段、provider healthy；clean venv 无 LangGraph | `evidence/AR012_STANDALONE_REVIEW_LIVE.json`、`packages/scientific-review-service/`、`tests/test_review_client.py` | package/core/API/模型配置或部署合同变化前 |
 | E-CONTEXT-MEMORY-001 | 2026-08-27 | Ruff；52 根测试；2 包测试；真实 GLM 原主题 generate-only + 软件供应链 context-only HTTP；wheel/ZIP CRC；clean install；领域词/秘密扫描 | 0 | manuscript `91202c64...137d5`；context `64a4918d...369`；cross-domain context `56d2b85b...dd92`；wheel/ZIP 见 SHA256SUMS | 原主题 7,389 字符、137 引用、21 来源、coverage 87.5%；新情境 10 concepts/6 axes/12 sections；同一 API 无领域切换；synthetic fixture 边界显式 | `evidence/AR013_MD_CONTEXTUAL_REVIEW_LIVE.json`、`evidence/AR013_CROSS_DOMAIN_CONTEXT_LIVE.json`、`packages/scientific-review-service/dist/` | request/core/skill/corpus/model/package 变化前 |
+| E-THREE-DOMAIN-001 | 2026-08-27 | 同一 `ReviewRunRequest generate_only`；受管 `glm-5.2`；材料/软件/生物医学公开摘要 corpus；grounding/长度/context 诊断 | 0 | manuscript SHA `e99abc7d...33a0`、`bb0fb599...fd1`、`fdc6bf0f...e918` | 三篇 3,366/3,809/4,250 字符；每篇 8 来源；48/35/42 引用；未知来源/语料外数字/占位/过程泄漏均 0；无领域 selector | `evidence/AR014_THREE_DOMAIN_REVIEWS/SUMMARY.json`、`REPORT.md`、三个项目目录 | core/contract/corpus/model/checkpoint/数字门禁变化前 |
 
 ## Gate 记录
 
@@ -112,10 +113,13 @@
 | G-AR011-REVIEW-BACKEND-001 | 2026-08-24 | scientific-review 原后端接入 | Writer/Application/API/CLI、持久化状态、幂等、项目路径与真实 GLM HTTP 调用 | PASS（本地同步服务） | E-REVIEW-BACKEND-001 | 无豁免；未宣称队列、重启续跑、全文或专家审核 |
 | G-AR012-REVIEW-PACKAGE-001 | 2026-08-25 | scientific-review 独立服务包 | wheel/ZIP、FastAPI/CLI、原 Writer 远程调用、clean install 与真实 GLM HTTP | PASS（独立本地服务） | E-REVIEW-PACKAGE-001 | 无豁免；要求专用虚拟环境，未宣称认证、队列、重启续跑或专家审核 |
 | G-AR013-CONTEXT-001 | 2026-08-27 | 跨领域情境与写作核心 | 严格请求、动态情境、通用执行、双领域 HTTP、独立包 | PASS（软件能力） | E-CONTEXT-MEMORY-001 | 第二领域使用 synthetic source fixture；未宣称真实综述、专家审核或生产队列 |
+| G-AR014-THREE-DOMAIN-001 | 2026-08-27 | 三领域短综述 | 同一 API/Writer/GLM、三组真实公开摘要、三篇短综述、通用门禁 | PASS（公开摘要级） | E-THREE-DOMAIN-001 | 情境精确术语覆盖仅诊断；未宣称全文系统综述、专家审核、临床建议或出版就绪 |
 
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
+
+- 2026-08-27｜AR-014 三领域短综述：同一 API/Writer/受管 GLM 对材料科学、软件工程和生物医学分别完成 3,366/3,809/4,250 字符正文；每篇 8 个真实公开摘要来源，全部来源/数字/占位/过程泄漏门禁通过；修复通用格式与 checkpoint 身份问题，context 精确术语覆盖保留为诊断｜E-THREE-DOMAIN-001｜G-AR014-THREE-DOMAIN-001 PASS（公开摘要级）｜遗留：无全文系统性召回、专家审核或出版级质量声明。
 
 - 2026-08-27｜AR-013 移除领域控制包并改为项目情境记忆；真实 GLM 原主题完整候选通过来源/数字/coverage 门禁，软件供应链 synthetic fixture 经同一 HTTP context-only 直接启动；独立 0.2.0 wheel/ZIP 与 clean venv 通过｜E-CONTEXT-MEMORY-001｜G-AR013-CONTEXT-001 PASS（软件能力）｜遗留：第二领域不是公开文献综述；盲评 provider 的格式稳定性仍由两组三维输出约束；生产 worker/认证和 G8/G9 不变。
 

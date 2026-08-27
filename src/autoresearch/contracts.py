@@ -439,6 +439,30 @@ class ResearchContextMemory(BaseModel):
     @field_validator("terminology", mode="before")
     @classmethod
     def normalize_terminology(cls, value: Any) -> Any:
+        if isinstance(value, dict):
+            for wrapper in ("canonical", "terms", "entries", "glossary"):
+                wrapped = value.get(wrapper)
+                if len(value) == 1 and isinstance(wrapped, (dict, list)):
+                    value = wrapped
+                    break
+        if isinstance(value, dict):
+            normalized_dict: dict[str, str] = {}
+            for key, item in value.items():
+                if isinstance(item, str):
+                    normalized_dict[str(key)] = item
+                    continue
+                if not isinstance(item, dict):
+                    return value
+                canonical = item.get("canonical") or item.get("term") or item.get("name") or key
+                definition = (
+                    item.get("preferred")
+                    or item.get("definition")
+                    or item.get("meaning")
+                    or item.get("translation")
+                    or canonical
+                )
+                normalized_dict[str(canonical)] = str(definition)
+            return normalized_dict
         if not isinstance(value, list):
             return value
         normalized: dict[str, str] = {}

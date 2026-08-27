@@ -50,8 +50,8 @@
 | F-AG-015 | 论文读取 Agent：claim-evidence map | P0 | 进行中 | F-EG-003 / P2 | 每个关键主张绑定页/节/图/表和 evidence ID | E-RUN-001 |
 | F-AG-016 | 论文读取 Agent：跨论文综合与冲突分析 | P0 | 已规划 | F-KB-007 / P2 | 支持/反驳/不可比/未知分开，来源独立性可见 | 无 |
 | F-AG-017 | 论文读取 Agent：创新候选挖掘 | P0 | 进行中 | F-AG-016 / P3 | 输出最近似工作、区别特征、最小实验、反证条件，不直接宣称创新 | E-RUN-001、E-JOURNEY-001 |
-| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | GLM 应用固定 Nature skill；STORM 与 scientific-review 保留规划/草稿/source map；后者可由 Writer 进程内或经 HTTP 调用独立服务 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001 |
-| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不含人工正文模板；拒绝未知引用/数字/过程话术；综述 run 支持状态、失败、审计、幂等、脱敏 receipt 与独立服务部署 | E-RUN-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001 |
+| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | GLM 应用固定 Nature skill；STORM 与 scientific-review 保留规划/草稿/source map；后者可由 Writer 进程内或经 HTTP 调用独立服务；三领域短综述已真实运行 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001、E-THREE-DOMAIN-001 |
+| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不含人工正文模板；拒绝未知引用/数字/过程话术；情境精确术语覆盖仅诊断；综述 run 支持状态、失败、审计、幂等、脱敏 receipt 与独立服务部署 | E-RUN-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001、E-THREE-DOMAIN-001 |
 | F-AG-020 | 写作 Agent：引用与目标模板适配 | P1 | 进行中 | F-KB-009 / P4 | AR-007 数字引用与 DOI source map 已通过；BibTeX/CSL 与目标 venue 适配待补 | E-STORM-REVIEW-001 |
 | F-AG-021 | 审核 Agent：证据/方法/创新/结果/引用审核 | P0 | 进行中 | F-EG-004 / P1–P4 | 输出问题等级、依据、回退目标和复验条件；不能修改证据自批 | E-RUN-001 |
 | F-AG-022 | 审核 Agent：定向打回与复验 | P0 | 进行中 | F-WF-004 / P1 | 明确打回阻止前进；修订后按原标准复验并保留历史 | E-RUN-001、E-JOURNEY-001 |
@@ -142,6 +142,7 @@
 
 ## 功能变更历史
 
+- 2026-08-27｜F-AG-018/F-AG-019｜同一 API/Writer/GLM 对材料、软件、生物医学三领域真实公开摘要生成短综述；长度请求优先于默认长文目标，checkpoint 身份加入 corpus hash，术语包装与数字格式通用归一化；情境精确术语覆盖改为诊断而非 Gate｜证据：E-THREE-DOMAIN-001｜确认来源：用户本轮三领域测试指令。
 - 2026-08-27｜F-AG-018/F-AG-019/F-GOV-005｜领域知识退化为版本化 `ResearchContextMemory`；新增严格请求与 context-only 启动，规划/正文/修订/coverage 读取当前情境；公共执行输入改为 opaque source-bound result registration；移除领域 registry/profile/switch｜证据：E-CONTEXT-MEMORY-001｜确认来源：用户本轮指令。
 
 按时间倒序追加：日期、功能 ID、变化、原因、影响、证据 ID 和确认来源。

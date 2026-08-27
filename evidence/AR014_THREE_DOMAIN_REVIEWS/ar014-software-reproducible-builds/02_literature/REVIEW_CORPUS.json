@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "topic": "软件供应链中的可复现构建证据",
+  "retrieved_at": "2026-08-27T07:00:02.587845+00:00",
+  "evidence_policy": "OpenAlex public metadata and abstract only; no full-text claim",
+  "source_count": 8,
+  "sources": [
+    {
+      "title": "Reproducible Builds: Increasing the Integrity of Software Supply Chains",
+      "authors": [
+        "Chris Lamb",
+        "Stefano Zacchiroli"
+      ],
+      "year": 2021,
+      "journal": "IEEE Software",
+      "doi": "10.1109/ms.2021.3073045",
+      "canonical_url": "https://doi.org/10.1109/ms.2021.3073045",
+      "evidence_url": "https://openalex.org/W3155859537",
+      "abstract": "Although it is possible to increase confidence in free and open source software by reviewing its source code, trusting code is not the same as trusting its executable counterparts. This article examines reproducible builds, an approach that can determine whether generated binaries correspond to the original source code.",
+      "evidence_scope": "public_abstract",
+      "themes": [],
+      "crossref_update_status": "openalex_metadata_not_retraction_checked",
+      "source_id": "R01"
+    },
+    {
+      "title": "It’s like flossing your teeth: On the Importance and Challenges of Reproducible Builds for Software Supply Chain Security",
+      "authors": [
+        "Marcel Fourné",
+        "Dominik Wermke",
+        "William Enck",
+        "Sascha Fahl",
+        "Yasemin Acar"
+      ],
+      "year": 2023,
+      "journal": "",
+      "doi": "10.1109/sp46215.2023.10179320",
+      "canonical_url": "https://doi.org/10.1109/sp46215.2023.10179320",
+      "evidence_url": "https://openalex.org/W4384948741",
+      "abstract": "The 2020 Solarwinds attack was a tipping point that caused a heightened awareness about the security of the software supply chain and in particular the large amount of trust placed in build systems. Reproducible Builds (R-Bs) provide a strong foundation to build defenses for arbitrary attacks against build systems by ensuring that given the same source code, build environment, and build instructions, bitwise-identical artifacts are created. Unfortunately, much of the software industry believes R-Bs are too far out of reach for most projects. The goal of this paper is to help identify a path for R-Bs to become a commonplace property.To this end, we conducted a series of 24 semi-structured expert interviews with participants from the Reproducible-Builds.org project, finding that self-effective work by highly motivated developers and collaborative communication with upstream projects are key contributors to R-Bs. We identified a range of motivations that can encourage open source developers to strive for R-Bs, including indicators of quality, security benefits, and more efficient caching of artifacts. We also identify experiences that help and hinder adoption, which often revolves around communication with upstream projects. We conclude with recommendations on how to better integrate R-Bs with the efforts of the open source and free software community.",
+      "evidence_scope": "public_abstract",
+      "themes": [],
+      "crossref_update_status": "openalex_metadata_not_retraction_checked",
+      "source_id": "R02"
+    },
+    {
+      "title": "On business adoption and use of reproducible builds for open and closed source software",
+      "authors": [
+        "Simon Butler",
+        "Jonas Gamalielsson",
+        "Björn Lundell",
+        "Christoffer Brax",
+        "Anders Mattsson",
+        "Tomas Gustavsson",
+        "Jonas Feist",
+        "Bengt Kvarnström",
+        "Erik Lönroth"
+      ],
+      "year": 2022,
+      "journal": "Software Quality Journal",
+      "doi": "10.1007/s11219-022-09607-z",
+      "canonical_url": "https://doi.org/10.1007/s11219-022-09607-z",
+      "evidence_url": "https://openalex.org/W4310364134",
+      "abstract": "Abstract Reproducible builds (R-Bs) are software engineering practices that reliably create bit-for-bit identical binary executable files from specified source code. R-Bs are applied in some open source software (OSS) projects and distributions to allow verification that the distributed binary has been built from the released source code. The use of R-Bs has been advocated in software maintenance and R-Bs are applied in the development of some OSS security applications. Nonetheless, industry application of R-Bs appears limited, and we seek to understand whether awareness is low or if significant technical and business reasons prevent wider adoption. Through interviews with software practitioners and business managers, this study explores the utility of applying R-Bs in businesses in the primary and secondary software sectors and the business and technical reasons supporting their adoption. We find businesses use R-Bs in the safety-critical and security domains, and R-Bs are valuable for traceability and support collaborative software development. We also found that R-Bs are valued as engineering processes and are seen as a badge of software quality, but without a tangible value proposition. There are good engineering reasons to use R-Bs in industrial software development, and the principle of establishing correspondence between source code and binary offers opportunities for the development of further applications.",
+      "evidence_scope": "public_abstract",
+      "themes": [],
+      "crossref_update_status": "openalex_metadata_not_retraction_checked",
+      "source_id": "R03"
+    },
+    {
+      "title": "Fixing dependency errors for Python build reproducibility",
+      "authors": [
+        "Suchita Mukherjee",
+        "Abigail Almanza",
+        "Cindy Rubio-González"
+      ],
+      "year": 2021,
+      "journal": "",
+      "doi": "10.1145/3460319.3464797",
+      "canonical_url": "https://doi.org/10.1145/3460319.3464797",
+      "evidence_url": "https://openalex.org/W3182281291",
+      "abstract": "Software reproducibility is important for re-usability and the cumulative progress of research. An important manifestation of unreproducible software is the changed outcome of software builds over time. While enhancing code reuse, the use of open-source dependency packages hosted on centralized repositories such as PyPI can have adverse effects on build reproducibility. Frequent updates to these packages often cause their latest versions to have breaking changes for applications using them. Large Python applications risk their historical builds becoming unreproducible due to the widespread usage of Python dependencies, and the lack of uniform practices for dependency version specification. Manually fixing dependency errors requires expensive developer time and effort, while automated approaches face challenges of parsing unstructured build logs, finding transitive dependencies, and exploring an exponential search space of dependency versions. In this paper, we investigate how open-source Python projects specify dependency versions, and how their reproducibility is impacted by dependency packages. We propose a tool PyDFix to detect and fix unreproducibility in Python builds caused by dependency errors. PyDFix is evaluated on two bug datasets BugSwarm and BugsInPy, both of which are built from real-world open-source projects. PyDFix analyzes a total of 2,702 builds, identifying 1,921 (71.1%) of them to be unreproducible due to dependency errors. From these, PyDFix provides a complete fix for 859 (44.7%) builds, and partial fixes for an additional 632 (32.9%) builds.",
+      "evidence_scope": "public_abstract",
+      "themes": [],
+      "crossref_update_status": "openalex_metadata_not_retraction_checked",
+      "source_id": "R04"
+    },
+    {
+      "title": "Macaron: A Logic-based Framework for Software Supply Chain Security Assurance",
+      "authors": [
+        "Behnaz Hassanshahi",
+        "Trong Nhan",
+        "Alistair Michael",
+        "Benjamin Selwyn-Smith",
+        "Sophie Bates",
+        "Padmanabhan Krishnan"
+      ],
+      "year": 2023,
+      "journal": "",
+      "doi": "10.1145/3605770.3625213",
+      "canonical_url": "https://doi.org/10.1145/3605770.3625213",
+      "evidence_url": "https://openalex.org/W4388954907",
+      "abstract": "Many software supply chain attacks exploit the fact that what is in a source code repository may not match the artifact that is actually deployed in one's system. This paper describes a logic-based framework that analyzes a software component and its dependencies to determine if they are built in a trustworthy fashion. The properties that are checked include the availability of build provenances and whether the build and deployment process of an artifact is tamper resistant. These properties are based on the open-source community efforts, such as SLSA, that enable an incremental approach to improve supply chain security. We evaluate our tool on the top-30 Java, Python, and npm open-source projects and show that the majority still do not produce provenances. Our evaluation also shows that a large number of open-source Java and Python projects do not have a transparent build platform to produce artifacts, which is a necessary requirement to increase the trust in the published artifacts. We show that our tool fills a gap in the current software supply chain security landscape, and by making it publicly available the open-source community can both benefit from and contribute to it.",
+      "evidence_scope": "public_abstract",
+      "themes": [],
+      "crossref_update_status": "openalex_metadata_not_retraction_checked",
+      "source_id": "R05"
+    },
+    {
+      "title": "SoK: Analysis of Software Supply Chain Security by Establishing Secure Design Properties",
+      "authors": [
+        "Chinenye Okafor",
+        "Taylor R. Schorlemmer",
+        "Santiago Torres-Arias",
+        "James C. Davis"
+      ],
+      "year": 2022,
+      "journal": "",
+      "doi": "10.1145/3560835.3564556",
+      "canonical_url": "https://doi.org/10.1145/3560835.3564556",
+      "evidence_url": "https://openalex.org/W4308562555",
+      "abstract": "This paper systematizes knowledge about secure software supply chain patterns. It identifies four stages of a software supply chain attack and proposes three security properties crucial for a secured supply chain: transparency, validity, and separation. The paper describes current security approaches and maps them to the proposed security properties, including research ideas and case studies of supply chains in practice. It discusses the strengths and weaknesses of current approaches relative to known attacks and details the various security frameworks put out to ensure the security of the software supply chain. Finally, the paper highlights potential gaps in actor and operation-centered supply chain security techniques.",
+      "evidence_scope": "public_abstract",
+      "themes": [],
+      "crossref_update_status": "openalex_metadata_not_retraction_checked",
+      "source_id": "R06"
+    },
+    {
+      "title": "Building a Secure Software Supply Chain with GNU Guix",
+      "authors": [
+        "Ludovic Courtès"
+      ],
+      "year": 2022,
+      "journal": "The Art Science and Engineering of Programming",
+      "doi": "10.22152/programming-journal.org/2023/7/1",
+      "canonical_url": "https://doi.org/10.22152/programming-journal.org/2023/7/1",
+      "evidence_url": "https://openalex.org/W4283652455",
+      "abstract": "The software supply chain is becoming a widespread analogy to designate the series of steps taken to go from source code published by developers to executables running on the users' computers.A security vulnerability in any of these steps puts users at risk, and evidence shows that attacks on the supply chain are becoming more common.The consequences of an attack on the software supply chain can be tragic in a society that relies on many interconnected software systems, and this has led research interest as well as governmental incentives for supply chain security to rise.GNU Guix is a software deployment tool and software distribution that supports provenance tracking, reproducible builds, and reproducible software environments.Unlike many software distributions, it consists exclusively of source code: it provides a set of package definitions that describe how to build code from source.Together, these properties set it apart from many deployment tools that center on the distribution of binaries.This paper focuses on one research question: how can Guix and similar systems allow users to securely update their software?Guix source code is distributed using the Git version control system; updating Guixinstalled software packages means, first, updating the local copy of the Guix source code.Prior work on secure software updates focuses on systems very different from Guix-systems such as Debian, Fedora, or PyPI where updating consists in fetching metadata about the latest binary artifacts available-and is largely inapplicable in the context of Guix.By contrast, the main threats for Guix are attacks on its source code repository, which could lead users to run inauthentic code or to downgrade their system.Deployment tools that more closely resemble Guix, from Nix to Portage, either lack secure update mechanisms or suffer from shortcomings.Our main contribution is a model and tool to authenticate new Git revisions.We further show how, building on Git semantics, we build protections against downgrade attacks and related threats.We explain implementation choices.This work has been deployed in production two years ago, giving us insight on its actual use at scale every day.The Git checkout authentication at its core is applicable beyond the specific use case of Guix, and we think it could benefit to developer teams that use Git.As attacks on the software supply chain appear, security research is now looking at every link of the supply chain.Secure updates are one important aspect of the supply chain, but this paper also looks at the broader context: how Guix models and implements the supply chain, from upstream source code to binaries running on computers.While much recent work focuses on attestation-certifying each link of the supply chain-Guix takes a more radical approach: enabling independent verification of each step, building on reproducible builds, \"bootstrappable\" builds, and provenance tracking.The big picture shows how Guix can be used as the foundation of secure software supply chains.",
+      "evidence_scope": "public_abstract",
+      "themes": [],
+      "crossref_update_status": "openalex_metadata_not_retraction_checked",
+      "source_id": "R07"
+    },
+    {
+      "title": "On Build Hermeticity in Bazel-Based Build Systems",
+      "authors": [
+        "Shenyu Zheng",
+        "Bram Adams",
+        "Ahmed E. Hassan"
+      ],
+      "year": 2024,
+      "journal": "IEEE Software",
+      "doi": "10.1109/ms.2024.3472016",
+      "canonical_url": "https://doi.org/10.1109/ms.2024.3472016",
+      "evidence_url": "https://openalex.org/W4403095001",
+      "abstract": "We studied nonhermetic build dependency packages of Bazel-using open source projects by analyzing Linux system file calls collected in their build processes. None had a completely hermetic build process, largely due to the use of nonhermetic top-level toolchains.",
+      "evidence_scope": "public_abstract",
+      "themes": [],
+      "crossref_update_status": "openalex_metadata_not_retraction_checked",
+      "source_id": "R08"
+    }
+  ]
+}
