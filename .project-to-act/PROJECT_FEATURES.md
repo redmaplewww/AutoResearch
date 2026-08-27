@@ -142,6 +142,8 @@
 
 ## 功能变更历史
 
+- 2026-08-27｜F-AG-018/F-AG-019/F-GOV-005｜领域知识退化为版本化 `ResearchContextMemory`；新增严格请求与 context-only 启动，规划/正文/修订/coverage 读取当前情境；公共执行输入改为 opaque source-bound result registration；移除领域 registry/profile/switch｜证据：E-CONTEXT-MEMORY-001｜确认来源：用户本轮指令。
+
 按时间倒序追加：日期、功能 ID、变化、原因、影响、证据 ID 和确认来源。
 
 - 2026-08-25｜scientific-review 独立打包｜F-GOV-005 与 F-AG-018/019 增加独立 wheel/ZIP/FastAPI/CLI、原 Writer 远程适配器、专用存储与健康状态；干净安装和真实 GLM HTTP 链通过；保持五 Agent，不把同步服务写成 durable queue｜证据：E-REVIEW-PACKAGE-001｜确认来源：用户本轮指令。

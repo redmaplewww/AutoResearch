@@ -70,7 +70,7 @@ class StandaloneReviewRuntime:
         return {
             "ok": True,
             "service": "autoresearch-scientific-review",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "execution": "synchronous_persisted",
             "provider": {
                 "state": self._provider_health,

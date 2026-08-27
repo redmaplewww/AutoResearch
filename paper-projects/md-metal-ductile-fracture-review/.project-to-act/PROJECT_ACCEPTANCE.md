@@ -25,6 +25,7 @@
 | PA-012 | 候选与用户指定绝对路径基准完成确定性指标和六维盲评 | 已通过 | 比较 JSON/Markdown、盲评原文和 SHA-256 | PR-E06 |
 | PA-013 | scientific-review 由原后端 Writer/Application/API/CLI 正式调用，状态、失败、审计、幂等与路径边界可复核 | 已通过 | 50 tests、HTTP POST/GET、2 个新鲜 GLM 编辑阶段 | PR-E07 |
 | PA-014 | scientific-review 可独立安装运行，原 Writer 可选经 HTTP 调用且五 Agent 身份不变 | 已通过 | wheel/ZIP、clean venv、54+2 tests、无 LangGraph、安装后真实 HTTP+GLM | PR-E08 |
+| PA-015 | 本项目可由通用情境记忆链直接成稿，不依赖核心 MD 领域包 | 已通过（摘要级） | 真实 GLM、动态 context/plan/draft/revision、来源/数字/coverage 门禁 | PR-E09 |
 
 ## 证据索引
 
@@ -38,6 +39,7 @@
 | PR-E06 | 2026-08-23 | 内部 Writer + 项目 scientific-review skill + 受管 `glm-5.2` + 指定原始绝对路径基准；Ruff；44 tests；doctor；双账本；repo-task-sync | 0（中间长文参数、JSON 外壳、组合引用、过严数字门禁与 thinking 空内容均 fail-closed 后修复） | 候选 6,303 中文字符、141 次引用、21/21 来源；全部门禁 PASS；candidate 4、baseline 1、tie 1 | `05_writing/MANUSCRIPT_REVIEW_AGENT.md`、`AGENT_REVIEW_RECEIPT.json`、`06_review/REVIEW_COMPARISON.*` | 模型、skill、corpus、候选、基准或比较器变化前 |
 | PR-E07 | 2026-08-24 | Writer/Application/FastAPI/CLI 正式接入；Ruff；50 tests；真实 HTTP compare-only + 受管 `glm-5.2` | 0 | HTTP 201、持久化 GET 一致、5 Agent、Writer 入口、2 个全新编辑阶段；失败/幂等/越界负例通过 | 根 `evidence/AR011_REVIEW_BACKEND_LIVE.json`、`tests/test_review_workflow_service.py` | API、服务、Writer、模型或比较器变化前 |
 | PR-E08 | 2026-08-25 | 独立 wheel/ZIP/FastAPI/CLI；Ruff；54 根测试；2 包测试；clean Python 3.12 安装；安装后原 Writer 经 HTTP 调用受管 `glm-5.2` | 0 | wheel/ZIP CRC；无 LangGraph；HTTP 201；持久化一致；5 Agent/Writer；remote_http；2 个新鲜编辑阶段 | 根 `evidence/AR012_STANDALONE_REVIEW_LIVE.json`、`packages/scientific-review-service/` | package/core/API/模型或部署合同变化前 |
+| PR-E09 | 2026-08-27 | 通用 context memory Writer + 真实 GLM generate-only + 根双领域/包验收 | 0 | 7,389 内容字符；137 来源标记；21 来源；数字/占位/流程泄漏为 0；概念覆盖 87.5% | `01_scope/RESEARCH_CONTEXT_MEMORY.json`、`05_writing/MANUSCRIPT_REVIEW_AGENT.md`、根 `evidence/AR013_MD_CONTEXTUAL_REVIEW_LIVE.json` | topic/corpus/skill/model/core 变化前 |
 
 ## Gate 记录
 
@@ -49,10 +51,13 @@
 | PG-AR010-G7 | 2026-08-23 | 内部 Writer 独立综述与指定基准比较 | 候选、引用/数字/主题 Gate、哈希固定、六维盲评 | PASS | PR-E06 | 无豁免；盲评不是人工同行评议 |
 | PG-AR011-BACKEND | 2026-08-24 | scientific-review 原后端接入 | Writer/Application/API/CLI、持久化状态/审计/幂等/路径与真实 GLM HTTP 调用 | PASS（本地同步） | PR-E07 | 无豁免；未宣称队列、重启续跑或专家审核 |
 | PG-AR012-PACKAGE | 2026-08-25 | scientific-review 独立服务包 | wheel/ZIP、FastAPI/CLI、原 Writer HTTP 适配、clean install 与真实 GLM | PASS（独立本地服务） | PR-E08 | 无豁免；要求专用虚拟环境，未宣称认证、队列、重启续跑或专家审核 |
+| PG-AR013-CONTEXT | 2026-08-27 | 通用情境记忆迁移 | 项目 context、动态写作、来源/数字/coverage | PASS（摘要级） | PR-E09 | 不提升全文 G8/G9 |
 | PG-AR007-G8 | 2026-08-23 | 全文级本地交付 | 全文 claim/locator 与专家审查 | BLOCKED | 无 | 不允许豁免 |
 | PG-AR007-G9 | 2026-08-23 | 外部投稿/发布 | 任意外部动作 | BLOCKED | 无 | 需 H3 |
 
 ## 验收记录
+
+- 2026-08-27｜项目已从核心领域 profile 迁移到 topic+corpus 情境记忆；真实 GLM 候选及门禁通过，研究素材保留在项目而非通用底层｜PR-E09｜PG-AR013-CONTEXT 通过；全文/专家/投稿 Gate 不变。
 
 - 2026-08-25｜scientific-review 独立 wheel/ZIP/FastAPI/CLI、原 Writer HTTP 适配和最终制品真实 `glm-5.2` 验收通过；54 根测试、2 包测试、clean venv、无 LangGraph｜PR-E08｜PG-AR012-PACKAGE 通过；同步服务与 G8/G9 边界保持可见。
 - 2026-08-24｜scientific-review 已从脚本旁路改为原后端 Writer/Application/API/CLI 正式能力；50 tests 与真实 HTTP compare-only 两次新鲜 GLM 调用通过｜PR-E07｜PG-AR011-BACKEND 通过；同步单进程与 G8/G9 边界保持可见。

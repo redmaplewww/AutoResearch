@@ -27,6 +27,8 @@
 
 ## 版本历史
 
+- `0.5.4-contextual-memory-review`｜2026-08-27｜通用 Writer 根据本项目 topic+corpus 生成情境、动态目录和摘要级候选；核心领域 profile 已移除｜证据：PR-E09｜限制：公开摘要级，全文 G8/G9 阻断。
+
 - `0.5.3-standalone-review-service`｜2026-08-25｜scientific-review 独立 wheel/ZIP/FastAPI/CLI 与原 Writer HTTP 适配；干净安装及真实 GLM HTTP 验收｜证据：PR-E08｜限制：专用虚拟环境、同步执行，全文 G8/G9 阻断。
 - `0.5.2-review-backend-integrated`｜2026-08-24｜scientific-review 正式接入原后端 Writer/Application/API/CLI；状态/失败/审计/幂等和路径约束通过，真实 HTTP 调用 GLM 验收｜证据：PR-E07｜限制：同步单进程；全文 G8/G9 阻断。
 - `0.5.1-agent-review-comparison`｜2026-08-23｜内部 Writer 摘要级综述与指定 STORM 基准比较｜6,303 中文字符、21 条来源、门禁 PASS、盲评 4/1/1｜证据：PR-E06｜限制：模型评估不是专家审核，G8/G9 阻断。

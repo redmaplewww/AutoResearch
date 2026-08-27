@@ -8,8 +8,8 @@
 
 生成：
 
-- `dist/autoresearch_scientific_review-0.1.0-py3-none-any.whl`
-- `dist/autoresearch-scientific-review-0.1.0.zip`
+- `dist/autoresearch_scientific_review-0.2.0-py3-none-any.whl`
+- `dist/autoresearch-scientific-review-0.2.0.zip`
 - `dist/SHA256SUMS.json`
 
 ZIP 包含 wheel、运行说明和能力合同。wheel 携带 review 所需最小核心、
@@ -22,7 +22,7 @@ ZIP 包含 wheel、运行说明和能力合同。wheel 携带 review 所需最�
 
     py -3.12 -m venv review-service-venv
     review-service-venv\Scripts\python.exe -m pip install `
-      packages\scientific-review-service\dist\autoresearch_scientific_review-0.1.0-py3-none-any.whl
+      packages\scientific-review-service\dist\autoresearch_scientific_review-0.2.0-py3-none-any.whl
 
 LLM 配置继续通过 `llm-api-config` 注入服务工作目录的 `.env.local`，或者由部署平台密钥管理器
 提供 `LLM_PROVIDER`、`LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`。不得把密钥放入命令、源码、
@@ -68,12 +68,17 @@ LLM 配置继续通过 `llm-api-config` 注入服务工作目录的 `.env.local`
 状态为 pending/running/completed/failed。模型调用前先落盘；同项目幂等键重复请求返回已有运行，
 改动参数后复用同一键返回 409。路径必须是项目内规范化相对路径。
 
+topic 为必填；未知字段拒绝。`context_only` 仅从 topic、目标、约束与 corpus 生成版本化情境
+记忆，新领域不需要安装或切换领域包。完整正文使用 `generate_only`，需要指定基准比较时使用
+`generate_and_compare` 或 `compare_only`。
+
 ## 已验证边界
 
 - wheel 可在干净 Python 3.12 虚拟环境安装，未安装 LangGraph。
 - 安装后的真实独立 HTTP 服务能由原 FastAPI/Writer 经远程 client 调用。
 - 真实受管 `glm-5.2` compare-only 两阶段执行后，provider 状态从 configured_not_probed 变为 healthy。
 - 脱敏证据位于 `evidence/AR012_STANDALONE_REVIEW_LIVE.json`。
+- 0.2.0 的跨领域情境与正文证据位于 `evidence/AR013_*_LIVE.json`。
 
 当前仍是同步持久化服务：没有 durable worker queue、流式进度、认证、多租户隔离或进程中断后的
 自动续跑。compare-only 模型评估也不是人工同行评议。

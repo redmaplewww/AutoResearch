@@ -63,9 +63,7 @@ class RemoteReviewWorkflowClient:
         except httpx.TimeoutException as exc:
             raise RuntimeError("remote review service timed out; outcome unknown") from exc
         except httpx.RequestError as exc:
-            raise RuntimeError(
-                f"remote review service unavailable: {type(exc).__name__}"
-            ) from exc
+            raise RuntimeError(f"remote review service unavailable: {type(exc).__name__}") from exc
         self._raise_for_contract(response)
         return ReviewRunRecord.model_validate(response.json())
 
@@ -74,9 +72,7 @@ class RemoteReviewWorkflowClient:
             with self._client() as client:
                 response = client.get(f"/review-runs/{review_run_id}")
         except httpx.RequestError as exc:
-            raise RuntimeError(
-                f"remote review service unavailable: {type(exc).__name__}"
-            ) from exc
+            raise RuntimeError(f"remote review service unavailable: {type(exc).__name__}") from exc
         if response.status_code == 404:
             return None
         self._raise_for_contract(response)
@@ -87,9 +83,7 @@ class RemoteReviewWorkflowClient:
             with self._client() as client:
                 response = client.get(f"/projects/{project_id}/review-runs")
         except httpx.RequestError as exc:
-            raise RuntimeError(
-                f"remote review service unavailable: {type(exc).__name__}"
-            ) from exc
+            raise RuntimeError(f"remote review service unavailable: {type(exc).__name__}") from exc
         self._raise_for_contract(response)
         return [ReviewRunRecord.model_validate(item) for item in response.json()]
 

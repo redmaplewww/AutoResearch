@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from pathlib import Path
@@ -103,8 +104,13 @@ class ReviewWorkflowService:
         }
 
     @staticmethod
-    def _request_signature(request: ReviewRunRequest) -> dict[str, str]:
+    def _request_signature(request: ReviewRunRequest) -> dict[str, Any]:
         return {
+            "topic": request.topic,
+            "objective": request.objective,
+            "language": request.language,
+            "audience": request.audience,
+            "writing_constraints": request.writing_constraints,
             "mode": request.mode.value,
             "corpus_relative_path": request.corpus_relative_path,
             "baseline_relative_path": request.baseline_relative_path,
@@ -181,6 +187,32 @@ class ReviewWorkflowService:
         review_dir = project_dir / "06_review"
         writing_dir.mkdir(parents=True, exist_ok=True)
         review_dir.mkdir(parents=True, exist_ok=True)
+        generation_signature = {
+            "project_id": request.project_id,
+            "topic": request.topic,
+            "objective": request.objective,
+            "language": request.language,
+            "audience": request.audience,
+            "writing_constraints": request.writing_constraints,
+            "corpus_relative_path": request.corpus_relative_path,
+        }
+        signature_json = json.dumps(generation_signature, ensure_ascii=False, sort_keys=True)
+        checkpoint_dir = (
+            writing_dir
+            / "checkpoints"
+            / hashlib.sha256(signature_json.encode("utf-8")).hexdigest()[:16]
+        )
+        legacy_request = request.model_copy(update={"mode": ReviewRunMode.GENERATE_AND_COMPARE})
+        legacy_signature = json.dumps(
+            self._request_signature(legacy_request), ensure_ascii=False, sort_keys=True
+        )
+        legacy_checkpoint_dir = (
+            writing_dir
+            / "checkpoints"
+            / hashlib.sha256(legacy_signature.encode("utf-8")).hexdigest()[:16]
+        )
+        if not checkpoint_dir.exists() and legacy_checkpoint_dir.is_dir():
+            checkpoint_dir = legacy_checkpoint_dir
         candidate_path = writing_dir / "MANUSCRIPT_REVIEW_AGENT.md"
         receipt_path = writing_dir / "AGENT_REVIEW_RECEIPT.json"
         artifacts: dict[str, str] = {}
@@ -193,14 +225,71 @@ class ReviewWorkflowService:
         self._persist(record)
         self._event("review_run.started", record, actor=actor)
 
-        if request.mode != ReviewRunMode.COMPARE_ONLY:
+        if request.mode == ReviewRunMode.CONTEXT_ONLY:
+            result = self.generator.contextualize(
+                corpus_path,
+                project_id=request.project_id,
+                topic=request.topic,
+                objective=request.objective,
+                language=request.language,
+                audience=request.audience,
+                writing_constraints=request.writing_constraints,
+                checkpoint_dir=checkpoint_dir,
+            )
+            context_path = project_dir / "01_scope" / "RESEARCH_CONTEXT_MEMORY.json"
+            context_receipt_path = project_dir / "01_scope" / "CONTEXT_MEMORY_RECEIPT.json"
+            self._write_json(context_path, result["context_memory"])
+            self._write_json(
+                context_receipt_path,
+                {
+                    "schema_version": 1,
+                    "request_sha256": result["request_digest"],
+                    "corpus_sha256": result["context_memory"]["corpus_sha256"],
+                    "memory_id": result["context_memory"]["memory_id"],
+                    "receipts": result["receipts"],
+                    "checkpoint_origin": result["checkpoint_origin"],
+                },
+            )
+            origin = result["checkpoint_origin"]
+            live = [item for item in result["receipts"] if item.get("provider")]
+            last = live[-1] if live else {}
+            model = {
+                "provider": last.get("provider") or origin.get("provider"),
+                "model": last.get("model") or origin.get("model"),
+                "managed_profile": True,
+                "checkpoint_reused": bool(origin.get("reused")),
+            }
+            quality = {
+                "context_memory": {
+                    "status": "pass",
+                    "concept_count": len(result["context_memory"]["concepts"]),
+                    "comparison_axis_count": len(result["context_memory"]["comparison_axes"]),
+                    "section_count": len(result["context_memory"]["section_headings"]),
+                }
+            }
+            artifacts = {
+                "context_memory": self._relative(project_dir, context_path),
+                "receipt": self._relative(project_dir, context_receipt_path),
+            }
+        elif request.mode != ReviewRunMode.COMPARE_ONLY:
             # Baseline is deliberately not passed to generation.
-            result = self.generator.generate(corpus_path, checkpoint_dir=writing_dir)
+            result = self.generator.generate(
+                corpus_path,
+                project_id=request.project_id,
+                topic=request.topic,
+                objective=request.objective,
+                language=request.language,
+                audience=request.audience,
+                writing_constraints=request.writing_constraints,
+                checkpoint_dir=checkpoint_dir,
+            )
+            context_path = project_dir / "01_scope" / "RESEARCH_CONTEXT_MEMORY.json"
             plan_path = writing_dir / "AGENT_REVIEW_PLAN.json"
             draft_path = writing_dir / "AGENT_REVIEW_DRAFT.md"
             mapping_path = writing_dir / "AGENT_CITATION_MAP.json"
             quality_path = review_dir / "AGENT_REVIEW_QUALITY.json"
             self._write_json(plan_path, result["plan"])
+            self._write_json(context_path, result["context_memory"])
             self._write_text(draft_path, result["draft"])
             self._write_text(candidate_path, result["manuscript"])
             self._write_json(mapping_path, result["mapping"])
@@ -232,6 +321,7 @@ class ReviewWorkflowService:
             artifacts.update(
                 {
                     "plan": self._relative(project_dir, plan_path),
+                    "context_memory": self._relative(project_dir, context_path),
                     "draft": self._relative(project_dir, draft_path),
                     "manuscript": self._relative(project_dir, candidate_path),
                     "citation_map": self._relative(project_dir, mapping_path),
@@ -250,7 +340,10 @@ class ReviewWorkflowService:
             if receipt_path.is_file():
                 artifacts["receipt"] = self._relative(project_dir, receipt_path)
 
-        if request.mode != ReviewRunMode.GENERATE_ONLY:
+        if request.mode in {
+            ReviewRunMode.GENERATE_AND_COMPARE,
+            ReviewRunMode.COMPARE_ONLY,
+        }:
             if not baseline_path.is_file():
                 raise FileNotFoundError(
                     f"review baseline not found: {request.baseline_relative_path}"
@@ -259,6 +352,7 @@ class ReviewWorkflowService:
                 candidate_path=candidate_path,
                 baseline_path=baseline_path,
                 checkpoint_dir=review_dir,
+                topic=request.topic,
             )
             comparison_json = review_dir / "REVIEW_COMPARISON.json"
             comparison_md = review_dir / "REVIEW_COMPARISON.md"
@@ -285,9 +379,7 @@ class ReviewWorkflowService:
                 prior_receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
                 llm = prior_receipt.get("llm", {})
                 model = {
-                    key: llm[key]
-                    for key in ("provider", "model", "managed_profile")
-                    if key in llm
+                    key: llm[key] for key in ("provider", "model", "managed_profile") if key in llm
                 }
 
         completed = record.model_copy(

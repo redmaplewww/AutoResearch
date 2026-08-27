@@ -53,14 +53,23 @@ POST /runs/{id}/resume：
 POST /review-runs 示例：
 
     {
-      "project_id": "md-metal-ductile-fracture-review",
+      "project_id": "example-review-project",
+      "topic": "待研究的具体主题",
+      "objective": "形成基于指定证据语料的学术综述",
+      "language": "zh-CN",
+      "audience": "相关领域科研读者",
+      "writing_constraints": ["比较主要方法及其适用边界"],
       "mode": "generate_and_compare",
       "corpus_relative_path": "02_literature/REVIEW_CORPUS.json",
       "baseline_relative_path": "05_writing/MANUSCRIPT_REVIEW.md",
-      "idempotency_key": "md-review-20260824-v1"
+      "idempotency_key": "review-20260827-v1"
     }
 
-mode 可为 generate_and_compare、generate_only 或 compare_only。corpus 与 baseline 只能填写
+topic 是必填项。Writer 会根据 topic、objective、当前 corpus 和约束生成版本化的
+`ResearchContextMemory`，再规划、起草、修订和检查；无需安装、选择或切换领域包。
+未知请求字段直接返回 422。mode 可为 context_only、generate_and_compare、generate_only
+或 compare_only。context_only 只持久化情境记忆，适合新主题直接启动和人工检查研究结构，
+不生成论文。corpus 与 baseline 只能填写
 项目内规范化相对路径，绝对路径、反斜杠和 `..` 会在合同层拒绝。接口当前同步等待模型调用，
 但会在调用前保存运行状态；返回 failed 是可审计业务结果，不等于成功生成。相同项目与幂等键
 只执行一次。
@@ -81,12 +90,14 @@ mode 可为 generate_and_compare、generate_only 或 compare_only。corpus 与 b
 | POST | /evidence/{evidence_id}/invalidate | 追加失效状态 |
 | GET | /projects/{project_id}/work-packages | 列出工作包 |
 | PATCH | /work-packages/{work_package_id} | 更新 planned/in_progress/blocked/completed |
-| POST | /execution/manifests | 注册确定性执行 manifest |
+| POST | /execution/manifests | 注册通用来源绑定结果 manifest |
 | GET | /projects/{project_id}/execution/manifests | 列出项目 manifest |
-| POST | /execution/manifests/{manifest_id}/execute | 执行已注册 Profile |
+| POST | /execution/manifests/{manifest_id}/execute | 校验并落盘已注册结果 |
 | GET | /execution/runs/{execution_id} | 读取执行记录与 artifact lineage |
 
-工作包标记 completed 时必须提供至少一条同项目、有效的 evidence_id，否则返回 409。M08 金属韧性损伤合同、数据分类和 checksum 规则见 `M08_METAL_DUCTILE_DAMAGE.md`。
+工作包标记 completed 时必须提供至少一条同项目、有效的 evidence_id，否则返回 409。
+公共 `ResearchResultInput` 接收 schema 名称、来源信息、opaque payload 和摘要；核心只校验
+身份、JSON 有限值与 checksum，不声称执行实验或理解任意领域数据。领域分析由外部执行器完成。
 
 ## 论文阅读与写作
 

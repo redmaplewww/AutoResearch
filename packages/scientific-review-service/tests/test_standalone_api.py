@@ -31,7 +31,7 @@ class FakeRuntime:
         return {
             "ok": True,
             "service": "autoresearch-scientific-review",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "provider": {"state": "configured_not_probed"},
         }
 
@@ -57,7 +57,11 @@ def test_standalone_http_contract() -> None:
             assert health.json()["provider"]["state"] == "configured_not_probed"
             started = await client.post(
                 "/review-runs",
-                json={"project_id": "demo", "idempotency_key": "standalone-review-001"},
+                json={
+                    "project_id": "demo",
+                    "topic": "Standalone arbitrary-domain review",
+                    "idempotency_key": "standalone-review-001",
+                },
             )
             assert started.status_code == 201
             run_id = started.json()["review_run_id"]

@@ -33,6 +33,8 @@
 
 按时间倒序追加：版本号、日期、状态、主要变更、原因、兼容性、证据 ID 和 Gate 结果。
 
+- `0.2.0.dev0` / standalone `0.2.0`｜2026-08-27｜AR-013 contextual research memory｜取消领域包对写作与执行的控制；新主题直接通过同一 API 建立情境，正文链与独立包保持五 Agent/Writer 入口兼容｜原因：用户禁止把单一科研领域写死为底层 Agent｜兼容性：ReviewRunRequest 新增必填 topic 且 extra=forbid，旧调用必须补 topic；旧金属执行 schema 退出公共合同；0.1.0 独立包由 0.2.0 取代｜证据：E-CONTEXT-MEMORY-001｜Gate：跨领域软件能力 PASS，全文/专家/生产 Gate 仍 BLOCKED。
+
 - `0.2.0.dev0`｜2026-08-25｜AR-012 scientific-review 独立服务包｜独立 wheel/ZIP/FastAPI/CLI、原 Writer HTTP 适配器、专用存储与受管 GLM 验收｜原因：用户要求把写作模块单独打包｜兼容性：原后端默认进程内行为与五 Agent 不变；远程服务必须使用专用虚拟环境｜证据：E-REVIEW-PACKAGE-001｜Gate：独立本地服务 PASS，生产认证/队列与全文 G8/G9 BLOCKED。
 
 - `0.2.0.dev0`｜2026-08-24｜AR-011 scientific-review 正式后端接入｜Writer/Application/FastAPI/CLI 共用持久化 Review Workflow Service，旧脚本改走正式入口；真实 HTTP + managed GLM compare-only 验收｜原因：用户要求与原工作流和 Agent 适配，难耦合部分作为原后端可调用的独立服务｜兼容性：五 Agent 与原 LangGraph 主图不变；新增同步 API，不宣称队列或重启续跑｜证据：E-REVIEW-BACKEND-001｜Gate：软件接入 PASS，全文 G8/外发 G9 BLOCKED。

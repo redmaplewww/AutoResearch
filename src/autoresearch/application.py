@@ -240,14 +240,11 @@ class AutoResearchApplication:
                     research_run_id=state.run_id,
                     input_data=request.execution_input,
                     idempotency_key=(
-                        request.execution_idempotency_key
-                        or f"{state.run_id}:metal-damage-v1"
+                        request.execution_idempotency_key or f"{state.run_id}:source-result-v1"
                     ),
                 )
             )
-            state = state.model_copy(
-                update={"execution_manifest_ids": [manifest.manifest_id]}
-            )
+            state = state.model_copy(update={"execution_manifest_ids": [manifest.manifest_id]})
         config = {"configurable": {"thread_id": state.run_id}}
         self.store.append_event(
             "run.started",

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "acceptance_kind": "real_managed_llm_http_with_synthetic_source_fixture",
+  "http_status": 201,
+  "review_run_id": "reviewrun_9b3815fa34ba413e",
+  "status": "completed",
+  "topic": "软件供应链中的可复现构建证据机制",
+  "model": {
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "managed_profile": true,
+    "checkpoint_reused": false
+  },
+  "memory_id": "context_aafe6b7acd374910",
+  "concept_count": 10,
+  "comparison_axis_count": 6,
+  "section_count": 12,
+  "corpus_sha256": "d026b6fe14f9f8ca345b8473c56220aee673a538f9c25bba3f4a3e9f7c2c740c",
+  "context_sha256": "56d2b85b272d357d42d4ad1711c2a77b23b3d03ca646bf0c3d1049dba2d1dd92",
+  "boundary": "The provider call is real. The six source records are explicit synthetic acceptance fixtures and are not claimed as published literature."
+}

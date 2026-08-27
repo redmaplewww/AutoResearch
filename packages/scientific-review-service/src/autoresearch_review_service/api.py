@@ -10,7 +10,7 @@ def create_api(runtime: StandaloneReviewRuntime | None = None) -> FastAPI:
     service = runtime or StandaloneReviewRuntime()
     app = FastAPI(
         title="AutoResearch Scientific Review Service",
-        version="0.1.0",
+        version="0.2.0",
         description="Standalone evidence-governed scientific review writing service",
     )
     app.state.runtime = service

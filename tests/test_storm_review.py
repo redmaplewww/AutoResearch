@@ -78,7 +78,12 @@ def test_quality_report_detects_unknown_index_and_missing_coverage():
     references = {"url_to_unified_index": {source.canonical_url: 1}}
     manuscript = "# 短稿\n\n韧性断裂与分子动力学[2]。\n\n公开题录与公开摘要"
 
-    report = review_quality_report(manuscript, references, [source])
+    report = review_quality_report(
+        manuscript,
+        references,
+        [source],
+        required_concepts={"expected_concept": ("not present",)},
+    )
 
     assert report["status"] == "fail"
     assert report["unknown_citations"] == [2]

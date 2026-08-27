@@ -11,13 +11,6 @@ import httpx
 
 from autoresearch.storm_review import extract_abstract_from_markdown
 
-ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SPECS = ROOT / "src/autoresearch/resources/md_ductile_fracture_sources.json"
-DEFAULT_OUTPUT = (
-    ROOT
-    / "paper-projects/md-metal-ductile-fracture-review/02_literature/REVIEW_CORPUS.json"
-)
-
 
 def _jina_url(url: str) -> str:
     return f"https://r.jina.ai/{url}"
@@ -127,8 +120,8 @@ def build(spec_path: Path, output_path: Path, *, min_sources: int) -> dict[str, 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--spec", type=Path, default=DEFAULT_SPECS)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--spec", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--min-sources", type=int, default=16)
     args = parser.parse_args()
     payload = build(args.spec, args.output, min_sources=args.min_sources)

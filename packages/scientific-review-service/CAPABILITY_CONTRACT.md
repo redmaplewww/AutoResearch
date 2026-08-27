@@ -12,6 +12,7 @@
 
 | Journey | Mode | Control | Success | Blocked condition |
 |---|---|---|---|---|
+| context_only | D2 | C2 | versioned working memory persisted | missing corpus, provider failure, or invalid source IDs |
 | generate_only | D4 | C2 | validated candidate and receipt persisted | missing corpus, provider failure, or quality gate failure |
 | generate_and_compare | D4 | C2 | candidate passes before baseline comparison begins | generation failure or missing baseline |
 | compare_only | D1/D4 | C1/C2 | existing candidate and baseline comparison persisted | candidate/baseline missing |
@@ -20,16 +21,17 @@
 
 | Decision/action | Model | Deterministic code | Human |
 |---|---|---|---|
-| Plan and synthesize review prose | yes | validates schema, sources, citations, numbers, topics | optional content review |
+| Derive temporary research context, plan, and synthesize prose | yes | validates request, source IDs, citations, numbers, context identity | optional content review |
 | Select project or server file | no | project ID and normalized relative path containment | mounts project root |
 | Mark run completed | no | only after artifacts and gates pass | no |
 | Publish or submit | no | unsupported | separate H3 workflow |
 
 ## State and evidence
 
-- States: pending, running, completed, failed.
-- Evidence: corpus/manuscript hashes, source map, quality report, redacted model-stage receipts, comparison report, audit events.
-- Idempotency: scoped by project; reuse with changed inputs is rejected.
+- States: pending, running, completed, failed. A completed `context_only` run is a start artifact, not a completed manuscript.
+- Evidence: corpus/context/manuscript hashes, source map, quality report, redacted model-stage receipts, comparison report, audit events.
+- Context memory: generated from topic plus corpus, reconstructible and versioned; it grants no authority and is never selected from a domain registry.
+- Idempotency: scoped by project and includes topic, objective, language, audience, constraints and paths; reuse with changed inputs is rejected.
 - Provider health: offline, configured_not_probed, healthy after a successful model-backed run, or last_run_failed.
 - Recovery: completed/failed records and checkpoints persist; an in-flight call is not automatically resumed after process loss.
 

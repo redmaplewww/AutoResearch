@@ -1,74 +1,78 @@
 # Current Task
 
-- ID: `AR-012`
-- Title: `Package scientific review as an independently deployable writing service`
+- ID: `AR-013`
+- Title: `Replace domain-controlled writing with contextual research memory`
 - Status: `done`
 - Owner: `Codex`
 - Next owner: `Codex`
 
 ## Goal
 
-把 AR-011 已正式接入原后端的 scientific-review 写作模块单独封装为可安装、可启动、可独立持久化的服务包，同时让原 AutoResearch Writer 可按配置选择进程内服务或兼容 HTTP 远程服务。交付源码、wheel/ZIP、运行手册、离线合同测试和真实受管 GLM HTTP 验收。
+把 AutoResearch 从“内置领域包决定写作流程”重构为真正的跨领域研究 Agent：用户提交任意研究 idea 后，Writer 根据 idea、项目约束和当前 corpus 动态形成版本化的工作记忆/情境记忆，并据此规划、写作、修订和审核。新增领域不需要选择、安装或修改领域包，也不得修改底层源码才能开始工作。
 
 ## Acceptance scenarios
 
-- [x] `packages/scientific-review-service` 形成独立 Python distribution，不依赖 LangGraph 或五 Agent 主运行时即可安装。
-- [x] 独立服务提供 health、启动 review run、查询 run、按项目列出 run 的 HTTP 合同，以及 doctor/serve/run/status CLI。
-- [x] 独立包携带 scientific-review skill 和所需最小核心模块，继续执行 corpus、引用、数字、主题、路径和基准隔离门禁。
-- [x] 原 AutoResearch 通过 `AUTORESEARCH_REVIEW_SERVICE_URL` 可切换远程适配器；未配置时保持现有进程内行为和恰好五个业务 Agent。
-- [x] 远程请求具有超时、HTTP 错误、合同校验、幂等冲突和不可用状态测试，不把配置等同于健康。
-- [x] wheel 与 ZIP 可构建，并在干净虚拟环境完成安装、导入、doctor 和 HTTP smoke。
-- [x] 安装后的独立服务通过真实 HTTP 调用受管 `glm-5.2` 完成 bounded live acceptance，保存脱敏证据。
-- [x] 根测试、独立包测试、Ruff、doctor、Project-to-Act、repo-task-sync、diff 与秘密检查通过。
+- [x] review API/CLI 明确接收并持久化 topic、目标、语言和可选写作约束；未知字段 fail-closed，不再静默丢弃。
+- [x] Writer 从 topic + corpus 生成 `ResearchContextMemory`，其中包含中心问题、概念、术语、比较轴、建议章节和证据边界；该记忆是可重建、可覆盖的项目情境，不是控制平面的领域包。
+- [x] 规划、草稿、全稿修订、coverage 检查和比较都消费当前 context memory；通用核心不固定 MD、金属、孔洞、位错、FCC/BCC 或固定领域章节。
+- [x] 通用 scientific-review skill 只规定跨文献论证、证据、引用和文风；领域内容由当前项目材料和模型判断形成。
+- [x] 研究执行合同不再把 `MetalDamageAnalysisInput` 暴露为唯一公共输入；通用运行可登记任意 schema/payload 的来源绑定结果，不声称自动理解任意数值数据。
+- [x] 既有 MD 综述可直接运行且保留质量；另一个无关领域可用同一 API、同一 wheel、同一运行时直接开始，不安装或切换领域包。
+- [x] 独立 wheel/ZIP 不携带领域控制包；原后端进程内/远程模式和恰好五个业务 Agent 保持兼容。
+- [x] 双领域离线合同测试、真实受管 LLM 双领域 HTTP 验收、Ruff、doctor、双账本、repo-task-sync、秘密和 diff 检查通过。
 
 ## Invariants
 
-- 独立写作服务不是第六个业务 Agent；原后端仍由 Writer Agent 作为唯一写作入口。
+- 领域知识是由用户输入、当前 corpus 和已确认约束形成的工作记忆/情境记忆；它不能授予权限、覆盖证据 Gate 或决定底层工具权限。
+- 不按关键词选择领域包，不要求用户预先声明领域，不把未知领域自动降级到 MD 或其他默认领域。
+- 模型决定研究问题、术语、比较轴、章节和论证顺序；确定性代码只执行身份、项目路径、schema、来源 ID、引用、数字、状态、预算、幂等和审计约束。
+- scientific-review 仍由 Writer Agent 拥有，不增加第六个业务 Agent。
 - 科学正文只能由受管 LLM 生成；Codex 不手写正文或冒充模型产物。
-- 基准稿不得进入生成 prompt；只在候选落盘并通过门禁后进入比较。
-- API 只接受项目内规范化相对路径；服务不开放任意服务器文件读写。
-- 独立包从环境读取 LLM 配置，不提交或输出密钥、鉴权头、原始 prompt/response。
-- offline/configured/healthy 必须区分；未真实调用不得显示 provider healthy。
-- 当前同步运行不冒充 durable queue、流式进度或进程重启自动续跑。
+- 基准稿不得进入生成 prompt；只在候选落盘并通过门禁后比较。
+- 不把通用 payload 登记写成已执行实验或已理解任意领域数据；外部执行工具需独立证据。
+- 不提交密钥、鉴权头、原始 prompt/response 或未授权全文。
 
 ## Decisions
 
-- 采用独立 distribution + 独立 FastAPI 进程；原后端通过兼容 HTTP client 选择性调用，不复制 Writer Agent 身份。
-- 为减少逻辑漂移，wheel 在构建时打入经过原后端测试的最小 `autoresearch` review core，而不是另写一套生成算法。
-- 独立服务沿用 `/review-runs` 合同和 SQLite/project-folder artifact 语义，便于现有前端和原后端无损切换。
-- 能力模式为 D4/C2，但本版只宣称同步持久化；跨重启自动恢复仍不在范围。
+- 取消“领域包控制工作流”路线；不建立新的 domain registry、关键词 router 或需要人工切换的插件层。
+- 引入 `ResearchContextMemory`：由模型根据本次 topic、项目约束与 corpus 生成，保存来源 hash、版本、术语、比较轴、章节建议和证据边界；请求变化后重建。
+- 写作策略仍区分综述与其他文体，但领域不是策略类型；本任务只重构 scientific-review，不扩建无关文体框架。
+- 保留通用确定性 Gate，领域 coverage 由 context memory 中的概念集合驱动；模型不得用情境记忆补造来源事实。
+- 公共执行输入改为通用、来源绑定的结构化结果登记；既有 MD 确定性分析作为兼容工具能力处理，不再占据通用 RunRequest 类型。
+- 能力模式为 D2/D4，控制为 C2；本版继续是同步持久化，不新增 durable worker queue。
 
 ## Completed
 
-- 已从推送的 AR-011 提交 `10570b9` 创建 `codex/ar-012-standalone-review-service`。
-- 已确认 AR-011 的生成、比较、状态、审计、幂等、路径和真实 GLM 证据可作为封装基线。
-- 已确定 package/HTTP client 双边界，不改变五 Agent 主图。
-- 已实现 `autoresearch-scientific-review` 0.1.0 wheel/ZIP、FastAPI、CLI、独立 SQLite/project storage 与能力合同。
-- 已实现原后端 `RemoteReviewWorkflowClient`；默认进程内，配置 URL 后由原 Writer 远程调用。
-- 已完成 54 个根测试、2 个包测试、Ruff、双账本 validate、doctor、CRC 与 clean venv 安装；clean venv 无 LangGraph。
-- 已用最终 wheel 启动真实 HTTP 服务，经原 FastAPI/Writer 调用受管 `glm-5.2` 完成两个新鲜 compare-only 编辑阶段；脱敏证据为 `evidence/AR012_STANDALONE_REVIEW_LIVE.json`。
+- 已完成 AR-012 当前真实链路审计，确认请求合同、写作常量、skill、coverage、执行 schema 和测试均存在 MD 耦合。
+- 已用反例证实 review 请求传入其他领域 topic 会被静默丢弃，非 MD idea 无可用领域 profile。
+- 已从推送的 AR-012 提交 `68888a7` 创建 `codex/ar-013-contextual-domain-memory`。
+- 严格 `ReviewRunRequest`、`ResearchContextMemory`、`context_only`、请求身份检查点和动态写作/coverage 已落地。
+- 删除 `domain_profiles.py` 与核心 MD 语料；Orchestrator 由模型情境形成 research questions/variables，公共 execution 改为 `ResearchResultInput` 登记边界。
+- 通用 scientific-review skill 2.0.0 与 standalone 0.2.0 已构建；wheel/ZIP 不含领域控制内容，clean venv 无 LangGraph。
+- 真实 GLM 原主题长文和无关软件供应链情境 HTTP 均完成；第二领域使用 synthetic acceptance fixture，边界已写入证据。
+- 根 52 tests、包 2 tests、Ruff、doctor、双 Project-to-Act validate、repo-task-sync、CRC、秘密和 diff 检查通过；strict 模式如实保留既有 schema v1/自定义二级标题告警，不把告警写成通过。
 
 ## Pending
 
-- 无；认证/TLS、durable queue、流式进度和进程重启续跑明确不在本任务范围。
+- 无 AR-013 范围内待办。全文 locator、领域专家审核、认证/durable worker 仍属于后续 Gate。
 
 ## Next step
 
-由下一负责人从推送提交部署独立 wheel，使用专用虚拟环境，并在原后端配置 `AUTORESEARCH_REVIEW_SERVICE_URL`。
+用户质检新候选稿；如进入生产部署，另立 durable worker/认证任务，不在本分支伪装完成。
 
 ## Verification
 
 - [x] `py -3.12 -m ruff check src tests scripts packages/scientific-review-service`
-- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`（54 passed）
-- [x] `PYTHONPATH=src;packages/scientific-review-service/src` 独立包 pytest（2 passed）
-- [x] clean venv wheel/ZIP install + doctor + HTTP smoke；未安装 LangGraph
-- [x] installed service -> real HTTP -> managed GLM acceptance（HTTP 201；2 fresh stages）
-- [x] 根与论文 Project-to-Act validate（均 valid，0 issues）
-- [x] `node .ai-team/check.mjs --base codex/ar-011-review-backend-integration`
-- [x] `git diff --check` 与 tracked secret scan
+- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`（52 passed）
+- [x] 独立包 pytest（2 passed）与 clean wheel install
+- [x] 同一 API 的 MD + 非 MD 双领域离线旅程
+- [x] 受管 GLM 原主题长文 + 非 MD HTTP context-only 旅程
+- [x] 根与论文 Project-to-Act validate（`valid=true`；strict 模式仅有既有 schema v1/自定义二级标题告警）
+- [x] `node .ai-team/check.mjs --base codex/ar-012-standalone-review-service`
+- [x] `git diff --check`、wheel/ZIP CRC、领域控制内容与 tracked secret scan
 
 ## Handoff note
 
 - From: `Codex`
 - To: `Codex`
-- Summary: AR-012 已完成独立服务包、原 Writer 远程适配、最终 wheel/ZIP、clean install 与真实 managed GLM HTTP 验收；下一负责人可直接部署。
+- Summary: AR-013 已完整移除由领域包控制通用写作/执行的耦合；领域知识成为请求与 corpus 形成的项目情境记忆，同一 API/wheel 可直接启动新主题。

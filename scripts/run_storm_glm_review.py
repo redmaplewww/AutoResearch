@@ -94,9 +94,7 @@ def _load_upstream() -> dict[str, Any]:
 
 def _verify_storm(upstream: dict[str, Any]) -> str:
     if not (EXTERNAL_STORM / ".git").exists():
-        raise FileNotFoundError(
-            "isolated STORM clone is missing; see docs/STORM_GLM_REVIEW.md"
-        )
+        raise FileNotFoundError("isolated STORM clone is missing; see docs/STORM_GLM_REVIEW.md")
     result = subprocess.run(
         ["git", "-C", str(EXTERNAL_STORM), "rev-parse", "HEAD"],
         check=True,
@@ -154,9 +152,7 @@ def _model(
     )
 
 
-def _patch_information_table(
-    information_table: Any, sources: list[ReviewSource]
-) -> None:
+def _patch_information_table(information_table: Any, sources: list[ReviewSource]) -> None:
     all_sources = source_lookup(sources)
     available_sources = [
         all_sources[url.rstrip("/")]
@@ -185,9 +181,7 @@ class GovernedSTORMRunner(STORMWikiRunner):
         self.governed_sources = governed_sources
         super().__init__(*args, **kwargs)
 
-    def run_article_generation_module(
-        self, outline, information_table, callback_handler=None
-    ):
+    def run_article_generation_module(self, outline, information_table, callback_handler=None):
         _patch_information_table(information_table, self.governed_sources)
         return super().run_article_generation_module(
             outline=outline,
@@ -221,9 +215,7 @@ def _full_reference_map(sources: list[ReviewSource]) -> dict[str, Any]:
     }
 
 
-def _final_prompt(
-    *, storm_draft: str, storm_outline: str, sources: list[ReviewSource]
-) -> str:
+def _final_prompt(*, storm_draft: str, storm_outline: str, sources: list[ReviewSource]) -> str:
     return f"""You are the final writing stage of a source-governed STORM review workflow.
 
 Write a complete Chinese scholarly review titled
@@ -328,9 +320,7 @@ def _source_map(sources: list[ReviewSource]) -> dict[str, Any]:
                 "canonical_url": source.canonical_url,
                 "evidence_url": source.evidence_url,
                 "evidence_scope": source.evidence_scope,
-                "abstract_sha256": hashlib.sha256(
-                    source.abstract.encode("utf-8")
-                ).hexdigest(),
+                "abstract_sha256": hashlib.sha256(source.abstract.encode("utf-8")).hexdigest(),
                 "crossref_update_status": source.crossref_update_status,
             }
             for index, source in enumerate(sources, start=1)
@@ -407,9 +397,7 @@ def run(corpus_path: Path, storm_output: Path) -> dict[str, Any]:
         retrieve_top_k=6,
         max_thread_num=1,
     )
-    runner = GovernedSTORMRunner(
-        args, lm_configs, rm, governed_sources=sources
-    )
+    runner = GovernedSTORMRunner(args, lm_configs, rm, governed_sources=sources)
     runner.run(
         topic=TOPIC,
         do_research=True,
@@ -420,9 +408,7 @@ def run(corpus_path: Path, storm_output: Path) -> dict[str, Any]:
     article_dir = Path(runner.article_output_dir)
     storm_outline = (article_dir / "storm_gen_outline.txt").read_text(encoding="utf-8")
     storm_draft = (article_dir / "storm_gen_article.txt").read_text(encoding="utf-8")
-    storm_references = json.loads(
-        (article_dir / "url_to_info.json").read_text(encoding="utf-8")
-    )
+    storm_references = json.loads((article_dir / "url_to_info.json").read_text(encoding="utf-8"))
     conversation_log = json.loads(
         (article_dir / "conversation_log.json").read_text(encoding="utf-8")
     )
@@ -494,9 +480,7 @@ def run(corpus_path: Path, storm_output: Path) -> dict[str, Any]:
             "type": "governed_local_public_abstract_corpus",
             "wikipedia_outline_fetch": "disabled",
             "source_count": len(sources),
-            "storm_draft_cited_source_count": len(
-                storm_references.get("url_to_unified_index", {})
-            ),
+            "storm_draft_cited_source_count": len(storm_references.get("url_to_unified_index", {})),
             "query_count": research_query_count,
             "corpus_sha256": corpus_sha256(corpus_path),
         },
@@ -527,9 +511,7 @@ def run(corpus_path: Path, storm_output: Path) -> dict[str, Any]:
             )
         },
         "untracked_runtime": {
-            "storm_output_directory": str(article_dir.relative_to(ROOT)).replace(
-                "\\", "/"
-            ),
+            "storm_output_directory": str(article_dir.relative_to(ROOT)).replace("\\", "/"),
             "contains_intermediate_model_text": True,
             "git_ignored": True,
         },

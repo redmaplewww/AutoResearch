@@ -16,30 +16,6 @@ _TOKEN = re.compile(r"[a-z][a-z0-9-]{1,}|\d+(?:\.\d+)?|[\u4e00-\u9fff]{2,}")
 _CITATION = re.compile(r"\[(\d+)\]")
 _DOI_PREFIX = "https://doi.org/"
 
-_ALIASES: dict[str, tuple[str, ...]] = {
-    "分子动力学": ("molecular dynamics", "atomistic", "md simulation"),
-    "韧性断裂": ("ductile fracture", "ductile damage", "void growth"),
-    "孔洞": ("void", "cavity", "vacancy cluster"),
-    "形核": ("nucleation", "nucleate"),
-    "长大": ("growth", "expansion"),
-    "聚集": ("coalescence", "linkage"),
-    "位错": ("dislocation", "plasticity", "slip"),
-    "孪晶": ("twinning", "twin"),
-    "剪切局域化": ("shear localization", "shear band"),
-    "应力三轴度": ("stress triaxiality", "triaxial stress"),
-    "应变率": ("strain rate", "loading rate"),
-    "温度": ("temperature", "thermal"),
-    "晶界": ("grain boundary", "intergranular"),
-    "晶粒尺寸": ("grain size", "nanocrystalline"),
-    "层错": ("stacking fault", "fault energy"),
-    "冲击": ("shock", "spallation", "spall"),
-    "多尺度": ("multiscale", "continuum", "constitutive"),
-    "铜": ("copper", "cu"),
-    "铁": ("iron", "fe", "bcc"),
-    "镍": ("nickel", "ni", "fcc"),
-    "钽": ("tantalum", "ta", "bcc"),
-}
-
 
 def _clean_text(value: str) -> str:
     value = html.unescape(_HTML_TAG.sub(" ", value or ""))
@@ -86,9 +62,7 @@ class ReviewSource:
             abstract=_clean_text(str(raw["abstract"])),
             evidence_scope=str(raw.get("evidence_scope", "public_abstract")),
             themes=tuple(str(item) for item in raw.get("themes", [])),
-            crossref_update_status=str(
-                raw.get("crossref_update_status", "not_checked")
-            ),
+            crossref_update_status=str(raw.get("crossref_update_status", "not_checked")),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -159,18 +133,18 @@ def extract_abstract_from_markdown(markdown: str) -> str | None:
     return None
 
 
-def _expanded_text(value: str) -> str:
+def _expanded_text(value: str, aliases: dict[str, tuple[str, ...]]) -> str:
     lowered = value.lower()
     additions: list[str] = []
-    for term, aliases in _ALIASES.items():
-        if term in lowered or any(alias in lowered for alias in aliases):
-            additions.extend(aliases)
+    for term, equivalents in aliases.items():
+        if term in lowered or any(alias in lowered for alias in equivalents):
+            additions.extend(equivalents)
             additions.append(term)
     return f"{lowered} {' '.join(additions)}"
 
 
-def _tokens(value: str) -> list[str]:
-    raw = _TOKEN.findall(_expanded_text(value))
+def _tokens(value: str, aliases: dict[str, tuple[str, ...]]) -> list[str]:
+    raw = _TOKEN.findall(_expanded_text(value, aliases))
     output: list[str] = []
     for token in raw:
         output.append(token)
@@ -182,17 +156,22 @@ def _tokens(value: str) -> list[str]:
 class CorpusRM:
     """Deterministic local retriever that satisfies STORM's retrieval contract."""
 
-    def __init__(self, sources: Iterable[ReviewSource], *, k: int = 5):
+    def __init__(
+        self,
+        sources: Iterable[ReviewSource],
+        *,
+        k: int = 5,
+        aliases: dict[str, tuple[str, ...]] | None = None,
+    ):
         self.sources = list(sources)
         self.k = k
+        self.aliases = aliases or {}
         self.usage = 0
         self._document_tokens: dict[str, Counter[str]] = {}
         document_frequency: Counter[str] = Counter()
         for source in self.sources:
-            text = " ".join(
-                [source.title, source.abstract, " ".join(source.themes)]
-            )
-            counts = Counter(_tokens(text))
+            text = " ".join([source.title, source.abstract, " ".join(source.themes)])
+            counts = Counter(_tokens(text, self.aliases))
             self._document_tokens[source.source_id] = counts
             document_frequency.update(counts)
         total = max(len(self.sources), 1)
@@ -202,19 +181,16 @@ class CorpusRM:
         }
 
     def _score(self, source: ReviewSource, query: str) -> float:
-        query_tokens = _tokens(query)
+        query_tokens = _tokens(query, self.aliases)
         document = self._document_tokens[source.source_id]
         overlap = sum(
-            self._idf.get(token, 1.0) * min(document.get(token, 0), 3)
-            for token in query_tokens
+            self._idf.get(token, 1.0) * min(document.get(token, 0), 3) for token in query_tokens
         )
-        expanded_query = _expanded_text(query)
-        title_and_themes = _expanded_text(
-            f"{source.title} {' '.join(source.themes)}"
-        )
+        expanded_query = _expanded_text(query, self.aliases)
+        title_and_themes = _expanded_text(f"{source.title} {' '.join(source.themes)}", self.aliases)
         phrase_boost = sum(
             2.5
-            for phrase in _ALIASES.values()
+            for phrase in self.aliases.values()
             for alias in phrase
             if alias in expanded_query and alias in title_and_themes
         )
@@ -305,38 +281,20 @@ def compose_manuscript(
     article = re.split(r"(?im)^#\s*(?:参考文献|references)\s*$", article)[0].rstrip()
     indexed = cited_sources(references, sources)
     boundary = (
-        "> 证据边界：本文由固定版本 STORM 调用受管 GLM-5.2 生成，事实依据限于"
-        "下列文献的公开题录与公开摘要；未进行逐篇全文方法学复核。文中的“综合判断”"
-        "是跨文献归纳，不是新的分子动力学观测或实验结果。"
+        "> 证据边界：本文由受管模型生成，事实依据限于下列文献的公开题录与公开摘要；"
+        "未进行逐篇全文方法学复核。文中的综合判断是跨文献归纳，不是本流程新产生的"
+        "实验或观测结果。"
     )
     manuscript = f"{article}\n\n{boundary}\n\n{render_reference_list(indexed)}"
     return manuscript, indexed
-
-
-_COVERAGE: dict[str, tuple[str, ...]] = {
-    "ductile_fracture": ("韧性断裂", "韧性损伤"),
-    "md_modeling": ("分子动力学", "势函数", "边界条件"),
-    "void_nucleation": ("孔洞形核", "空洞形核"),
-    "void_growth": ("孔洞长大", "空洞长大"),
-    "void_coalescence": ("孔洞聚集", "空洞聚集", "孔洞合并", "空洞合并"),
-    "dislocation": ("位错",),
-    "twinning": ("孪晶",),
-    "shear_localization": ("剪切局域化", "剪切带"),
-    "stress_state": ("应力三轴度", "应力状态"),
-    "strain_rate": ("应变率",),
-    "temperature": ("温度",),
-    "microstructure": ("微结构", "晶界", "晶粒尺寸"),
-    "multiscale": ("多尺度", "跨尺度", "连续体", "连续介质"),
-    "limitations": ("局限", "证据边界"),
-    "future_work": ("研究方向", "研究空白", "未来"),
-    "synthesis": ("综合判断", "综合来看", "文献共识"),
-}
 
 
 def review_quality_report(
     manuscript: str,
     references: dict[str, Any],
     sources: Iterable[ReviewSource],
+    *,
+    required_concepts: dict[str, tuple[str, ...]] | None = None,
 ) -> dict[str, Any]:
     source_list = list(sources)
     indexed = cited_sources(references, source_list)
@@ -347,21 +305,17 @@ def review_quality_report(
         value = int(match.group(1))
         prefix = manuscript[max(0, match.start() - 8) : match.start()]
         suffix = manuscript[match.end() : match.end() + 12]
-        if value in {100, 110, 111, 112} and re.search(
-            r"(?:沿|晶向|取向|方向|加载于)\s*$", prefix
-        ):
+        if value in {100, 110, 111, 112} and re.search(r"(?:沿|晶向|取向|方向|加载于)\s*$", prefix):
             crystallographic_directions.append(match.group(0))
             continue
-        if value in {100, 110, 111, 112} and re.match(
-            r"\s*(?:单轴|晶向|取向|方向)", suffix
-        ):
+        if value in {100, 110, 111, 112} and re.match(r"\s*(?:单轴|晶向|取向|方向)", suffix):
             crystallographic_directions.append(match.group(0))
             continue
         citations.append(value)
     unknown = sorted(set(citations) - known)
+    coverage_terms = required_concepts or {}
     coverage = {
-        name: any(term in manuscript for term in terms)
-        for name, terms in _COVERAGE.items()
+        name: any(term in manuscript for term in terms) for name, terms in coverage_terms.items()
     }
     placeholders = sorted(
         pattern
@@ -386,7 +340,7 @@ def review_quality_report(
     if unknown:
         failures.append("unknown_citation_indices")
     missing_coverage = [name for name, present in coverage.items() if not present]
-    if missing_coverage:
+    if required_concepts and missing_coverage:
         failures.append("required_topic_coverage_missing")
     if placeholders:
         failures.append("placeholder_text_present")
@@ -431,8 +385,7 @@ def render_quality_report(report: dict[str, Any]) -> str:
         "",
     ]
     lines.extend(
-        f"- [{'x' if present else ' '}] {name}"
-        for name, present in report["coverage"].items()
+        f"- [{'x' if present else ' '}] {name}" for name, present in report["coverage"].items()
     )
     lines.extend(
         [

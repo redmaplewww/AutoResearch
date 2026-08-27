@@ -10,8 +10,8 @@
 - 项目负责人：用户/项目负责人（具体姓名不在账本保存）
 - 风险等级：T4 / 高（长周期多 Agent、外部论文源、实验/写作与可选外部动作）
 - 当前阶段：0.1.0 Foundation Preview 已验收，P1–P5 生产级条件进行中
-- 当前状态：严格五 Agent 本地运行时、M08 纵切、GLM/Nature 与 scientific-review 写作链已交付；AR-012 已将 scientific-review 封装为独立 wheel/ZIP/FastAPI/CLI 服务，原 Writer 可按配置经 HTTP 调用；全文级科研审核、真实 MD 与生产级队列/认证未完成
-- 最后更新：2026-08-25
+- 当前状态：严格五 Agent 本地运行时和 scientific-review 独立服务已交付；AR-013 正在移除由 MD 领域常量控制写作/执行的错误耦合，改由每个项目动态形成的工作记忆/情境记忆驱动；全文级科研审核、真实研究执行与生产级队列/认证未完成
+- 最后更新：2026-08-27
 
 ## 项目目标
 
@@ -83,6 +83,7 @@
 
 按时间倒序追加：决定 ID、日期、决定、原因、影响、证据 ID、确认来源和复审条件。
 
+- D-007｜2026-08-27｜领域知识不再作为需要选择或切换的领域包控制工作流，改为由用户 idea、项目约束和当前 corpus 动态生成的 `ResearchContextMemory`｜原因：当前 review/execution 将 MD 主题、章节、术语、coverage 和输入 schema 写入通用核心，新增领域必须改源码，不符合通用 Agent 目标｜影响：AR-013 将移除关键词领域路由和核心 MD 类型；模型决定领域语义与文章结构，代码只保留证据、安全、状态和审计约束；新增领域可直接开始｜证据：待生成 E-CONTEXT-MEMORY-001｜确认来源：用户本轮明确纠正｜复审：只有用户改变“零领域切换”产品目标时。
 - D-006｜2026-08-25｜scientific-review 采用专用 Python distribution + 独立 FastAPI 进程，原 Writer 通过兼容 HTTP client 可选调用｜原因：用户要求把写作模块单独打包，同时保留与原后端工作流和五 Agent 身份的适配｜影响：交付 wheel/ZIP、health/review-run API 和 CLI；独立包必须使用专用虚拟环境，不能与完整 AutoResearch 混装；当前仍为同步持久化，不宣称 durable queue、认证或重启续跑｜证据：E-REVIEW-PACKAGE-001｜确认来源：用户本轮指令｜复审：服务合同、部署拓扑或包命名空间变化时。
 
 - D-005｜2026-08-23｜采用固定 Stanford STORM 作为隔离外部综述工具，并以受管 GLM-5.2 对 21 条公开摘要生成中文综述｜原因：用户要求高 Star 论文写作 Agent、排除自动优化并实际写出金属韧性断裂 MD 综述｜影响：新增 corpus/检索/引用/质量适配层与独立论文项目；业务 Agent 仍恰好五个，摘要级 G7 通过而全文/投稿 G8/G9 阻断｜证据：E-STORM-REVIEW-001｜确认来源：用户本轮指令｜复审：上游 commit、模型、corpus 或全文范围变化时。

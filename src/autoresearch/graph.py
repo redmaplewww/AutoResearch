@@ -120,9 +120,7 @@ def build_research_graph(
         execution_ids = list(
             dict.fromkeys([*state.execution_run_ids, execution_record.execution_id])
         )
-        evidence_ids = list(
-            dict.fromkeys([*state.evidence_ids, *execution_record.evidence_ids])
-        )
+        evidence_ids = list(dict.fromkeys([*state.evidence_ids, *execution_record.evidence_ids]))
         handoff = dict(state.handoff or {})
         if execution_record.status == "completed" and handoff:
             artifact_refs = [

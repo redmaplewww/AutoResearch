@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 def new_id(prefix: str) -> str:
@@ -53,6 +53,7 @@ class RunStatus(StrEnum):
 
 
 class ReviewRunMode(StrEnum):
+    CONTEXT_ONLY = "context_only"
     GENERATE_AND_COMPARE = "generate_and_compare"
     GENERATE_ONLY = "generate_only"
     COMPARE_ONLY = "compare_only"
@@ -114,7 +115,7 @@ class ClaimStatus(StrEnum):
 
 class DataClassification(StrEnum):
     SYNTHETIC_FIXTURE = "synthetic_fixture"
-    MD_TRAJECTORY_SUMMARY = "md_trajectory_summary"
+    SOURCE_BOUND_RESULT = "source_bound_result"
 
 
 class ExecutionStatus(StrEnum):
@@ -291,36 +292,28 @@ class WorkPackageUpdate(BaseModel):
     note: str = Field(default="", max_length=2000)
 
 
-class DuctileDamageObservation(BaseModel):
-    strain: float = Field(ge=0, le=10)
-    stress_gpa: float = Field(ge=-1000, le=1000)
-    dislocation_density_m2: float | None = Field(default=None, ge=0)
-    void_fraction: float | None = Field(default=None, ge=0, le=1)
-    centrosymmetry: float | None = Field(default=None, ge=0)
+class ResearchResultInput(BaseModel):
+    """Opaque, source-bound research result; semantic interpretation stays outside core."""
 
+    model_config = ConfigDict(extra="forbid")
 
-class MetalDamageAnalysisInput(BaseModel):
-    material: str = Field(min_length=1, max_length=120)
-    temperature_k: float = Field(gt=0, le=10000)
-    strain_rate_s: float = Field(gt=0)
-    loading_mode: str = Field(default="uniaxial_tension", max_length=80)
+    schema_name: str = Field(min_length=1, max_length=120)
+    schema_version: str = Field(default="1", min_length=1, max_length=40)
     data_classification: DataClassification = DataClassification.SYNTHETIC_FIXTURE
     source_uri: str | None = Field(default=None, max_length=1000)
     source_checksum: str | None = Field(
         default=None,
         pattern=r"^sha256:[0-9a-f]{64}$",
     )
-    observations: list[DuctileDamageObservation] = Field(min_length=5, max_length=10000)
+    payload: dict[str, Any] = Field(min_length=1, max_length=500)
+    summary: str = Field(min_length=1, max_length=2000)
 
     @model_validator(mode="after")
-    def real_summary_requires_provenance(self) -> MetalDamageAnalysisInput:
-        if (
-            self.data_classification == DataClassification.MD_TRAJECTORY_SUMMARY
-            and (not self.source_uri or not self.source_checksum)
+    def source_bound_result_requires_provenance(self) -> ResearchResultInput:
+        if self.data_classification == DataClassification.SOURCE_BOUND_RESULT and (
+            not self.source_uri or not self.source_checksum
         ):
-            raise ValueError(
-                "md_trajectory_summary requires source_uri and a sha256 source_checksum"
-            )
+            raise ValueError("source_bound_result requires source_uri and a sha256 source_checksum")
         return self
 
 
@@ -328,8 +321,8 @@ class RunManifestCreate(BaseModel):
     project_id: str
     work_package_id: str | None = None
     research_run_id: str | None = None
-    profile: str = Field(default="metal_ductile_damage_v1", max_length=120)
-    input_data: MetalDamageAnalysisInput
+    profile: str = Field(default="source_bound_result_v1", max_length=120)
+    input_data: ResearchResultInput
     random_seed: int = Field(default=0, ge=0, le=2**31 - 1)
     parameters: dict[str, float | int | str | bool] = Field(default_factory=dict, max_length=50)
     idempotency_key: str = Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")
@@ -387,8 +380,107 @@ class Manuscript(BaseModel):
     generation_receipt_id: str | None = None
 
 
+class ContextConcept(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=120)
+    aliases: list[str] = Field(default_factory=list, max_length=12)
+    source_ids: list[str] = Field(min_length=1, max_length=100)
+
+
+class ResearchContextMemory(BaseModel):
+    """Reconstructible working memory. It informs writing but grants no authority."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    memory_id: str = Field(default_factory=lambda: new_id("context"))
+    project_id: str
+    topic: str = Field(min_length=3, max_length=500)
+    objective: str = Field(min_length=3, max_length=1000)
+    language: str = Field(min_length=2, max_length=30)
+    audience: str = Field(min_length=2, max_length=200)
+    central_question: str = Field(min_length=10, max_length=1000)
+    working_thesis: str = Field(min_length=10, max_length=1500)
+    concepts: list[ContextConcept] = Field(min_length=3, max_length=30)
+    comparison_axes: list[str] = Field(min_length=2, max_length=20)
+    section_headings: list[str] = Field(min_length=5, max_length=18)
+    terminology: dict[str, str] = Field(default_factory=dict, max_length=80)
+    evidence_boundary: str = Field(min_length=20, max_length=1000)
+    writing_constraints: list[str] = Field(default_factory=list, max_length=30)
+    corpus_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    request_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    version: int = Field(default=1, ge=1)
+    created_at: datetime = Field(default_factory=utc_now)
+
+    @field_validator("comparison_axes", mode="before")
+    @classmethod
+    def normalize_comparison_axes(cls, value: Any) -> Any:
+        if not isinstance(value, list):
+            return value
+        return [
+            (item.get("axis") or item.get("name") or item.get("title") or item.get("dimension"))
+            if isinstance(item, dict)
+            else item
+            for item in value
+        ]
+
+    @field_validator("section_headings", mode="before")
+    @classmethod
+    def normalize_section_headings(cls, value: Any) -> Any:
+        if not isinstance(value, list):
+            return value
+        return [
+            (item.get("heading") or item.get("title") or item.get("name"))
+            if isinstance(item, dict)
+            else item
+            for item in value
+        ]
+
+    @field_validator("terminology", mode="before")
+    @classmethod
+    def normalize_terminology(cls, value: Any) -> Any:
+        if not isinstance(value, list):
+            return value
+        normalized: dict[str, str] = {}
+        for item in value:
+            if not isinstance(item, dict):
+                return value
+            key = item.get("canonical") or item.get("term") or item.get("name")
+            definition = (
+                item.get("preferred")
+                or item.get("definition")
+                or item.get("meaning")
+                or item.get("translation")
+                or key
+            )
+            if not key:
+                return value
+            normalized[str(key)] = str(definition)
+        return normalized
+
+    @model_validator(mode="after")
+    def memory_structure_is_unambiguous(self) -> ResearchContextMemory:
+        if len(self.section_headings) != len(set(self.section_headings)):
+            raise ValueError("context memory section headings must be unique")
+        reserved = {"参考文献", "references"}
+        if any(item.strip().lower() in reserved for item in self.section_headings):
+            raise ValueError("references must not be a generated body section")
+        return self
+
+
 class ReviewRunRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     project_id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{1,63}$")
+    topic: str = Field(min_length=3, max_length=500)
+    objective: str = Field(
+        default="形成基于指定证据语料的学术综述",
+        min_length=3,
+        max_length=1000,
+    )
+    language: str = Field(default="zh-CN", min_length=2, max_length=30)
+    audience: str = Field(default="相关领域科研读者", min_length=2, max_length=200)
+    writing_constraints: list[str] = Field(default_factory=list, max_length=30)
     mode: ReviewRunMode = ReviewRunMode.GENERATE_AND_COMPARE
     corpus_relative_path: str = Field(
         default="02_literature/REVIEW_CORPUS.json",
@@ -675,7 +767,7 @@ class RunRequest(BaseModel):
     project_id: str
     idea: str = Field(min_length=1, max_length=5000)
     seed_papers: list[PaperRecord] = Field(default_factory=list)
-    execution_input: MetalDamageAnalysisInput | None = None
+    execution_input: ResearchResultInput | None = None
     execution_idempotency_key: str | None = Field(
         default=None,
         min_length=8,

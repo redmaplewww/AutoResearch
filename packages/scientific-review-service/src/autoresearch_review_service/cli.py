@@ -49,15 +49,9 @@ def serve(
 def run_review(
     project_id: Annotated[str, typer.Argument()],
     idempotency_key: Annotated[str, typer.Option("--idempotency-key")],
-    mode: Annotated[ReviewRunMode, typer.Option("--mode")] = (
-        ReviewRunMode.GENERATE_AND_COMPARE
-    ),
-    corpus: Annotated[str, typer.Option("--corpus")] = (
-        "02_literature/REVIEW_CORPUS.json"
-    ),
-    baseline: Annotated[str, typer.Option("--baseline")] = (
-        "05_writing/MANUSCRIPT_REVIEW.md"
-    ),
+    mode: Annotated[ReviewRunMode, typer.Option("--mode")] = (ReviewRunMode.GENERATE_AND_COMPARE),
+    corpus: Annotated[str, typer.Option("--corpus")] = ("02_literature/REVIEW_CORPUS.json"),
+    baseline: Annotated[str, typer.Option("--baseline")] = ("05_writing/MANUSCRIPT_REVIEW.md"),
 ) -> None:
     """Run a review workflow against one mounted project directory."""
     runtime = StandaloneReviewRuntime()

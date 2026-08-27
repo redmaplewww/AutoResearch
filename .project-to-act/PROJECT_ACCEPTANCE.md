@@ -49,6 +49,7 @@
 | A-FND-018 | 内部 Writer 通过项目内 scientific-review skill 独立生成综述，并在生成后与指定基准做可复核盲评 | 已通过 | 真实 GLM、候选/基准哈希、44 tests、六维盲评、引用/数字/主题 Gate | E-AGENT-REVIEW-001 |
 | A-FND-019 | scientific-review 通过原后端 Writer/Application/API/CLI 正式调用并保存状态、失败、审计、幂等与受限产物路径 | 已通过 | 50 tests、HTTP POST/GET、2 个全新 GLM 编辑阶段、路径越界与失败负例 | E-REVIEW-BACKEND-001 |
 | A-FND-020 | scientific-review 可作为独立 distribution/FastAPI/CLI 安装运行，原 Writer 可选远程调用且五 Agent 身份不变 | 已通过 | 54 根测试、2 包测试、clean venv、wheel/ZIP CRC、无 LangGraph、安装后真实 HTTP+GLM | E-REVIEW-PACKAGE-001 |
+| A-FND-021 | 新领域无需安装或切换领域包，同一 API 根据 topic+corpus 建立情境并驱动写作；核心无单领域控制类型 | 已通过 | 52 根测试、2 包测试、双领域真实 GLM HTTP、静态扫描、wheel/ZIP/clean install | E-CONTEXT-MEMORY-001 |
 
 ### 产品运行时验收标准
 
@@ -96,6 +97,7 @@
 | E-AGENT-REVIEW-001 | 2026-08-23 | 内部 Writer + scientific-review skill + 受管 `glm-5.2`；指定绝对路径基准；Ruff；44 tests；doctor；双账本；repo-task-sync | 0（中间 schema/JSON/thinking 与过严数字门禁失败均保留并修复） | candidate `52520d40...a0b6`；baseline `3b959ecc...c6c49`；skill `843f1544...135a9a` | 候选 6,303 中文字符、141 次引用/21 来源、全部门禁 PASS；盲评 candidate 4、baseline 1、tie 1；五 Agent 不变 | `paper-projects/md-metal-ductile-fracture-review/05_writing/MANUSCRIPT_REVIEW_AGENT.md`、`06_review/REVIEW_COMPARISON.*`、`tests/test_agent_review.py` | 模型、skill、corpus、比较器、候选或基准变化前 |
 | E-REVIEW-BACKEND-001 | 2026-08-24 | Ruff；50 tests；正式 ASGI HTTP `POST/GET /review-runs`；Writer 委派；受管 `glm-5.2` compare-only 两阶段 | 0 | AR-011 分支提交固化；运行 `reviewrun_587f5b7612a54218` | HTTP 201；持久化 GET 一致；5 Agent/Writer 入口；2 个新鲜编辑阶段；失败/幂等/越界负例通过 | `evidence/AR011_REVIEW_BACKEND_LIVE.json`、`tests/test_review_workflow_service.py` | API、服务、Writer、模型配置或比较器变化前 |
 | E-REVIEW-PACKAGE-001 | 2026-08-25 | Ruff；54 根测试；2 包测试；wheel/ZIP 构建与 CRC；clean Python 3.12 安装；安装后 FastAPI 经原 Writer 调用受管 `glm-5.2` | 0 | wheel `3478d459...42cf6`；ZIP `88457cac...15eae`；运行 `reviewrun_618b7f6a651a4611` | HTTP 201、持久化一致、5 Agent/Writer、remote_http、2 个新鲜编辑阶段、provider healthy；clean venv 无 LangGraph | `evidence/AR012_STANDALONE_REVIEW_LIVE.json`、`packages/scientific-review-service/`、`tests/test_review_client.py` | package/core/API/模型配置或部署合同变化前 |
+| E-CONTEXT-MEMORY-001 | 2026-08-27 | Ruff；52 根测试；2 包测试；真实 GLM 原主题 generate-only + 软件供应链 context-only HTTP；wheel/ZIP CRC；clean install；领域词/秘密扫描 | 0 | manuscript `91202c64...137d5`；context `64a4918d...369`；cross-domain context `56d2b85b...dd92`；wheel/ZIP 见 SHA256SUMS | 原主题 7,389 字符、137 引用、21 来源、coverage 87.5%；新情境 10 concepts/6 axes/12 sections；同一 API 无领域切换；synthetic fixture 边界显式 | `evidence/AR013_MD_CONTEXTUAL_REVIEW_LIVE.json`、`evidence/AR013_CROSS_DOMAIN_CONTEXT_LIVE.json`、`packages/scientific-review-service/dist/` | request/core/skill/corpus/model/package 变化前 |
 
 ## Gate 记录
 
@@ -109,10 +111,13 @@
 | G-AR010-AGENT-REVIEW-001 | 2026-08-23 | 内部 Writer 综述与指定基准比较 | 受管模型、项目 skill、独立候选、确定性门禁、盲化六维评估 | PASS（摘要级） | E-AGENT-REVIEW-001 | 无豁免；模型评估不替代专家审核，G8/G9 仍阻断 |
 | G-AR011-REVIEW-BACKEND-001 | 2026-08-24 | scientific-review 原后端接入 | Writer/Application/API/CLI、持久化状态、幂等、项目路径与真实 GLM HTTP 调用 | PASS（本地同步服务） | E-REVIEW-BACKEND-001 | 无豁免；未宣称队列、重启续跑、全文或专家审核 |
 | G-AR012-REVIEW-PACKAGE-001 | 2026-08-25 | scientific-review 独立服务包 | wheel/ZIP、FastAPI/CLI、原 Writer 远程调用、clean install 与真实 GLM HTTP | PASS（独立本地服务） | E-REVIEW-PACKAGE-001 | 无豁免；要求专用虚拟环境，未宣称认证、队列、重启续跑或专家审核 |
+| G-AR013-CONTEXT-001 | 2026-08-27 | 跨领域情境与写作核心 | 严格请求、动态情境、通用执行、双领域 HTTP、独立包 | PASS（软件能力） | E-CONTEXT-MEMORY-001 | 第二领域使用 synthetic source fixture；未宣称真实综述、专家审核或生产队列 |
 
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
+
+- 2026-08-27｜AR-013 移除领域控制包并改为项目情境记忆；真实 GLM 原主题完整候选通过来源/数字/coverage 门禁，软件供应链 synthetic fixture 经同一 HTTP context-only 直接启动；独立 0.2.0 wheel/ZIP 与 clean venv 通过｜E-CONTEXT-MEMORY-001｜G-AR013-CONTEXT-001 PASS（软件能力）｜遗留：第二领域不是公开文献综述；盲评 provider 的格式稳定性仍由两组三维输出约束；生产 worker/认证和 G8/G9 不变。
 
 - 2026-08-25｜AR-012 把 scientific-review 打成独立 wheel/ZIP/FastAPI/CLI；54 根测试、2 包测试、CRC、干净安装、无 LangGraph 和最终制品真实 HTTP+`glm-5.2` 通过；原后端仍为五 Agent且 Writer 是入口｜E-REVIEW-PACKAGE-001｜G-AR012-REVIEW-PACKAGE-001 PASS（独立本地服务）｜遗留：专用虚拟环境、无认证/TLS/durable queue/重启续跑；全文与生产 Gate 不变。
 - 2026-08-24｜AR-011 把 scientific-review 纳入原后端：Writer/Application/FastAPI/CLI 共用 Review Workflow Service，旧脚本不再旁路；50 tests 通过；正式 HTTP compare-only 触发两个全新 `glm-5.2` 阶段并持久化一致｜E-REVIEW-BACKEND-001｜G-AR011-REVIEW-BACKEND-001 PASS（本地同步服务）｜遗留：本次 live 未重写正文；无 durable queue/流式进度/进程重启续跑｜结论：A-FND-019 通过；生产级长任务能力仍未通过。

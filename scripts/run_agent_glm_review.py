@@ -26,6 +26,7 @@ def run(
     corpus: Path,
     baseline: Path,
     compare_only: bool = False,
+    generate_only: bool = False,
     idempotency_key: str = "glm-review-formal-backend-v1",
 ) -> dict[str, object]:
     settings = Settings(
@@ -50,10 +51,16 @@ def run(
         record = runtime.run_scientific_review(
             ReviewRunRequest(
                 project_id=PROJECT.name,
+                topic="分子动力学中金属韧性断裂",
+                objective="形成机制导向、跨文献综合的中文学术综述",
                 mode=(
                     ReviewRunMode.COMPARE_ONLY
                     if compare_only
-                    else ReviewRunMode.GENERATE_AND_COMPARE
+                    else (
+                        ReviewRunMode.GENERATE_ONLY
+                        if generate_only
+                        else ReviewRunMode.GENERATE_AND_COMPARE
+                    )
                 ),
                 corpus_relative_path=_project_relative(corpus),
                 baseline_relative_path=_project_relative(baseline),
@@ -74,12 +81,14 @@ def main() -> None:
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
     parser.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
     parser.add_argument("--compare-only", action="store_true")
+    parser.add_argument("--generate-only", action="store_true")
     parser.add_argument("--idempotency-key", default="glm-review-formal-backend-v1")
     args = parser.parse_args()
     result = run(
         corpus=args.corpus,
         baseline=args.baseline,
         compare_only=args.compare_only,
+        generate_only=args.generate_only,
         idempotency_key=args.idempotency_key,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))

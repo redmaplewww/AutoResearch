@@ -17,7 +17,6 @@ from autoresearch.contracts import (
     new_id,
     utc_now,
 )
-from autoresearch.domain_profiles import select_domain_profile
 from autoresearch.evidence import EvidenceService
 from autoresearch.handoffs import HandoffService
 from autoresearch.llm import LLMService
@@ -60,7 +59,6 @@ class OrchestratorAgent:
     def scope(self, raw_state: WorkflowState) -> dict:
         state = ResearchState.model_validate(raw_state)
         queries = self._queries(state.idea)
-        domain_profile = select_domain_profile(state.idea)
         llm_note = None
         llm_scope: dict[str, list[str] | str] | None = None
         if self.llm.available:
@@ -105,19 +103,23 @@ class OrchestratorAgent:
             "charter_id": charter_id,
             "project_id": state.project_id,
             "idea": state.idea,
-            "domain_profile": domain_profile.profile_id if domain_profile else "general_v1",
-            "research_questions": list(domain_profile.research_questions)
-            if domain_profile
-            else [
-                f"What measurable problem does this idea address: {state.idea[:220]}?",
-                "Which prior methods are the strongest baselines and boundary cases?",
-                "What result would falsify the proposed contribution?",
-            ],
-            "variables": list(domain_profile.variables) if domain_profile else [],
-            "falsification_tests": list(domain_profile.falsification_tests)
-            if domain_profile
-            else ["The proposed contribution must be rejected if its registered test fails."],
-            "required_inputs": list(domain_profile.required_inputs) if domain_profile else [],
+            "context_strategy": "dynamic_working_memory_v1",
+            "research_questions": (
+                list(llm_scope.get("research_questions", []))
+                if llm_scope and llm_scope.get("research_questions")
+                else [
+                    f"What measurable problem does this idea address: {state.idea[:220]}?",
+                    "Which prior methods are the strongest baselines and boundary cases?",
+                    "What result would falsify the proposed contribution?",
+                ]
+            ),
+            "variables": list(llm_scope.get("variables", [])) if llm_scope else [],
+            "falsification_tests": (
+                list(llm_scope.get("falsification_tests", []))
+                if llm_scope and llm_scope.get("falsification_tests")
+                else ["The proposed contribution must be rejected if its registered test fails."]
+            ),
+            "required_inputs": [],
             "llm_scope": llm_scope,
             "success_criteria": [
                 "Every material claim links to evidence IDs.",
@@ -158,7 +160,7 @@ class OrchestratorAgent:
             )
         )
 
-        packages = domain_profile.work_packages(state.project_id) if domain_profile else [
+        packages = [
             WorkPackage(
                 project_id=state.project_id,
                 title="WP1 Literature evidence",

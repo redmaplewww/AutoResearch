@@ -15,9 +15,9 @@ from autoresearch.contracts import (
     EvolutionProposal,
     KnowledgePartition,
     ManuscriptRevisionRequest,
-    MetalDamageAnalysisInput,
     PaperRecord,
     ProjectCreate,
+    ResearchResultInput,
     ResumeRequest,
     ReviewRunMode,
     ReviewRunRequest,
@@ -91,7 +91,7 @@ def run(
             "--execution-file",
             exists=True,
             dir_okay=False,
-            help="JSON object with registered metal-damage observations",
+            help="JSON object with a source-bound research result payload",
         ),
     ] = None,
     execution_idempotency_key: Annotated[
@@ -106,7 +106,7 @@ def run(
         seeds = [PaperRecord.model_validate({**raw, "project_id": project_id}) for raw in raw_items]
     execution_input = None
     if execution_file:
-        execution_input = MetalDamageAnalysisInput.model_validate_json(
+        execution_input = ResearchResultInput.model_validate_json(
             execution_file.read_text(encoding="utf-8")
         )
     runtime = AutoResearchApplication()
@@ -134,10 +134,8 @@ def register_execution(
     idempotency_key: Annotated[str, typer.Option("--idempotency-key")],
     work_package_id: Annotated[str | None, typer.Option("--work-package-id")] = None,
 ) -> None:
-    """Register a bounded metal-damage post-processing manifest without running shell code."""
-    input_data = MetalDamageAnalysisInput.model_validate_json(
-        input_file.read_text(encoding="utf-8")
-    )
+    """Register a bounded source-result manifest without interpreting its domain."""
+    input_data = ResearchResultInput.model_validate_json(input_file.read_text(encoding="utf-8"))
     runtime = AutoResearchApplication()
     try:
         _echo(
@@ -222,16 +220,14 @@ def status(
 @app.command("run-review")
 def run_review(
     project_id: Annotated[str, typer.Argument(help="Existing paper project ID")],
+    topic: Annotated[str, typer.Option("--topic", help="Research topic for this run")],
     idempotency_key: Annotated[str, typer.Option("--idempotency-key")],
-    mode: Annotated[ReviewRunMode, typer.Option("--mode")] = (
-        ReviewRunMode.GENERATE_AND_COMPARE
-    ),
-    corpus: Annotated[str, typer.Option("--corpus")] = (
-        "02_literature/REVIEW_CORPUS.json"
-    ),
-    baseline: Annotated[str, typer.Option("--baseline")] = (
-        "05_writing/MANUSCRIPT_REVIEW.md"
-    ),
+    objective: Annotated[str, typer.Option("--objective")] = "形成基于指定证据语料的学术综述",
+    language: Annotated[str, typer.Option("--language")] = "zh-CN",
+    audience: Annotated[str, typer.Option("--audience")] = "相关领域科研读者",
+    mode: Annotated[ReviewRunMode, typer.Option("--mode")] = (ReviewRunMode.GENERATE_AND_COMPARE),
+    corpus: Annotated[str, typer.Option("--corpus")] = ("02_literature/REVIEW_CORPUS.json"),
+    baseline: Annotated[str, typer.Option("--baseline")] = ("05_writing/MANUSCRIPT_REVIEW.md"),
 ) -> None:
     """Run the Writer Agent's persisted scientific-review workflow."""
     runtime = AutoResearchApplication()
@@ -240,6 +236,10 @@ def run_review(
             runtime.run_scientific_review(
                 ReviewRunRequest(
                     project_id=project_id,
+                    topic=topic,
+                    objective=objective,
+                    language=language,
+                    audience=audience,
                     mode=mode,
                     corpus_relative_path=corpus,
                     baseline_relative_path=baseline,

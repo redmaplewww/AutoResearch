@@ -30,8 +30,7 @@ def main() -> None:
     sources = load_review_corpus(corpus_path)
     references = {
         "url_to_unified_index": {
-            source.canonical_url: index
-            for index, source in enumerate(sources, start=1)
+            source.canonical_url: index for index, source in enumerate(sources, start=1)
         }
     }
     manuscript = manuscript_path.read_text(encoding="utf-8")
@@ -42,9 +41,7 @@ def main() -> None:
     quality_md_path.write_text(render_quality_report(quality), encoding="utf-8")
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     receipt["quality_status"] = quality["status"]
-    receipt["status"] = (
-        "completed" if quality["status"] == "pass" else "quality_gate_failed"
-    )
+    receipt["status"] = "completed" if quality["status"] == "pass" else "quality_gate_failed"
     article_dir = ROOT / receipt["untracked_runtime"]["storm_output_directory"]
     conversation_log = json.loads(
         (article_dir / "conversation_log.json").read_text(encoding="utf-8")
@@ -65,8 +62,7 @@ def main() -> None:
         PROJECT / "06_review/CLAIM_AUDIT.md",
     )
     receipt["artifacts"] = {
-        str(path.relative_to(ROOT)).replace("\\", "/"): _sha256(path)
-        for path in tracked
+        str(path.relative_to(ROOT)).replace("\\", "/"): _sha256(path) for path in tracked
     }
     receipt_path.write_text(
         json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

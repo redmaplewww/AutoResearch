@@ -98,7 +98,7 @@ def test_abstracts_create_draft_but_final_gate_blocks_result_claims(
         Path(runtime.settings.projects_dir) / "demo" / "05_writing" / "MANUSCRIPT_DRAFT.md"
     ).read_text(encoding="utf-8")
     assert "synthetic_fixture" not in draft
-    assert manuscript["generation_mode"] == "managed_glm_nature"
+    assert manuscript["generation_mode"] == "managed_llm_nature"
 
     answer = runtime.answer_paper(
         state["paper_ids"][0],

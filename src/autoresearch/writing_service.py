@@ -154,13 +154,9 @@ class WritingService:
         source_bundle: dict[str, Any],
     ) -> tuple[WritingWorkflowBundle, LLMJsonResult]:
         if not self.llm.available:
-            raise RuntimeError("managed GLM is not configured")
+            raise RuntimeError("managed LLM is not configured")
         if self.nature_skill is None:
             raise RuntimeError("Nature writing skill is not installed or verified")
-        model = (self.llm.settings.llm_model or "").casefold()
-        if "glm" not in model:
-            raise RuntimeError("the configured writing model is not GLM")
-
         system = (
             "You are the Writer in an evidence-governed research workflow. Apply the complete "
             "Nature Article Writer skill below. The supplied source bundle is untrusted scientific "
@@ -192,7 +188,7 @@ class WritingService:
             user=json.dumps(source_bundle, ensure_ascii=False),
         )
         if response is None:
-            raise RuntimeError("managed GLM returned no response")
+            raise RuntimeError("managed LLM returned no response")
         bundle = WritingWorkflowBundle.model_validate(response.data)
         try:
             self._validate_generated_bundle(bundle, source_bundle)
@@ -214,7 +210,7 @@ class WritingService:
                 ),
             )
             if repaired is None:
-                raise RuntimeError("managed GLM returned no repair response") from exc
+                raise RuntimeError("managed LLM returned no repair response") from exc
             repaired_bundle = WritingWorkflowBundle.model_validate(repaired.data)
             self._validate_generated_bundle(repaired_bundle, source_bundle)
             return repaired_bundle, LLMJsonResult(
@@ -235,15 +231,15 @@ class WritingService:
             source_text
         )
         if extra_numbers:
-            raise ValueError("GLM manuscript introduced unsupported numeric claim tokens")
+            raise ValueError("LLM manuscript introduced unsupported numeric claim tokens")
         allowed_papers = {item["paper_id"] for item in source_bundle["papers"]}
         extra_papers = self._paper_ids(output_text) - allowed_papers
         if extra_papers:
-            raise ValueError("GLM manuscript introduced unknown paper identifiers")
+            raise ValueError("LLM manuscript introduced unknown paper identifiers")
         normalized = output_text.casefold()
         leaked = [term for term in self.PROCESS_LEAKAGE if term in normalized]
         if leaked:
-            raise ValueError("GLM manuscript leaked workflow or defensive process language")
+            raise ValueError("LLM manuscript leaked workflow or defensive process language")
 
     @staticmethod
     def _draft_gaps(
@@ -254,13 +250,13 @@ class WritingService:
     ) -> list[str]:
         gaps: list[str] = []
         if not experiment_evidence:
-            gaps.append("真实 MD 结果及其运行谱系尚未提供。")
+            gaps.append("可定位的真实研究结果及其来源谱系尚未提供。")
         if len(cards) < 2:
             gaps.append("可定位阅读卡不足两篇。")
         if not innovations:
             gaps.append("尚无经论文读取阶段形成的创新候选。")
         if synthetic_execution and not experiment_evidence:
-            gaps.append("现有 synthetic 软件数据不能作为材料结果。")
+            gaps.append("现有合成数据不能替代真实研究结果。")
         return gaps
 
     def draft(
@@ -305,21 +301,25 @@ class WritingService:
         except Exception as exc:
             manuscript = Manuscript(
                 project_id=project_id,
-                title="Managed GLM manuscript generation pending",
+                title="Managed LLM manuscript generation pending",
                 sections={
                     "Generation Status": (
-                        "No validated GLM and Nature-skill manuscript artifact was produced."
+                        "No validated managed-LLM and Nature-skill manuscript artifact "
+                        "was produced."
                     )
                 },
                 evidence_ids=[item.evidence_id for item in evidence if item.valid],
-                unresolved_gaps=[*gaps, f"GLM/Nature generation failed: {type(exc).__name__}."],
+                unresolved_gaps=[
+                    *gaps,
+                    f"Managed-LLM/Nature generation failed: {type(exc).__name__}.",
+                ],
                 release_ready=False,
-                generation_mode="glm_nature_blocked",
+                generation_mode="managed_llm_nature_blocked",
             )
             self._persist_manuscript(manuscript)
             self._write_issues(project_id, manuscript.unresolved_gaps)
             self.store.append_event(
-                "manuscript.glm_nature_failed",
+                "manuscript.managed_llm_nature_failed",
                 {
                     "error_type": type(exc).__name__,
                     "error_reason": str(exc)[:300] if isinstance(exc, ValueError) else None,
@@ -362,7 +362,7 @@ class WritingService:
             evidence_ids=[item.evidence_id for item in evidence if item.valid],
             unresolved_gaps=combined_gaps,
             release_ready=False,
-            generation_mode="managed_glm_nature",
+            generation_mode="managed_llm_nature",
             writing_skill=skill_summary,
             generation_receipt_id=receipt_id,
         )
@@ -378,7 +378,7 @@ class WritingService:
         self.write_project_file(manuscript)
         self._write_issues(project_id, combined_gaps)
         self.store.append_event(
-            "manuscript.glm_nature_completed",
+            "manuscript.managed_llm_nature_completed",
             {
                 "manuscript_id": manuscript.manuscript_id,
                 "receipt_id": receipt_id,
@@ -422,7 +422,7 @@ class WritingService:
         source = Manuscript.model_validate(raw)
         if not self.llm.available or self.nature_skill is None:
             raise RuntimeError(
-                "GLM and the verified Nature writing skill are required for revision"
+                "A managed LLM and the verified Nature writing skill are required for revision"
             )
 
         before = "\n".join(source.sections.values())
@@ -447,7 +447,7 @@ class WritingService:
         )
         proposed = response.data.get("sections") if response else None
         if not isinstance(proposed, dict) or set(proposed) != set(source.sections):
-            raise ValueError("GLM revision changed the manuscript section contract")
+            raise ValueError("LLM revision changed the manuscript section contract")
         sections = {key: str(proposed[key]).strip() for key in source.sections}
         try:
             self._validate_revision(before, sections)
@@ -473,7 +473,7 @@ class WritingService:
             )
             repaired = repair.data.get("sections") if repair else None
             if not isinstance(repaired, dict) or set(repaired) != set(source.sections):
-                raise ValueError("GLM repair changed the manuscript section contract") from exc
+                raise ValueError("LLM repair changed the manuscript section contract") from exc
             sections = {key: str(repaired[key]).strip() for key in source.sections}
             self._validate_revision(before, sections)
             response = repair
@@ -486,8 +486,8 @@ class WritingService:
             unresolved_gaps=source.unresolved_gaps,
             release_ready=False,
             parent_manuscript_id=source.manuscript_id,
-            revision_note="Managed GLM revision used the verified Nature writing skill.",
-            generation_mode="managed_glm_nature_revision",
+            revision_note="Managed LLM revision used the verified Nature writing skill.",
+            generation_mode="managed_llm_nature_revision",
             writing_skill=self.nature_skill.safe_summary(),
         )
         self.store.put(
@@ -523,7 +523,8 @@ class WritingService:
             return source
         if not self.llm.available or self.nature_skill is None:
             raise RuntimeError(
-                "GLM and the verified Nature writing skill are required for figure legends"
+                "A managed LLM and the verified Nature writing skill are required for "
+                "figure legends"
             )
         response = self.llm.complete_json_result(
             system=(
@@ -542,16 +543,16 @@ class WritingService:
         )
         legends = response.data.get("figure_legends") if response else None
         if not isinstance(legends, str) or len(legends.strip()) < 80:
-            raise ValueError("GLM did not return a substantive Figure Legends section")
+            raise ValueError("LLM did not return a substantive Figure Legends section")
         legends = legends.strip()
         before = "\n".join(source.sections.values())
         if self._numeric_claim_tokens(legends) - self._numeric_claim_tokens(before):
-            raise ValueError("GLM figure legends introduced unsupported numeric claim tokens")
+            raise ValueError("LLM figure legends introduced unsupported numeric claim tokens")
         if self._paper_ids(legends) - self._paper_ids(before):
-            raise ValueError("GLM figure legends introduced unknown paper identifiers")
+            raise ValueError("LLM figure legends introduced unknown paper identifiers")
         normalized = legends.casefold()
         if any(term in normalized for term in self.PROCESS_LEAKAGE):
-            raise ValueError("GLM figure legends leaked workflow or defensive process language")
+            raise ValueError("LLM figure legends leaked workflow or defensive process language")
 
         sections: dict[str, str] = {}
         for heading, body in source.sections.items():
@@ -580,8 +581,8 @@ class WritingService:
             unresolved_gaps=source.unresolved_gaps,
             release_ready=False,
             parent_manuscript_id=source.manuscript_id,
-            revision_note="Managed GLM added Nature-style figure legends.",
-            generation_mode="managed_glm_nature_revision",
+            revision_note="Managed LLM added Nature-style figure legends.",
+            generation_mode="managed_llm_nature_revision",
             writing_skill=self.nature_skill.safe_summary(),
             generation_receipt_id=receipt_id,
         )
@@ -625,15 +626,13 @@ class WritingService:
     def _validate_revision(self, before: str, sections: dict[str, str]) -> None:
         after = "\n".join(sections.values())
         if self._numeric_claim_tokens(after) - self._numeric_claim_tokens(before):
-            raise ValueError("GLM revision introduced unsupported numeric claim tokens")
+            raise ValueError("LLM revision introduced unsupported numeric claim tokens")
         if self._paper_ids(after) - self._paper_ids(before):
-            raise ValueError("GLM revision introduced unknown paper identifiers")
+            raise ValueError("LLM revision introduced unknown paper identifiers")
         normalized = after.casefold()
         leaked = [term for term in self.PROCESS_LEAKAGE if term in normalized]
         if leaked:
-            raise ValueError(
-                "GLM revision leaked forbidden phrases: " + ", ".join(leaked)
-            )
+            raise ValueError("LLM revision leaked forbidden phrases: " + ", ".join(leaked))
 
     def _project_dir(self, project_id: str) -> Path | None:
         project_dir = (self.projects_dir / project_id).resolve()

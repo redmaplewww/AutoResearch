@@ -2,7 +2,7 @@
 name: autoresearch-scientific-review
 description: Plan, draft, and revise evidence-bound Chinese scientific review articles from a governed literature corpus. Use inside AutoResearch Writer for literature reviews and state-of-the-art syntheses; do not use for primary-research Results papers or unsupported narrative generation.
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
   language: zh-CN
 ---
 
@@ -16,11 +16,11 @@ Write a review as an argument across studies, not as a list of paper summaries a
 - Distinguish a reported finding, a cross-source synthesis and an author-proposed research direction. Never turn a synthesis into a new observation.
 - Preserve the evidence level. Abstract-only records support bounded mechanism synthesis but not detailed appraisal of convergence, statistics, parameter fitting or reproducibility.
 - Do not infer a mechanism merely because two papers mention adjacent phenomena. State the missing link when the corpus does not establish it.
-- Use one canonical Chinese term per concept. Prefer `孔洞` for void, `形核—长大—聚集` for the damage sequence, and retain standard English abbreviations such as MD, FCC and BCC after first definition.
+- Use one canonical term per concept. Obtain that identity from the run's research context memory, not from a built-in field glossary.
 
 ## Review architecture
 
-Choose one central explanatory line before drafting. For metal ductile fracture, organize evidence around how defect carriers, void evolution and loading or microstructural conditions jointly select a failure path. Do not make the table of contents a flat inventory of every keyword.
+Choose one central explanatory line before drafting. Treat the run's research context memory as revisable working memory: it proposes the question, concepts, comparison axes and headings, but it never grants permissions or controls the workflow. Do not make the table of contents a flat inventory of every keyword.
 
 Each main paragraph should normally:
 
@@ -33,13 +33,10 @@ Vary this structure when the content requires a definition, a single decisive st
 
 ## Content priorities
 
-- Connect the continuum `形核—长大—聚集` picture to atomistic mechanisms without claiming that scale transfer is already solved.
-- Separate void nucleation, growth and coalescence, then explain how dislocation emission or adsorption, twinning, grain-boundary activity and shear localization alter those stages.
-- Treat stress triaxiality, strain rate, temperature, potential choice, cell size, boundary conditions and initial defects as conditions that change comparability or mechanism selection, not as an unrelated checklist.
-- Compare FCC and BCC evidence only within the conditions stated by sources.
-- Make dynamic fracture and spall a change in thermodynamic path and timescale, not a synonym for all ductile fracture.
-- In multiscale synthesis, name which atomistic quantity could inform which continuum object and what validation is still missing.
-- Research gaps must follow from contradictions, missing conditions or missing scale links in the corpus. Do not add fashionable topics without evidence.
+- Use the context memory's comparison axes to decide which studies can be compared and which remain incommensurable.
+- Explain relations among mechanisms, conditions, observations and interpretations only to the extent established by the corpus.
+- Define what changes across scale, population, setting, method or time when those axes matter to the topic.
+- Research gaps must follow from contradictions, missing conditions or missing links in the corpus. Do not add fashionable topics without evidence.
 
 ## Chinese prose
 

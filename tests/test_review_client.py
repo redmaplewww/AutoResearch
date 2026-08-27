@@ -18,7 +18,11 @@ from autoresearch.review_client import RemoteReviewWorkflowClient
 
 
 def _request() -> ReviewRunRequest:
-    return ReviewRunRequest(project_id="demo", idempotency_key="remote-review-001")
+    return ReviewRunRequest(
+        project_id="demo",
+        topic="远程客户端跨领域综述",
+        idempotency_key="remote-review-001",
+    )
 
 
 def _record() -> ReviewRunRecord:

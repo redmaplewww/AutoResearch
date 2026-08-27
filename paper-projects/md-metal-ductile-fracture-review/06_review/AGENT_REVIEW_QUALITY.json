@@ -2,9 +2,11 @@
   "grounding": {
     "status": "pass",
     "failures": [],
-    "chinese_characters": 6229,
-    "citation_occurrences": 141,
+    "content_characters": 7389,
+    "citation_occurrences": 137,
     "distinct_sources": 21,
+    "required_distinct_sources": 14,
+    "required_citation_occurrences": 24,
     "unknown_source_ids": [],
     "outside_corpus_numbers": [],
     "placeholders": [],
@@ -13,37 +15,42 @@
   "manuscript": {
     "status": "pass",
     "failures": [],
-    "metrics": {
-      "chinese_characters": 6303,
-      "in_text_citation_occurrences": 141,
-      "unique_in_text_citations": 21,
-      "cited_sources": 21,
-      "corpus_sources": 21
-    },
-    "coverage": {
-      "ductile_fracture": true,
-      "md_modeling": true,
-      "void_nucleation": true,
-      "void_growth": true,
-      "void_coalescence": true,
-      "dislocation": true,
-      "twinning": true,
-      "shear_localization": true,
-      "stress_state": true,
-      "strain_rate": true,
-      "temperature": true,
-      "microstructure": true,
-      "multiscale": true,
-      "limitations": true,
-      "future_work": true,
-      "synthesis": true
-    },
-    "missing_coverage": [],
-    "unknown_citations": [],
-    "ignored_crystallographic_directions": [
-      "[100]"
+    "missing_concepts": [
+      "纳米晶金属",
+      "模型设置敏感性"
     ],
-    "placeholders": [],
-    "secret_like_text_present": false
+    "concept_coverage_ratio": 0.875,
+    "concept_coverage": {
+      "韧性断裂": true,
+      "孔洞形核": true,
+      "孔洞长大": true,
+      "孔洞聚结": true,
+      "位错剪切环发射": true,
+      "位错吸收式孔洞长大": true,
+      "应力三轴度": true,
+      "滑移-孪生转变": true,
+      "层裂强度": true,
+      "微层裂": true,
+      "晶间断裂": true,
+      "纳米晶金属": false,
+      "临界韧带距离": true,
+      "形核与长大模型": true,
+      "高熵合金韧性失效": true,
+      "模型设置敏感性": false
+    },
+    "metrics": {
+      "content_characters": 7553,
+      "chinese_characters": 5883,
+      "headings": 13,
+      "paragraphs": 29,
+      "sentences": 110,
+      "mean_sentence_characters": 69.9,
+      "max_sentence_characters": 378,
+      "citation_occurrences": 138,
+      "unique_citations": 22,
+      "citations_per_1000_characters": 18.27,
+      "evidence_boundary_repetitions": 2,
+      "generic_transition_count": 0
+    }
   }
 }

@@ -37,6 +37,8 @@
 
 按时间倒序追加：日期、完成事项、证据 ID、遗留问题、下一步和确认来源。不要覆盖旧记录。
 
+- 2026-08-27｜完成 AR-013 情境记忆重构｜删除核心领域 profile/关键词路由与金属专用执行输入；review 请求严格接收 topic/objective/language/audience/constraints，新增 `context_only`；模型形成 `ResearchContextMemory`，代码只编译计划并执行来源/数字/状态门禁；同一 HTTP 入口真实 `glm-5.2` 完成原主题长文和软件供应链新情境；独立包 0.2.0 构建/CRC/clean install 且无 LangGraph/领域控制内容｜证据：E-CONTEXT-MEMORY-001｜遗留：第二领域语料为明确 synthetic acceptance fixture，未生成可发布综述；同步服务仍无 durable worker｜下一步：用户质检新候选，生产化另建 worker｜确认来源：用户本轮指令。
+
 - 2026-08-25｜完成 AR-012 scientific-review 独立打包｜新增独立 distribution、FastAPI/CLI、能力合同、专用存储配置与原后端远程 client；最终 wheel/ZIP CRC 通过，干净 Python 3.12 环境安装且无 LangGraph；54 个根测试与 2 个包测试通过；安装后服务经原 FastAPI→Writer→HTTP 调用受管 `glm-5.2` 两个全新编辑阶段，HTTP 201、持久化一致、5 Agent 身份不变｜证据：E-REVIEW-PACKAGE-001｜遗留：专用虚拟环境部署；无认证/TLS/durable queue/重启续跑｜下一步：部署时在环回或受控内网启动独立服务并配置原后端 URL｜确认来源：用户本轮指令。
 
 - 2026-08-24｜完成 AR-011 scientific-review 正式后端接入｜统一调用链为 FastAPI/CLI → Application → Writer Agent → Review Workflow Service → AgentReviewService；review run 状态、失败、审计、项目内路径与幂等已落地；50 tests 通过；真实 HTTP compare-only 触发 2 个全新 `glm-5.2` 编辑阶段并持久化查询一致｜证据：E-REVIEW-BACKEND-001｜遗留：当前同步单进程，不含队列/流式进度/进程重启续跑；本次 live 未重复生成正文｜下一步：前端可直接调用 `/review-runs`，生产化时再引入 durable worker｜确认来源：用户本轮指令。
