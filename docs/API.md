@@ -50,6 +50,16 @@ POST /runs/{id}/resume：
 | GET | /review-runs/{review_run_id} | 查询 completed/failed 运行与产物索引 |
 | GET | /projects/{project_id}/review-runs | 列出项目综述运行 |
 
+V2 工作台使用同一运行时的版本化适配路径：
+
+| 方法 | 路径 | 作用 |
+|---|---|---|
+| POST | /api/v1/projects/{project_id}/review-runs | 用主题、目标、语言、读者、约束和模式启动 Writer scientific-review |
+| GET | /api/v1/projects/{project_id}/review-runs | 列出含主题、模型、质量与产物索引的运行 |
+| GET | /api/v1/projects/{project_id}/review-runs/{review_run_id}/artifacts/{key} | 只读取该运行登记且位于项目目录内的文本产物 |
+
+`key` 不能指定任意路径；服务只接受运行回执中的产物键，并限制为项目目录内不超过 5 MiB 的 Markdown、JSON、TXT 或 YAML 文本。
+
 POST /review-runs 示例：
 
     {

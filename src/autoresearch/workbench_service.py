@@ -15,6 +15,8 @@ from autoresearch.contracts import (
     EvidenceType,
     PaperRecord,
     ReadingCard,
+    ReviewRunRecord,
+    ReviewRunRequest,
     new_id,
     utc_now,
 )
@@ -37,6 +39,8 @@ from autoresearch.workbench_contracts import (
     ResearchBriefCreate,
     ReviewCreate,
     RunEvent,
+    ScientificReviewArtifact,
+    ScientificReviewCreate,
     SearchCreate,
     SynthesisCreate,
     TaskStatus,
@@ -190,6 +194,7 @@ class WorkbenchService:
     def capabilities(self) -> list[CapabilityStatus]:
         llm_configured = bool(self.llm.available)
         network_configured = bool(self.settings.network_enabled)
+        review_backend = self.application.review_workflow.safe_status()
         return [
             CapabilityStatus(
                 capability="llm",
@@ -235,7 +240,139 @@ class WorkbenchService:
                 available=True,
                 reason="受控项目目录可用。",
             ),
+            CapabilityStatus(
+                capability="scientific_review",
+                state=(
+                    CapabilityState.CONFIGURED
+                    if llm_configured and review_backend.get("health") != "unavailable"
+                    else CapabilityState.UNAVAILABLE
+                ),
+                configured=llm_configured,
+                available=(
+                    None
+                    if llm_configured and review_backend.get("health") != "unavailable"
+                    else False
+                ),
+                reason=(
+                    "Scientific-review Writer 入口已配置；真实可用性由每次运行回执确认。"
+                    if llm_configured and review_backend.get("health") != "unavailable"
+                    else "Scientific-review 需要受管模型和可用的写作服务。"
+                ),
+                resolution=(
+                    None
+                    if llm_configured and review_backend.get("health") != "unavailable"
+                    else "检查受管模型配置和 scientific-review 服务健康状态。"
+                ),
+            ),
         ]
+
+    def create_scientific_review(
+        self,
+        project_id: str,
+        request: ScientificReviewCreate,
+        *,
+        idempotency_key: str | None,
+    ) -> ReviewRunRecord:
+        self._project(project_id)
+        self._require_llm()
+        if not idempotency_key or len(idempotency_key) < 8:
+            raise WorkbenchError(
+                status_code=422,
+                code="idempotency_key_required",
+                message="启动综述需要有效的幂等键。",
+                resolution="由前端重新提交；不要重复点击生成按钮。",
+            )
+        project_dir = self.projects.project_path(project_id)
+        corpus_path = (project_dir / request.corpus_relative_path).resolve()
+        if not corpus_path.is_relative_to(project_dir) or not corpus_path.is_file():
+            raise WorkbenchError(
+                status_code=409,
+                code="review_corpus_missing",
+                message="项目中没有可用的综述语料。",
+                resolution=(
+                    "先在论文搜集与阅读流程建立 02_literature/REVIEW_CORPUS.json，"
+                    "或填写项目内已有语料的相对路径。"
+                ),
+            )
+        try:
+            return self.application.run_scientific_review(
+                ReviewRunRequest(
+                    project_id=project_id,
+                    idempotency_key=idempotency_key,
+                    **request.model_dump(),
+                )
+            )
+        except ValueError as exc:
+            raise WorkbenchError(
+                status_code=409,
+                code="scientific_review_conflict",
+                message=str(exc),
+                resolution="检查运行模式、项目内相对路径和幂等键后重试。",
+            ) from exc
+
+    def list_scientific_reviews(self, project_id: str) -> list[ReviewRunRecord]:
+        self._project(project_id)
+        return self.application.list_review_runs(project_id)
+
+    def get_scientific_review(
+        self,
+        project_id: str,
+        review_run_id: str,
+    ) -> ReviewRunRecord:
+        self._project(project_id)
+        record = self.application.get_review_run(review_run_id)
+        if record is None or record.project_id != project_id:
+            raise WorkbenchError(
+                status_code=404,
+                code="scientific_review_not_found",
+                message="当前项目中没有该综述运行。",
+                resolution="刷新运行列表并重新选择。",
+            )
+        return record
+
+    def scientific_review_artifact(
+        self,
+        project_id: str,
+        review_run_id: str,
+        key: str,
+    ) -> ScientificReviewArtifact:
+        record = self.get_scientific_review(project_id, review_run_id)
+        relative_path = record.artifacts.get(key)
+        if not relative_path:
+            raise WorkbenchError(
+                status_code=404,
+                code="scientific_review_artifact_not_found",
+                message="该运行没有请求的产物。",
+                resolution="选择运行回执中已经列出的稿件、情境或质检产物。",
+            )
+        project_dir = self.projects.project_path(project_id)
+        target = (project_dir / relative_path).resolve()
+        allowed_suffixes = {".md", ".json", ".txt", ".yaml", ".yml"}
+        if (
+            not target.is_relative_to(project_dir)
+            or target.suffix.lower() not in allowed_suffixes
+            or not target.is_file()
+        ):
+            raise WorkbenchError(
+                status_code=404,
+                code="scientific_review_artifact_unavailable",
+                message="综述产物不在当前后端可读取的项目目录中。",
+                resolution="检查独立服务是否与主后端共享同一项目目录。",
+            )
+        if target.stat().st_size > 5 * 1024 * 1024:
+            raise WorkbenchError(
+                status_code=413,
+                code="scientific_review_artifact_too_large",
+                message="综述产物超过前端预览限制。",
+                resolution="通过项目文件目录审阅该产物。",
+            )
+        return ScientificReviewArtifact(
+            review_run_id=review_run_id,
+            key=key,
+            relative_path=relative_path,
+            media_type="application/json" if target.suffix.lower() == ".json" else "text/markdown",
+            content=target.read_text(encoding="utf-8"),
+        )
 
     def _require_llm(self) -> None:
         if not self.llm.available:

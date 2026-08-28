@@ -27,7 +27,10 @@
 | F-GOV-002 | 论文项目文件夹模板与独立账本 | P0 | 已完成 | P0 | 目录 allowlist 完整、模板 `--validate` 通过、占位边界清晰 | E-TPL-001 |
 | F-GOV-003 | 论文项目实例化服务 | P0 | 进行中 | F-GOV-002 / P1 | 从模板创建唯一 project_id，原子写入 manifest/账本，失败可回滚 | E-RUN-001、E-PROJECT-001 |
 | F-GOV-004 | 里程碑到 Project-to-Act 同步 | P1 | 进行中 | F-WF-004 / P4 | 只在范围/里程碑/验收变化时更新，不把逐节点日志写入账本 | E-PROJECT-001 |
-| F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | CLI/API 与未来 Web 共享 Application；scientific-review 可进程内或由 Writer 经 HTTP 调用独立服务，Web UI、认证仍待补 | E-RUN-001、E-JOURNEY-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001 |
+| F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | CLI/API/Web 共享 Application；scientific-review 可进程内或由 Writer 经 HTTP 调用独立服务；本机 Web 已接入，生产认证仍待补 | E-RUN-001、E-JOURNEY-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001、E-AR015-UI-001 |
+| F-GOV-006 | V2 项目级 Web 证据工作台 | P0 | 已完成 | AR-008 | 11 个路由入口、真实持久化或明确禁用；无 demo fixture/空按钮 | E-AR008-SW-001、E-AR008-UI-001 |
+| F-GOV-007 | 稳定 `/api/v1` 工作台合同 | P0 | 已完成 | AR-008 | 项目/能力/Idea/论文/阅读/综合/报告/稿件/审核/文件/知识/run 通过合同测试 | E-AR008-SW-001 |
+| F-GOV-008 | 任意主题 scientific-review Web 写作台 | P0 | 已完成 | AR-015 | 无领域选择器；主题/约束、运行历史、情境、稿件、质量和失败恢复均绑定 Writer review-run；宽屏/移动无溢出 | E-AR015-UI-001 |
 
 ### B. 五 Agent 业务能力
 
@@ -142,6 +145,7 @@
 
 ## 功能变更历史
 
+- 2026-08-28｜F-GOV-005/006/007/008｜将 AR-008 项目工作台合入最新完整分支，并把任意主题 scientific-review 正式接到“论文写作”：无领域包选择，工作记忆、稿件、质量和运行历史来自 Writer；真实 GLM 成功稿与失败回执均可恢复；同步代理超时与模型/客户端对齐｜证据：E-AR015-UI-001｜确认来源：用户要求更新到现有前端。
 - 2026-08-27｜F-AG-018/F-AG-019｜同一 API/Writer/GLM 对材料、软件、生物医学三领域真实公开摘要生成短综述；长度请求优先于默认长文目标，checkpoint 身份加入 corpus hash，术语包装与数字格式通用归一化；情境精确术语覆盖改为诊断而非 Gate｜证据：E-THREE-DOMAIN-001｜确认来源：用户本轮三领域测试指令。
 - 2026-08-27｜F-AG-018/F-AG-019/F-GOV-005｜领域知识退化为版本化 `ResearchContextMemory`；新增严格请求与 context-only 启动，规划/正文/修订/coverage 读取当前情境；公共执行输入改为 opaque source-bound result registration；移除领域 registry/profile/switch｜证据：E-CONTEXT-MEMORY-001｜确认来源：用户本轮指令。
 

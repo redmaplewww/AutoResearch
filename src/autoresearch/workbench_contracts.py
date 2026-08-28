@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from autoresearch.contracts import new_id, utc_now
+from autoresearch.contracts import ReviewRunMode, new_id, utc_now
 
 
 class TaskStatus(StrEnum):
@@ -147,6 +147,37 @@ class ManuscriptRevisionCreate(BaseModel):
 class ReviewCreate(BaseModel):
     target_type: str = Field(pattern=r"^(report|manuscript)$")
     target_id: str
+
+
+class ScientificReviewCreate(BaseModel):
+    topic: str = Field(min_length=3, max_length=500)
+    objective: str = Field(
+        default="形成基于指定证据语料的学术综述",
+        min_length=3,
+        max_length=1000,
+    )
+    language: str = Field(default="zh-CN", min_length=2, max_length=30)
+    audience: str = Field(default="相关领域科研读者", min_length=2, max_length=200)
+    writing_constraints: list[str] = Field(default_factory=list, max_length=30)
+    mode: ReviewRunMode = ReviewRunMode.GENERATE_ONLY
+    corpus_relative_path: str = Field(
+        default="02_literature/REVIEW_CORPUS.json",
+        min_length=1,
+        max_length=500,
+    )
+    baseline_relative_path: str = Field(
+        default="05_writing/MANUSCRIPT_REVIEW.md",
+        min_length=1,
+        max_length=500,
+    )
+
+
+class ScientificReviewArtifact(BaseModel):
+    review_run_id: str
+    key: str
+    relative_path: str
+    media_type: str
+    content: str
 
 
 class FindingResolution(BaseModel):

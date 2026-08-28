@@ -20,6 +20,7 @@ from autoresearch.workbench_contracts import (
     ReportCreate,
     ResearchBriefCreate,
     ReviewCreate,
+    ScientificReviewCreate,
     SearchCreate,
     SynthesisCreate,
 )
@@ -233,6 +234,40 @@ def register_workbench_api(app: FastAPI, runtime: AutoResearchApplication) -> No
             project_id,
             request,
             idempotency_key=idempotency_key,
+        )
+
+    @app.get("/api/v1/projects/{project_id}/review-runs")
+    def list_scientific_reviews(project_id: str):
+        return runtime.workbench.list_scientific_reviews(project_id)
+
+    @app.post("/api/v1/projects/{project_id}/review-runs", status_code=201)
+    def create_scientific_review(
+        project_id: str,
+        request: ScientificReviewCreate,
+        idempotency_key: IdempotencyKey = None,
+    ):
+        return runtime.workbench.create_scientific_review(
+            project_id,
+            request,
+            idempotency_key=idempotency_key,
+        )
+
+    @app.get("/api/v1/projects/{project_id}/review-runs/{review_run_id}")
+    def get_scientific_review(project_id: str, review_run_id: str):
+        return runtime.workbench.get_scientific_review(project_id, review_run_id)
+
+    @app.get(
+        "/api/v1/projects/{project_id}/review-runs/{review_run_id}/artifacts/{key}"
+    )
+    def get_scientific_review_artifact(
+        project_id: str,
+        review_run_id: str,
+        key: str,
+    ):
+        return runtime.workbench.scientific_review_artifact(
+            project_id,
+            review_run_id,
+            key,
         )
 
     @app.patch("/api/v1/reviews/{review_id}/findings")

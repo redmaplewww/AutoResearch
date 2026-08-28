@@ -1,6 +1,14 @@
 import type { NextRequest } from "next/server";
+import { Agent } from "undici";
 
 const backendUrl = process.env.AUTORESEARCH_API_URL ?? "http://127.0.0.1:8010";
+const backendDispatcher = new Agent({
+  headersTimeout: 750_000,
+  bodyTimeout: 750_000,
+  connectTimeout: 10_000,
+});
+
+export const runtime = "nodejs";
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 
@@ -19,9 +27,10 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
       headers,
       body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
       cache: "no-store",
+      dispatcher: backendDispatcher,
       // Streaming the incoming request body is required by Node's fetch implementation.
       duplex: "half",
-    } as RequestInit & { duplex: "half" });
+    } as RequestInit & { dispatcher: Agent; duplex: "half" });
     const responseHeaders = new Headers();
     for (const name of ["cache-control", "content-type", "etag"]) {
       const value = response.headers.get(name);

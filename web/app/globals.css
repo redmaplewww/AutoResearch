@@ -172,12 +172,59 @@ select { cursor: pointer; }
 .capability-card h3 { margin: 8px 0; }
 .capability-card p, .capability-card small { color: var(--muted); line-height: 1.6; }
 .danger-zone { border-top: 1px solid var(--red); margin-top: 35px; padding-top: 22px; }
+.review-studio { border-top: 1px solid var(--ink); padding-top: 20px; margin-bottom: 42px; }
+.studio-heading { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 18px; }
+.studio-heading h3 { font: 26px "Noto Serif SC", serif; margin: 2px 0 0; }
+.review-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 22px; border: 1px solid var(--line); background: var(--paper-deep); }
+.span-2 { grid-column: 1 / -1; }
+.advanced-fields { border-top: 1px solid var(--line); padding-top: 12px; }
+.advanced-fields summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.advanced-fields > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 13px; }
+.review-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 22px; }
+.review-runs { border: 1px solid var(--line); background: rgb(251 250 246 / 58%); padding: 15px; max-height: 720px; overflow-y: auto; }
+.review-runs .section-heading { padding: 2px 2px 11px; }
+.review-runs .section-heading h3 { font-size: 13px; }
+.review-runs .section-heading span { color: var(--muted); font: 11px "IBM Plex Mono", monospace; }
+.review-run { width: 100%; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; padding: 13px 3px; display: grid; gap: 5px; cursor: pointer; color: var(--ink); }
+.review-run:hover, .review-run.active { color: var(--teal); background: rgb(31 102 95 / 5%); }
+.review-run.active { box-shadow: inset 3px 0 var(--teal); padding-left: 11px; }
+.review-run span, .review-run small { color: var(--muted); font: 9px "IBM Plex Mono", monospace; text-transform: uppercase; }
+.review-run strong { font-size: 12px; line-height: 1.45; }
+.review-detail { min-width: 0; }
+.empty-review { min-height: 220px; border: 1px dashed var(--line); display: grid; place-items: center; align-content: center; gap: 9px; color: var(--muted); }
+.run-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); margin-bottom: 20px; }
+.run-summary div { padding: 16px; display: grid; gap: 6px; border-right: 1px solid var(--line); }
+.run-summary div:last-child { border-right: 0; }
+.run-summary span { color: var(--muted); font: 9px "IBM Plex Mono", monospace; }
+.run-summary strong { font: 22px "Noto Serif SC", serif; color: var(--teal); overflow-wrap: anywhere; }
+.context-memory, .quality-panel { border: 1px solid var(--line); background: rgb(251 250 246 / 76%); padding: 22px; margin-bottom: 20px; }
+.context-memory h4 { color: var(--teal); font-size: 12px; margin: 18px 0 7px; }
+.context-memory p, .context-memory li { color: #50524c; font-size: 13px; line-height: 1.7; }
+.context-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.context-grid ul, .context-grid ol { margin: 0; padding-left: 20px; }
+.concept-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.concept-list > span { display: grid; gap: 2px; padding: 7px 9px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 11px; }
+.concept-list small { color: var(--muted); font: 8px "IBM Plex Mono", monospace; }
+.context-memory .section-heading span, .quality-panel .section-heading span { color: var(--teal); font: 10px "IBM Plex Mono", monospace; text-transform: uppercase; }
+.quality-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 18px; }
+.quality-grid span { display: grid; gap: 6px; background: var(--white); padding: 13px; color: var(--muted); font-size: 11px; }
+.quality-grid strong { color: var(--ink); font-size: 17px; }
+.diagnostic-note { border-left: 3px solid var(--blue-gray); padding-left: 11px; color: var(--muted); font-size: 12px; line-height: 1.65; margin: 16px 0 0; }
+.manuscript-preview { background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow); padding: clamp(22px, 4vw, 42px); margin-bottom: 20px; }
+.manuscript-preview .artifact-head code { color: var(--muted); font-size: 9px; overflow-wrap: anywhere; text-align: right; }
+.manuscript-preview pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.95 "Noto Serif SC", serif; color: #383a35; }
+.section-divider { border-top: 1px solid var(--line); padding-top: 26px; margin: 12px 0 18px; }
+.section-divider span { color: var(--muted); font: 10px "IBM Plex Mono", monospace; letter-spacing: .12em; }
+.section-divider h3 { margin: 7px 0; }
+.section-divider p { color: var(--muted); font-size: 13px; }
 
 @media (max-width: 1050px) {
   .three-column { grid-template-columns: 1fr; }
   .action-band { grid-template-columns: 1fr 1fr; }
   .action-band .button { grid-column: 1 / -1; }
   .app-shell { grid-template-columns: 200px minmax(0, 1fr); }
+  .review-layout { grid-template-columns: 210px minmax(0, 1fr); }
+  .quality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
@@ -211,4 +258,12 @@ select { cursor: pointer; }
   .run-row > div:first-child { grid-template-columns: 1fr; gap: 5px; }
   .table-head, .table-row { grid-template-columns: 1fr 70px; }
   .table-head span:last-child, .table-row span:last-child { display: none; }
+  .review-form, .advanced-fields > div, .review-layout, .context-grid { grid-template-columns: 1fr; }
+  .span-2 { grid-column: auto; }
+  .review-runs { max-height: 260px; }
+  .run-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .run-summary div:nth-child(2) { border-right: 0; }
+  .run-summary div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .quality-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manuscript-preview .artifact-head code { text-align: left; }
 }

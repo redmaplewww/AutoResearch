@@ -88,10 +88,22 @@
 | A-V2-006 | 宽屏和移动端无页面级横向溢出 | 已通过 | 1440×900、390×844 computed layout 与真实截图 | E-AR008-UI-001 |
 | A-V2-007 | 20 篇授权论文/30 gold 问题质量 Pilot | 待检查 | locator、引用、综合与冲突人工盲审 | 无 |
 
+### AR-015 scientific-review 前端接入验收
+
+| 标准 ID | 标准 | 状态 | 验证方法 | 证据 ID |
+|---|---|---|---|---|
+| A-AR015-001 | V2 工作台与最新任意主题 scientific-review 后端位于同一完整分支 | 已通过 | Git 文件树、Python/Next 生产构建 | E-AR015-UI-001 |
+| A-AR015-002 | 论文写作页无领域选择器，主题/目标/语言/读者/约束/模式调用正式 Writer review-run | 已通过 | ASGI 合同、Vitest、真实浏览器 GLM 旅程 | E-AR015-UI-001 |
+| A-AR015-003 | 运行历史、工作记忆、稿件、grounding 和 context 诊断可读取，任意路径不能读取 | 已通过 | API 正例、越界负例、真实产物回读 | E-AR015-UI-001 |
+| A-AR015-004 | 模型/代理超时不生成假稿；失败终态与完成终态可经刷新恢复 | 已通过 | 180 秒真实失败、600 秒 checkpoint 重试、刷新恢复 | E-AR015-UI-001 |
+| A-AR015-005 | 宽屏与移动端写作台无页面级横向溢出 | 已通过 | 1440×900、390×844 computed layout 与截图 | E-AR015-UI-001 |
+| A-AR015-006 | 根/前端/独立包自动化、构建、依赖审计和 clean install 通过 | 已通过 | 60+6+2 tests、Ruff、lint/typecheck/build、npm audit、wheel install | E-AR015-UI-001 |
+
 ## 证据索引
 
 | 证据 ID | 时间 | 方法或命令 | 退出状态 | 版本或文件哈希 | 结果摘要 | 证据位置 | 有效期 |
 |---|---|---|---|---|---|---|---|
+| E-AR015-UI-001 | 2026-08-28 | AR-008 提交级合入；ASGI；真实 Next→FastAPI→Writer→GLM；失败/恢复；1440×900/390×844；60+6+2 tests；build/audit/clean install | 0（首次真实 run 按证据记录为 ReadTimeout，修复配置后复用 context 成功） | wheel `aef3e8a9...aa76f6`；ZIP `9d1fe0a8...d00794`；run `reviewrun_34d56956b84043db` | 3,635 字符、40 引用、8 来源；未知来源/语料外数字/占位/过程泄漏均 0；context coverage 71.43% 仅诊断；宽/移动无溢出 | `evidence/AR015_FRONTEND_INTEGRATION.json`、`tests/test_workbench_v2.py`、`web/components/scientific-review-studio.test.tsx` | Web/API/模型/代理/包变化前 |
 | E-AR008-SW-001 | 2026-08-23 | Ruff；32 pytest；前端 lint/typecheck/4 tests/build；ASGI V2 全旅程 | 0 | AR-008 收口提交后固化 | 项目→Idea→题录→阅读→综合→报告确认→论文版本→审核通过；离线不产假结果 | `tests/test_workbench_v2.py`、`docs/AutoResearch_完整功能设计手册_V2.md` | 代码/合同变化前 |
 | E-AR008-UI-001 | 2026-08-23 | 本机 127.0.0.1:3118/8318；真实创建/保存/导入/刷新；1440×900、390×844 | 0 | 截图随分支固化 | 生成与检索准确禁用；Idea/题录持久化；知识证据/文件/诊断可达；无页面级横向溢出 | `evidence/ar008-ui/`、`web/components/interaction-contract.test.ts` | Web/CSS/API 变化前 |
 | E-BASE-001 | 2026-08-21 | `python -m unittest tests.test_evidence_and_gates tests.test_knowledge_memory_evolution tests.test_workflow_spec -v`；解析 AutoResearch JSON 与 pyproject | 0 | 嵌套仓库当前工作树 clean；hash 待最终收口 | 28 tests OK；现有模板 14 Agent；LangGraph 为 optional dependency | `DeepReason-Agents-Framework/` 与本轮工具日志 | 30 天或底座变更前 |
@@ -128,10 +140,13 @@
 | G-AR012-REVIEW-PACKAGE-001 | 2026-08-25 | scientific-review 独立服务包 | wheel/ZIP、FastAPI/CLI、原 Writer 远程调用、clean install 与真实 GLM HTTP | PASS（独立本地服务） | E-REVIEW-PACKAGE-001 | 无豁免；要求专用虚拟环境，未宣称认证、队列、重启续跑或专家审核 |
 | G-AR013-CONTEXT-001 | 2026-08-27 | 跨领域情境与写作核心 | 严格请求、动态情境、通用执行、双领域 HTTP、独立包 | PASS（软件能力） | E-CONTEXT-MEMORY-001 | 第二领域使用 synthetic source fixture；未宣称真实综述、专家审核或生产队列 |
 | G-AR014-THREE-DOMAIN-001 | 2026-08-27 | 三领域短综述 | 同一 API/Writer/GLM、三组真实公开摘要、三篇短综述、通用门禁 | PASS（公开摘要级） | E-THREE-DOMAIN-001 | 情境精确术语覆盖仅诊断；未宣称全文系统综述、专家审核、临床建议或出版就绪 |
+| G-AR015-FRONTEND-001 | 2026-08-28 | scientific-review 前端正式接入 | V2 Web、版本化 API、Writer/GLM、运行恢复、宽屏/移动与独立包 | PASS（本机同步工作台） | E-AR015-UI-001 | 无 durable worker/认证/全文专家审核声明；公开摘要边界不变 |
 
 ## 验收记录
 
 按时间倒序追加：日期、检查范围、证据 ID、结果、遗留问题和结论。失败、跳过与过期证据也必须如实记录。
+
+- 2026-08-28｜AR-015 将 AR-008 V2 工作台与最新 scientific-review 合并：论文写作页无领域选择器，真实 GLM 首次 180 秒超时保存失败终态；超时对齐后复用 context 完成 3,635 字符、40 引用、8 来源稿，刷新恢复正文/情境/质检；宽屏和移动无溢出；60+6+2 tests、build/audit/clean install 通过｜E-AR015-UI-001｜G-AR015-FRONTEND-001 PASS（本机同步工作台）｜遗留：无 durable worker、流式进度、认证或全文专家审核。
 
 - 2026-08-27｜AR-014 三领域短综述：同一 API/Writer/受管 GLM 对材料科学、软件工程和生物医学分别完成 3,366/3,809/4,250 字符正文；每篇 8 个真实公开摘要来源，全部来源/数字/占位/过程泄漏门禁通过；修复通用格式与 checkpoint 身份问题，context 精确术语覆盖保留为诊断｜E-THREE-DOMAIN-001｜G-AR014-THREE-DOMAIN-001 PASS（公开摘要级）｜遗留：无全文系统性召回、专家审核或出版级质量声明。
 

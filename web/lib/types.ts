@@ -114,6 +114,62 @@ export interface Review {
   }>;
 }
 
+export type ReviewRunMode =
+  | "context_only"
+  | "generate_only"
+  | "generate_and_compare"
+  | "compare_only";
+
+export interface ScientificReviewRun {
+  review_run_id: string;
+  project_id: string;
+  mode: ReviewRunMode;
+  topic?: string;
+  objective?: string;
+  language?: string;
+  audience?: string;
+  writing_constraints?: string[];
+  status: "pending" | "running" | "completed" | "failed";
+  requested_at: string;
+  started_at?: string | null;
+  completed_at?: string | null;
+  artifacts: Record<string, string>;
+  quality: Record<string, unknown>;
+  model: Record<string, unknown>;
+  error_type?: string | null;
+  error_message?: string | null;
+}
+
+export interface ScientificReviewCreate {
+  topic: string;
+  objective: string;
+  language: string;
+  audience: string;
+  writing_constraints: string[];
+  mode: ReviewRunMode;
+  corpus_relative_path: string;
+  baseline_relative_path: string;
+}
+
+export interface ScientificReviewArtifact {
+  review_run_id: string;
+  key: string;
+  relative_path: string;
+  media_type: string;
+  content: string;
+}
+
+export interface ResearchContextMemory {
+  central_question: string;
+  working_thesis: string;
+  concepts: Array<{ name: string; aliases: string[]; source_ids: string[] }>;
+  comparison_axes: string[];
+  section_headings: string[];
+  terminology: Record<string, string>;
+  evidence_boundary: string;
+  writing_constraints: string[];
+}
+
 export interface Run {
   run_id: string;
   task_type: string;

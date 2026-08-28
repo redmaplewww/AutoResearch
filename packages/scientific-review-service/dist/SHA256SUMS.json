@@ -2,7 +2,7 @@
   "schema_version": 1,
   "version": "0.2.0",
   "artifacts": {
-    "autoresearch_scientific_review-0.2.0-py3-none-any.whl": "sha256:90572317a81b1b072dfae09cea21165b90a8fcf98d4e38465242e179a28119b3",
-    "autoresearch-scientific-review-0.2.0.zip": "sha256:5d4c550fe4c15ece8d375476370ded02252121b2d832e4bcda3de21733d2b3a3"
+    "autoresearch_scientific_review-0.2.0-py3-none-any.whl": "sha256:aef3e8a91850afc727aee846c699e76a152137c56d7f2b0385fc9564a1aa76f6",
+    "autoresearch-scientific-review-0.2.0.zip": "sha256:9d1fe0a8ff684e57dd4d587d15b53ae92070f8dbe0125a10f550e3e731d00794"
   }
 }

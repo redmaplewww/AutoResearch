@@ -50,7 +50,9 @@ seed JSON 每项可包含 title、abstract、authors、year、doi、url、source
     .venv\Scripts\autoresearch.exe review-status reviewrun_xxx
 
 综述命令和 HTTP API 调用同一个 Application 与 Writer Agent。当前版本为同步、单进程本地能力；
-长调用期间客户端应使用不低于模型配置的超时。不要把它描述为已有队列、流式进度或跨进程自动续跑。
+长调用期间模型默认超时为 600 秒，review client 为 650 秒，Web 客户端与代理为 720/750 秒；
+若连接中断，客户端应通过运行列表查询持久化终态，而不是自动重复生成。不要把它描述为已有队列、
+流式进度或跨进程自动续跑。
 
 如需独立部署写作模块，安装 `packages/scientific-review-service/dist/` 中的 wheel，启动独立服务，
 再在原后端配置：

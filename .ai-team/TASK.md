@@ -2,7 +2,7 @@
 
 - ID: `AR-015`
 - Title: `Integrate scientific-review workflow into the AutoResearch V2 frontend`
-- Status: `active`
+- Status: `done`
 - Owner: `Codex`
 - Next owner: `Codex`
 
@@ -12,12 +12,12 @@
 
 ## Acceptance scenarios
 
-- [ ] AR-008 项目工作台与最新 scientific-review 后端在同一完整分支可安装、启动和构建。
-- [ ] 论文写作工作区提供任意主题、目标、语言、读者、约束与运行模式输入，并调用正式 review-run API。
-- [ ] 页面可查看运行历史、情境工作记忆、稿件正文、来源/引用与质量诊断，明确情境精确术语覆盖不控制 Gate。
-- [ ] 生成入口只在受管 LLM 与项目 corpus 可用时运行；失败、超时和缺少语料均显示真实后端状态，不生成模板稿。
-- [ ] 前后端合同测试、Python/前端检查、生产构建、宽屏与移动端浏览器旅程通过。
-- [ ] Project-to-Act、repo-task-sync、diff 与秘密检查通过，并提交推送完整分支。
+- [x] AR-008 项目工作台与最新 scientific-review 后端在同一完整分支可安装、启动和构建。
+- [x] 论文写作工作区提供任意主题、目标、语言、读者、约束与运行模式输入，并调用正式 review-run API。
+- [x] 页面可查看运行历史、情境工作记忆、稿件正文、来源/引用与质量诊断，明确情境精确术语覆盖不控制 Gate。
+- [x] 生成入口只在受管 LLM 与项目 corpus 可用时运行；失败、超时和缺少语料均显示真实后端状态，不生成模板稿。
+- [x] 前后端合同测试、Python/前端检查、生产构建、宽屏与移动端浏览器旅程通过。
+- [x] Project-to-Act、repo-task-sync、diff 与秘密检查通过，并提交推送完整分支。
 
 ## Invariants
 
@@ -39,29 +39,34 @@
 - 已确认最新后端分支干净，AR-014 三领域真实 GLM 验收完成。
 - 已定位现有 V2 前端位于兄弟分支 `codex/ar-008-autoresearch-v2`，与最新分支共同基线为 `4051476`。
 - 已开始提交级合入 V2 前端，并保留最新 scientific-review API/Application 修改。
+- 已合入 AR-008 V2 项目工作台的完整软件提交，并保留 AR-013/014 Writer、review-run 和情境记忆实现。
+- 已在论文写作页增加任意主题表单、运行历史、情境/概念/结构、正文、比较和质量视图；原报告升级链保留。
+- 已增加 `/api/v1/projects/{id}/review-runs` 与受控 artifact 读取，越界、未知键、缺 corpus 和缺模型均 fail-closed。
+- 已用真实 `glm-5.2` 从页面运行：首次 180 秒超时保存并显示失败；600 秒重试复用情境完成 3,635 字符、40 引用、8 来源稿，全部 grounding 门禁通过。
+- 已把模型/client/Next 代理超时对齐为 600/720/750 秒；页面刷新可恢复后端完成终态，不会自动重复生成。
+- 已完成 1440×900 与 390×844 浏览器验收，两者无页面级横向溢出。
+- 根 60 tests、前端 6 tests、独立包 2 tests、Ruff、lint/typecheck/build、npm production audit、wheel clean install、doctor 与双 Project-to-Act validate 通过。
 
 ## Pending
 
-- 完成 AR-008 提交合入与治理账本冲突收敛。
-- 实现 review-run 工作台 API、前端表单/运行详情与测试。
-- 执行自动化、真实后端与浏览器宽屏/移动验收，提交并推送。
+- 无 AR-015 范围内待办。生产级异步 worker、流式进度、认证和全文专家审核仍属于后续 Gate。
 
 ## Next step
 
-完成 V2 前端提交合入，审计 review-run 现有持久化产物合同后实现前端适配。
+用户在现有前端验收 scientific-review 写作台；如进入生产部署，单独实现 durable worker、认证与跨进程恢复。
 
 ## Verification
 
-- [ ] `py -3.12 -m ruff check src tests scripts packages/scientific-review-service`
-- [ ] `PYTHONPATH=src py -3.12 -m pytest -W error -q`
-- [ ] `npm.cmd run lint && npm.cmd run typecheck && npm.cmd run test && npm.cmd run build`
-- [ ] Backend/API and browser wide/mobile customer journey
-- [ ] Root and paper-project Project-to-Act validate
-- [ ] `node .ai-team/check.mjs --base codex/ar-013-contextual-domain-memory`
-- [ ] `git diff --check` and tracked secret scan
+- [x] `py -3.12 -m ruff check src tests scripts packages/scientific-review-service`
+- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`（60 passed）
+- [x] `npm.cmd run lint && npm.cmd run typecheck && npm.cmd run test && npm.cmd run build`（6 tests）
+- [x] Backend/API and real GLM browser wide/mobile customer journey
+- [x] Root and paper-project Project-to-Act validate（valid + strict_valid）
+- [x] `node .ai-team/check.mjs --base origin/codex/ar-013-contextual-domain-memory`
+- [x] `git diff --check` and tracked secret scan
 
 ## Handoff note
 
 - From: `Codex`
 - To: `Codex`
-- Summary: AR-015 正在把任意主题 scientific-review 正式接入既有 AutoResearch V2 项目工作台。
+- Summary: AR-015 已把任意主题 scientific-review 正式接入既有 AutoResearch V2 项目工作台，并完成真实 GLM、失败恢复、宽屏/移动与完整分支验收。

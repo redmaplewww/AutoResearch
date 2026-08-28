@@ -10,6 +10,9 @@ import type {
   ReadingCard,
   Review,
   Run,
+  ScientificReviewArtifact,
+  ScientificReviewCreate,
+  ScientificReviewRun,
   Synthesis,
   VersionedArtifact,
 } from "@/lib/types";
@@ -24,6 +27,7 @@ export class ApiError extends Error {
 }
 
 const MODEL_TASK_TIMEOUT_MS = 190_000;
+const REVIEW_TASK_TIMEOUT_MS = 720_000;
 
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 30_000): Promise<T> {
   const controller = new AbortController();
@@ -153,6 +157,19 @@ export const api = {
     request<Review>(
       `/reviews/${reviewId}/findings`,
       json("PATCH", { finding_id: findingId, status, note }),
+    ),
+
+  scientificReviews: (id: string) =>
+    request<ScientificReviewRun[]>(`/projects/${id}/review-runs`),
+  createScientificReview: (id: string, payload: ScientificReviewCreate) =>
+    request<ScientificReviewRun>(
+      `/projects/${id}/review-runs`,
+      json("POST", payload),
+      REVIEW_TASK_TIMEOUT_MS,
+    ),
+  scientificReviewArtifact: (id: string, runId: string, key: string) =>
+    request<ScientificReviewArtifact>(
+      `/projects/${id}/review-runs/${runId}/artifacts/${encodeURIComponent(key)}`,
     ),
 
   evidence: (id: string) => request<Evidence[]>(`/projects/${id}/evidence`),

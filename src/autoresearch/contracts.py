@@ -541,6 +541,11 @@ class ReviewRunRecord(BaseModel):
     review_run_id: str = Field(default_factory=lambda: new_id("reviewrun"))
     project_id: str
     mode: ReviewRunMode
+    topic: str = ""
+    objective: str = ""
+    language: str = "zh-CN"
+    audience: str = ""
+    writing_constraints: list[str] = Field(default_factory=list)
     status: ReviewRunStatus = ReviewRunStatus.PENDING
     idempotency_key: str
     requested_at: datetime = Field(default_factory=utc_now)

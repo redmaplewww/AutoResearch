@@ -33,6 +33,8 @@
 
 按时间倒序追加：版本号、日期、状态、主要变更、原因、兼容性、证据 ID 和 Gate 结果。
 
+- `0.2.0.dev0` / standalone `0.2.0`｜2026-08-28｜AR-015 V2 frontend integration｜V2 项目工作台与任意主题 Writer scientific-review 合并；新增版本化 Web API、受控文本产物预览、运行/情境/正文/质量视图和长调用恢复；standalone 重建｜原因：用户要求正式更新到现有前端｜兼容性：旧 `/review-runs` 与报告→稿件链保留；ReviewRunRecord 新增有默认值的请求摘要字段；模型默认超时由 180 秒增至 600 秒；Web 新增 undici 7.29 代理依赖｜证据：E-AR015-UI-001｜Gate：本机前后端与公开摘要级真实 GLM PASS，异步 worker/认证/全文专家 Gate 仍 BLOCKED。
+
 - `0.2.0.dev0` / standalone `0.2.0`｜2026-08-27｜AR-014 three-domain short-review acceptance｜同一 Writer/API/受管 GLM 完成材料、软件、生物医学三篇真实公开摘要级短综述；长度约束优先、术语/数字格式归一化、corpus-hash checkpoint 与情境覆盖诊断落地｜原因：用户要求用三个领域验证无需领域包即可直接写作｜兼容性：API 字段不变；context 精确术语 coverage 由硬 Gate 改为诊断，来源与数字 grounding 仍 fail-closed；独立包重新构建｜证据：E-THREE-DOMAIN-001｜Gate：三领域公开摘要级 PASS，全文/专家/生产 Gate 仍 BLOCKED。
 
 - `0.2.0.dev0` / standalone `0.2.0`｜2026-08-27｜AR-013 contextual research memory｜取消领域包对写作与执行的控制；新主题直接通过同一 API 建立情境，正文链与独立包保持五 Agent/Writer 入口兼容｜原因：用户禁止把单一科研领域写死为底层 Agent｜兼容性：ReviewRunRequest 新增必填 topic 且 extra=forbid，旧调用必须补 topic；旧金属执行 schema 退出公共合同；0.1.0 独立包由 0.2.0 取代｜证据：E-CONTEXT-MEMORY-001｜Gate：跨领域软件能力 PASS，全文/专家/生产 Gate 仍 BLOCKED。

@@ -6,7 +6,8 @@ import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import type {
   Brief, Capability, Evidence, IdeaMessage, Paper, ProjectFile, ReadingCard,
-  Review, Run, Synthesis, VersionedArtifact, WorkspaceId,
+  ResearchContextMemory, Review, Run, ScientificReviewArtifact,
+  ScientificReviewRun, Synthesis, VersionedArtifact, WorkspaceId,
 } from "@/lib/types";
 
 type Shared = {
@@ -161,10 +162,82 @@ function ManuscriptWorkspace({ projectId, capabilities, revision, onChanged }: S
   async function create(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); setBusy(true); setError(""); try { await api.createManuscript(projectId, String(data.get("report")), String(data.get("venue"))); await manuscripts.load(); await onChanged(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } }
   const accepted = reports.data.filter((item) => item.status === "accepted");
   const selected = manuscripts.data.find((item) => item.manuscript_id === selectedId) ?? manuscripts.data.at(-1);
-  return <div className="workspace"><WorkspaceHeader number="06" eyebrow="VERSIONED WRITING" title="论文写作与实时版本修改">编辑只产生新版本，原稿与 claim 绑定不会被覆盖。</WorkspaceHeader><Notice text={error || reports.error || manuscripts.error} />
+  return <div className="workspace"><WorkspaceHeader number="06" eyebrow="SCIENTIFIC WRITING" title="证据约束综述与版本化写作">任意主题直接建立项目情境并由 Writer 生成；工作记忆只服务当前任务，不是领域包或流程控制器。</WorkspaceHeader><Notice text={error || reports.error || manuscripts.error} />
+    <ScientificReviewStudio projectId={projectId} capabilities={capabilities} revision={revision} onChanged={onChanged} />
+    <div className="section-divider"><span>REPORT TO MANUSCRIPT</span><h3>从已确认研究报告升级为版本化论文稿</h3><p>这条原有链路继续保留，编辑只产生新版本，原稿与 claim 绑定不会被覆盖。</p></div>
     <form className="action-band" onSubmit={(event) => void create(event)}><label>已确认报告<select name="report" required><option value="">选择报告</option>{accepted.map((item) => <option key={item.report_id} value={item.report_id}>{item.title} · V{item.version}</option>)}</select></label><label>目标期刊<input name="venue" placeholder="Nature Communications" required /></label><button className="button primary" type="submit" disabled={busy || !canGenerate || accepted.length === 0} title={!canGenerate ? "模型未配置" : accepted.length === 0 ? "没有已确认报告" : "升级为论文稿"}>生成论文稿</button></form>
     {selected && <ManuscriptEditor key={selected.manuscript_id} item={selected} versions={manuscripts.data} busy={busy} onSelect={setSelectedId} onError={setError} onBusy={setBusy} onSaved={manuscripts.load} />}
   </div>;
+}
+
+function artifactJson<T>(artifact?: ScientificReviewArtifact): T | null {
+  if (!artifact) return null;
+  try { return JSON.parse(artifact.content) as T; } catch { return null; }
+}
+
+function ScientificReviewStudio({ projectId, capabilities, revision, onChanged }: Shared) {
+  const reviews = useLoad(useCallback(() => api.scientificReviews(projectId), [projectId]), revision, [] as ScientificReviewRun[]);
+  const [selectedId, setSelectedId] = useState("");
+  const [artifacts, setArtifacts] = useState<Record<string, ScientificReviewArtifact>>({});
+  const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const reviewCapability = capability(capabilities, "scientific_review");
+  const canGenerate = reviewCapability ? reviewCapability.configured : Boolean(capability(capabilities, "llm")?.configured);
+  const selected = reviews.data.find((item) => item.review_run_id === selectedId);
+
+  const loadArtifacts = useCallback(async (run?: ScientificReviewRun) => {
+    if (!run) { setArtifacts({}); return; }
+    const keys = ["context_memory", "manuscript", "quality", "comparison"].filter((key) => run.artifacts[key]);
+    const loaded = await Promise.all(keys.map(async (key) => [key, await api.scientificReviewArtifact(projectId, run.review_run_id, key)] as const));
+    setArtifacts(Object.fromEntries(loaded));
+  }, [projectId]);
+
+  async function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
+    setBusy(true); setError(""); setArtifacts({});
+    try {
+      const run = await api.createScientificReview(projectId, {
+        topic: String(data.get("topic")), objective: String(data.get("objective")),
+        language: String(data.get("language")), audience: String(data.get("audience")),
+        writing_constraints: String(data.get("constraints") || "").split("\n").map((item) => item.trim()).filter(Boolean),
+        mode: String(data.get("mode")) as "context_only" | "generate_only" | "generate_and_compare" | "compare_only",
+        corpus_relative_path: String(data.get("corpus")), baseline_relative_path: String(data.get("baseline")),
+      });
+      await reviews.load(); setSelectedId(run.review_run_id); await loadArtifacts(run); await onChanged();
+      if (run.status === "failed") setError(run.error_message || "综述运行失败，请检查运行回执。");
+    } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); }
+  }
+
+  const context = artifactJson<ResearchContextMemory>(artifacts.context_memory);
+  const grounding = (selected?.quality.grounding ?? {}) as Record<string, unknown>;
+  const manuscriptQuality = (selected?.quality.manuscript ?? {}) as Record<string, unknown>;
+  const metrics = (manuscriptQuality.metrics ?? {}) as Record<string, unknown>;
+  const contextCoverage = manuscriptQuality.concept_coverage_ratio;
+  return <section className="review-studio" aria-label="Scientific review 写作台">
+    <div className="studio-heading"><div><p className="eyebrow">WRITER AGENT / CONTEXTUAL MEMORY</p><h3>任意主题科学综述</h3></div><span className={`status-pill ${canGenerate ? "active" : ""}`}>{canGenerate ? "configured" : "disabled"}</span></div>
+    <Notice text={error || reviews.error} />
+    {busy && <div className="notice warning" role="status"><Play size={15} />Writer 正在建立情境、生成正文并执行来源门禁。此请求可能需要数分钟，请勿重复提交。</div>}
+    <form className="review-form" onSubmit={(event) => void create(event)}>
+      <label className="span-2">研究主题<input name="topic" required minLength={3} placeholder="输入任意研究主题；无需选择领域包" /></label>
+      <label className="span-2">写作目标<textarea name="objective" rows={2} defaultValue="形成基于指定证据语料的学术综述" required /></label>
+      <label>语言<select name="language" defaultValue="zh-CN"><option value="zh-CN">中文</option><option value="en">English</option></select></label>
+      <label>目标读者<input name="audience" defaultValue="相关领域科研读者" required /></label>
+      <label>运行方式<select name="mode" defaultValue="generate_only"><option value="generate_only">生成综述（推荐）</option><option value="context_only">只建立工作记忆</option><option value="generate_and_compare">生成并与基准比较</option><option value="compare_only">仅比较现有稿件</option></select></label>
+      <label className="span-2">写作约束<textarea name="constraints" rows={3} placeholder={'每行一条，例如：正文控制在 3000–4200 个非空白字符\n以机制关系为主，避免逐篇罗列'} /></label>
+      <details className="advanced-fields span-2"><summary>项目内语料与基准路径</summary><div><label>证据语料<input name="corpus" defaultValue="02_literature/REVIEW_CORPUS.json" required /></label><label>比较基准<input name="baseline" defaultValue="05_writing/MANUSCRIPT_REVIEW.md" required /></label></div></details>
+      <button className="button primary span-2" type="submit" disabled={busy || !canGenerate} title={!canGenerate ? "受管模型或 scientific-review 服务未配置" : "调用正式 Writer Agent 综述工作流"}>{busy ? "正在运行…" : "启动证据约束综述"}</button>
+    </form>
+    <div className="review-layout">
+      <aside className="review-runs"><div className="section-heading"><h3>运行历史</h3><span>{reviews.data.length}</span></div>{reviews.data.length === 0 && <p className="muted">尚无 scientific-review 运行。</p>}{reviews.data.slice().reverse().map((run) => <button type="button" className={`review-run ${selected?.review_run_id === run.review_run_id ? "active" : ""}`} key={run.review_run_id} onClick={() => { setSelectedId(run.review_run_id); setArtifacts({}); setError(""); void loadArtifacts(run).catch((cause) => setError(errorMessage(cause))); }}><span>{run.status} · {run.mode}</span><strong>{run.topic || run.review_run_id}</strong><small>{run.model.model ? String(run.model.model) : "等待模型回执"}</small></button>)}</aside>
+      <div className="review-detail">{!selected ? <div className="empty-review"><FileUp size={24} /><p>建立语料后即可从任意主题开始。</p></div> : <>
+        <div className="run-summary"><div><span>STATUS</span><strong>{selected.status}</strong></div><div><span>SOURCES</span><strong>{String(grounding.distinct_sources ?? "—")}</strong></div><div><span>CITATIONS</span><strong>{String(grounding.citation_occurrences ?? metrics.citation_occurrences ?? "—")}</strong></div><div><span>CHARACTERS</span><strong>{String(metrics.content_characters ?? grounding.content_characters ?? "—")}</strong></div></div>
+        {selected.error_message && <div className="notice danger">{selected.error_type}: {selected.error_message}</div>}
+        {context && <section className="context-memory"><div className="section-heading"><h3>当前工作记忆</h3><span>不控制流程</span></div><h4>中心问题</h4><p>{context.central_question}</p><h4>工作论点</h4><p>{context.working_thesis}</p><h4>关键概念</h4><div className="concept-list">{context.concepts.map((item) => <span key={item.name}>{item.name}<small>{item.source_ids.join(" · ")}</small></span>)}</div><div className="context-grid"><div><h4>比较轴</h4><ul>{context.comparison_axes.map((item) => <li key={item}>{item}</li>)}</ul></div><div><h4>文章结构</h4><ol>{context.section_headings.map((item) => <li key={item}>{item}</li>)}</ol></div></div><h4>证据边界</h4><p>{context.evidence_boundary}</p></section>}
+        {selected.quality.manuscript != null && <section className="quality-panel"><div className="section-heading"><h3>确定性质检</h3><span>{String(grounding.status ?? manuscriptQuality.status ?? "unknown")}</span></div><div className="quality-grid"><span>未知来源 <strong>{Array.isArray(grounding.unknown_source_ids) ? grounding.unknown_source_ids.length : "—"}</strong></span><span>语料外数字 <strong>{Array.isArray(grounding.outside_corpus_numbers) ? grounding.outside_corpus_numbers.length : "—"}</strong></span><span>占位符 <strong>{Array.isArray(grounding.placeholders) ? grounding.placeholders.length : "—"}</strong></span><span>过程泄漏 <strong>{Array.isArray(grounding.process_leaks) ? grounding.process_leaks.length : "—"}</strong></span></div><p className="diagnostic-note">情境术语精确覆盖率 {typeof contextCoverage === "number" ? `${Math.round(contextCoverage * 100)}%` : "—"}，仅作为诊断信号；稿件是否通过仍由来源、数字、占位符和过程泄漏等 grounding Gate 决定。</p></section>}
+        {artifacts.manuscript && <article className="manuscript-preview"><div className="artifact-head"><div><span>SCIENTIFIC REVIEW</span><h3>{selected.topic || "生成稿件"}</h3></div><code>{artifacts.manuscript.relative_path}</code></div><pre>{artifacts.manuscript.content}</pre></article>}
+        {artifacts.comparison && <article className="manuscript-preview"><div className="artifact-head"><div><span>BLIND COMPARISON</span><h3>与指定基准的质量比较</h3></div></div><pre>{artifacts.comparison.content}</pre></article>}
+      </>}</div>
+    </div>
+  </section>;
 }
 
 function ManuscriptEditor({ item, versions, busy, onSelect, onError, onBusy, onSaved }: { item: VersionedArtifact; versions: VersionedArtifact[]; busy: boolean; onSelect: (id: string) => void; onError: (text: string) => void; onBusy: (value: boolean) => void; onSaved: () => Promise<void> }) {

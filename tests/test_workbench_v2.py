@@ -10,6 +10,7 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from autoresearch.api import create_api
 from autoresearch.application import AutoResearchApplication
+from autoresearch.contracts import ReviewRunRecord, ReviewRunStatus
 
 
 class WorkbenchTestLLM:
@@ -78,6 +79,82 @@ class WorkbenchTestLLM:
                 "claim_ids": [claim_id],
             }
         raise AssertionError(f"Unexpected workbench prompt: {system[:80]}")
+
+
+class WorkbenchReviewWorkflow:
+    def __init__(self, runtime: AutoResearchApplication):
+        self.runtime = runtime
+        self.records: dict[str, ReviewRunRecord] = {}
+
+    @staticmethod
+    def safe_status():
+        return {"mode": "test", "health": "available", "url_configured": False}
+
+    def run(self, request, *, actor: str = "writer"):
+        del actor
+        project_dir = self.runtime.projects.project_path(request.project_id)
+        context_path = project_dir / "01_scope" / "RESEARCH_CONTEXT_MEMORY.json"
+        manuscript_path = project_dir / "05_writing" / "MANUSCRIPT_REVIEW_AGENT.md"
+        quality_path = project_dir / "06_review" / "AGENT_REVIEW_QUALITY.json"
+        context_path.write_text(
+            json.dumps(
+                {
+                    "central_question": "How does the supplied evidence answer the question?",
+                    "working_thesis": "The supplied sources support a bounded synthesis.",
+                    "concepts": [],
+                    "comparison_axes": ["method", "boundary"],
+                    "section_headings": ["Abstract", "Results", "Discussion"],
+                    "terminology": {},
+                    "evidence_boundary": "Only the supplied test corpus is in scope.",
+                    "writing_constraints": request.writing_constraints,
+                }
+            ),
+            encoding="utf-8",
+        )
+        manuscript_path.write_text("# Review\n\nSource-bound body [R01].\n", encoding="utf-8")
+        quality = {
+            "grounding": {
+                "status": "pass",
+                "distinct_sources": 1,
+                "citation_occurrences": 1,
+                "unknown_source_ids": [],
+                "outside_corpus_numbers": [],
+                "placeholders": [],
+                "process_leaks": [],
+            },
+            "manuscript": {
+                "status": "pass",
+                "concept_coverage_ratio": 0.5,
+                "metrics": {"content_characters": 24},
+            },
+        }
+        quality_path.write_text(json.dumps(quality), encoding="utf-8")
+        record = ReviewRunRecord(
+            project_id=request.project_id,
+            mode=request.mode,
+            topic=request.topic,
+            objective=request.objective,
+            language=request.language,
+            audience=request.audience,
+            writing_constraints=request.writing_constraints,
+            idempotency_key=request.idempotency_key,
+            status=ReviewRunStatus.COMPLETED,
+            artifacts={
+                "context_memory": "01_scope/RESEARCH_CONTEXT_MEMORY.json",
+                "manuscript": "05_writing/MANUSCRIPT_REVIEW_AGENT.md",
+                "quality": "06_review/AGENT_REVIEW_QUALITY.json",
+            },
+            quality=quality,
+            model={"provider": "test", "model": "glm-test"},
+        )
+        self.records[record.review_run_id] = record
+        return record
+
+    def get(self, review_run_id: str):
+        return self.records.get(review_run_id)
+
+    def list(self, project_id: str):
+        return [record for record in self.records.values() if record.project_id == project_id]
 
 
 @pytest.mark.anyio
@@ -337,3 +414,67 @@ async def test_v2_offline_degradation_saves_inputs_without_fake_outputs(
         )
         assert search.status_code == 503
         assert (await client.get("/api/v1/projects/offline-v2/papers")).json() == []
+
+
+@pytest.mark.anyio
+async def test_v2_scientific_review_contract_returns_context_manuscript_and_quality(
+    runtime: AutoResearchApplication,
+):
+    runtime.llm = WorkbenchTestLLM()
+    workflow = WorkbenchReviewWorkflow(runtime)
+    runtime.review_workflow = workflow
+    runtime.writer_agent.review_workflow = workflow
+    transport = httpx.ASGITransport(app=create_api(runtime))
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        created = await client.post(
+            "/api/v1/projects",
+            json={"project_id": "review-ui", "title": "Review UI", "description": ""},
+        )
+        assert created.status_code == 201
+        project_dir = runtime.projects.project_path("review-ui")
+        corpus_path = project_dir / "02_literature" / "REVIEW_CORPUS.json"
+        corpus_path.write_text(
+            json.dumps({"records": [{"source_id": "R01", "title": "Real record"}]}),
+            encoding="utf-8",
+        )
+
+        started = await client.post(
+            "/api/v1/projects/review-ui/review-runs",
+            headers={"Idempotency-Key": "review-ui-001"},
+            json={
+                "topic": "An arbitrary scientific topic",
+                "objective": "Write a bounded short review",
+                "language": "en",
+                "audience": "researchers",
+                "writing_constraints": ["Keep it concise"],
+                "mode": "generate_only",
+            },
+        )
+        assert started.status_code == 201, started.text
+        run = started.json()
+        assert run["topic"] == "An arbitrary scientific topic"
+        assert run["status"] == "completed"
+        assert (await client.get("/api/v1/projects/review-ui/review-runs")).json()[0][
+            "review_run_id"
+        ] == run["review_run_id"]
+
+        context = await client.get(
+            f"/api/v1/projects/review-ui/review-runs/{run['review_run_id']}"
+            "/artifacts/context_memory"
+        )
+        manuscript = await client.get(
+            f"/api/v1/projects/review-ui/review-runs/{run['review_run_id']}"
+            "/artifacts/manuscript"
+        )
+        assert context.status_code == 200
+        assert "central_question" in context.json()["content"]
+        assert manuscript.json()["content"].startswith("# Review")
+
+        workflow.records[run["review_run_id"]].artifacts["escape"] = "../outside.md"
+        (project_dir.parent / "outside.md").write_text("must not leak", encoding="utf-8")
+        escaped = await client.get(
+            f"/api/v1/projects/review-ui/review-runs/{run['review_run_id']}"
+            "/artifacts/escape"
+        )
+        assert escaped.status_code == 404
+        assert "must not leak" not in escaped.text

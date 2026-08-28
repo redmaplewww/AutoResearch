@@ -134,6 +134,11 @@ class ReviewWorkflowService:
             record = ReviewRunRecord(
                 project_id=request.project_id,
                 mode=request.mode,
+                topic=request.topic,
+                objective=request.objective,
+                language=request.language,
+                audience=request.audience,
+                writing_constraints=request.writing_constraints,
                 idempotency_key=request.idempotency_key,
             )
             scope = f"{self.IDEMPOTENCY_SCOPE}:{request.project_id}"

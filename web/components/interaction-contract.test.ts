@@ -8,6 +8,10 @@ const sources = [
   "project-shell.tsx",
   "workspace-panel.tsx",
 ].map((file) => readFileSync(resolve(process.cwd(), "components", file), "utf8"));
+const backendProxy = readFileSync(
+  resolve(process.cwd(), "app", "backend", "[...path]", "route.ts"),
+  "utf8",
+);
 
 describe("visible interaction contract", () => {
   it("gives every button an explicit semantic type", () => {
@@ -26,5 +30,11 @@ describe("visible interaction contract", () => {
 
   it("does not import prototype demo fixtures", () => {
     expect(sources.join("\n")).not.toMatch(/demo-data|ResearchWorkbench/);
+  });
+
+  it("keeps the backend proxy alive longer than the managed review workflow", () => {
+    expect(backendProxy).toContain("headersTimeout: 750_000");
+    expect(backendProxy).toContain("bodyTimeout: 750_000");
+    expect(backendProxy).toContain("dispatcher: backendDispatcher");
   });
 });
