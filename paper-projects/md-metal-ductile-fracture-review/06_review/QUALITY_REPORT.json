@@ -1,0 +1,36 @@
+{
+  "status": "pass",
+  "failures": [],
+  "metrics": {
+    "chinese_characters": 7300,
+    "in_text_citation_occurrences": 254,
+    "unique_in_text_citations": 21,
+    "cited_sources": 21,
+    "corpus_sources": 21
+  },
+  "coverage": {
+    "ductile_fracture": true,
+    "md_modeling": true,
+    "void_nucleation": true,
+    "void_growth": true,
+    "void_coalescence": true,
+    "dislocation": true,
+    "twinning": true,
+    "shear_localization": true,
+    "stress_state": true,
+    "strain_rate": true,
+    "temperature": true,
+    "microstructure": true,
+    "multiscale": true,
+    "limitations": true,
+    "future_work": true,
+    "synthesis": true
+  },
+  "missing_coverage": [],
+  "unknown_citations": [],
+  "ignored_crystallographic_directions": [
+    "[100]"
+  ],
+  "placeholders": [],
+  "secret_like_text_present": false
+}

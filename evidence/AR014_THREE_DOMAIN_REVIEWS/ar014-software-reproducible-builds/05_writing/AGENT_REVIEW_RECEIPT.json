@@ -1,0 +1,97 @@
+{
+  "schema_version": 2,
+  "status": "completed",
+  "started_at": "2026-08-27T08:03:23.134663+00:00",
+  "completed_at": "2026-08-27T08:03:23.143177+00:00",
+  "corpus": {
+    "path": "F:\\Codex\\AutoResearch-review-agent\\evidence\\AR014_THREE_DOMAIN_REVIEWS\\ar014-software-reproducible-builds\\02_literature\\REVIEW_CORPUS.json",
+    "sha256": "3d3ca110f98620d55e0fa27770b0fd62f97fc647bd1a800d11a21ad7f5eff54f"
+  },
+  "context_memory": {
+    "memory_id": "context_a92c2aced6ee4992",
+    "request_sha256": "3e20c015c584da45bc2985419b1ccc3472e8741b6d577d7abba20881a14a91de",
+    "sha256": "3ccadeda34bd390381a02b9cb6f7f03aac6b0716952a83f690c9ac62bf179f92"
+  },
+  "manuscript": {
+    "path": "F:\\Codex\\AutoResearch-review-agent\\evidence\\AR014_THREE_DOMAIN_REVIEWS\\ar014-software-reproducible-builds\\05_writing\\MANUSCRIPT_REVIEW_AGENT.md",
+    "sha256": "bb0fb599df668bbe950db676409e8fdee9901e422fa4d1b0461ef234ec0b8fd1"
+  },
+  "skill": {
+    "name": "autoresearch-scientific-review",
+    "version": "2.0.0",
+    "sha256": "bfebac298a03ca41c0573e3379057bbec8181743271047665d18aa5a7ff824a3",
+    "available": true
+  },
+  "llm": {
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "managed_profile": true,
+    "checkpoint_reused": true,
+    "calls": [
+      {
+        "stage": "context_memory",
+        "checkpoint_reused": true
+      },
+      {
+        "stage": "plan",
+        "checkpoint_reused": true
+      },
+      {
+        "stage": "draft",
+        "checkpoint_reused": true
+      },
+      {
+        "stage": "whole_document_revision",
+        "checkpoint_reused": true
+      }
+    ]
+  },
+  "grounding": {
+    "status": "pass",
+    "failures": [],
+    "content_characters": 3606,
+    "citation_occurrences": 35,
+    "distinct_sources": 8,
+    "required_distinct_sources": 6,
+    "required_citation_occurrences": 12,
+    "unknown_source_ids": [],
+    "outside_corpus_numbers": [],
+    "placeholders": [],
+    "process_leaks": []
+  },
+  "quality": {
+    "status": "pass",
+    "failures": [],
+    "context_coverage_status": "pass",
+    "missing_concepts": [
+      "依赖错误导致的不可复现"
+    ],
+    "concept_coverage_ratio": 0.9,
+    "concept_coverage": {
+      "可复现构建": true,
+      "源码-二进制对应性": true,
+      "构建隔离": true,
+      "依赖错误导致的不可复现": false,
+      "来源证明": true,
+      "供应链保证框架": true,
+      "安全设计属性": true,
+      "可复现构建的采用动因与障碍": true,
+      "源码仓库认证与安全更新": true,
+      "可复现软件环境": true
+    },
+    "metrics": {
+      "content_characters": 3809,
+      "chinese_characters": 3148,
+      "headings": 6,
+      "paragraphs": 13,
+      "sentences": 49,
+      "mean_sentence_characters": 79.5,
+      "max_sentence_characters": 191,
+      "citation_occurrences": 35,
+      "unique_citations": 8,
+      "citations_per_1000_characters": 9.19,
+      "evidence_boundary_repetitions": 5,
+      "generic_transition_count": 0
+    }
+  }
+}

@@ -211,3 +211,11 @@ class RecordStore:
                 (scope, key, self._json(result), utc_now().isoformat()),
             )
         return cursor.rowcount == 1
+
+    def get_idempotent(self, scope: str, key: str) -> dict[str, Any] | None:
+        with self.connection() as connection:
+            row = connection.execute(
+                "SELECT result_json FROM idempotency WHERE scope=? AND idempotency_key=?",
+                (scope, key),
+            ).fetchone()
+        return json.loads(row["result_json"]) if row else None

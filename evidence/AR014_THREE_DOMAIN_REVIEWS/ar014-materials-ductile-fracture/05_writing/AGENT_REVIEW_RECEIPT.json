@@ -1,0 +1,95 @@
+{
+  "schema_version": 2,
+  "status": "completed",
+  "started_at": "2026-08-27T08:03:23.106703+00:00",
+  "completed_at": "2026-08-27T08:03:23.117025+00:00",
+  "corpus": {
+    "path": "F:\\Codex\\AutoResearch-review-agent\\evidence\\AR014_THREE_DOMAIN_REVIEWS\\ar014-materials-ductile-fracture\\02_literature\\REVIEW_CORPUS.json",
+    "sha256": "e902ec3ab52fce4e36f8cb0a463c05a28396849db5b6a0aa49102640e440809f"
+  },
+  "context_memory": {
+    "memory_id": "context_8d1c7cf635c14a5d",
+    "request_sha256": "67defb5718ceceaa9022857414973d30bc9013232927846bae1ad9d53361d66c",
+    "sha256": "75695f966fac6281cae609c313661402611d85a8890e77c157a36762e03f9e56"
+  },
+  "manuscript": {
+    "path": "F:\\Codex\\AutoResearch-review-agent\\evidence\\AR014_THREE_DOMAIN_REVIEWS\\ar014-materials-ductile-fracture\\05_writing\\MANUSCRIPT_REVIEW_AGENT.md",
+    "sha256": "e99abc7d1909d8ff0c463d8e761d09064121640a2b734a26fd4fa395f98633a0"
+  },
+  "skill": {
+    "name": "autoresearch-scientific-review",
+    "version": "2.0.0",
+    "sha256": "bfebac298a03ca41c0573e3379057bbec8181743271047665d18aa5a7ff824a3",
+    "available": true
+  },
+  "llm": {
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "managed_profile": true,
+    "checkpoint_reused": true,
+    "calls": [
+      {
+        "stage": "context_memory",
+        "checkpoint_reused": true
+      },
+      {
+        "stage": "plan",
+        "checkpoint_reused": true
+      },
+      {
+        "stage": "draft",
+        "checkpoint_reused": true
+      },
+      {
+        "stage": "whole_document_revision",
+        "checkpoint_reused": true
+      }
+    ]
+  },
+  "grounding": {
+    "status": "pass",
+    "failures": [],
+    "content_characters": 3185,
+    "citation_occurrences": 48,
+    "distinct_sources": 8,
+    "required_distinct_sources": 6,
+    "required_citation_occurrences": 12,
+    "unknown_source_ids": [],
+    "outside_corpus_numbers": [],
+    "placeholders": [],
+    "process_leaks": []
+  },
+  "quality": {
+    "status": "pass",
+    "failures": [],
+    "context_coverage_status": "pass",
+    "missing_concepts": [],
+    "concept_coverage_ratio": 1.0,
+    "concept_coverage": {
+      "孔洞聚合": true,
+      "孔洞长大": true,
+      "临界韧带距离": true,
+      "位错吸收式孔洞长大": true,
+      "位错环冲出": true,
+      "应力三轴度": true,
+      "孪生-位错流动转变": true,
+      "晶界介导塑性": true,
+      "沿晶断裂": true,
+      "孔洞分布非均质性": true
+    },
+    "metrics": {
+      "content_characters": 3366,
+      "chinese_characters": 2832,
+      "headings": 6,
+      "paragraphs": 10,
+      "sentences": 46,
+      "mean_sentence_characters": 73.5,
+      "max_sentence_characters": 247,
+      "citation_occurrences": 48,
+      "unique_citations": 8,
+      "citations_per_1000_characters": 14.26,
+      "evidence_boundary_repetitions": 2,
+      "generic_transition_count": 0
+    }
+  }
+}

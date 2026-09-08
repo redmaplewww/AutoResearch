@@ -10,9 +10,12 @@ from autoresearch.contracts import (
     PaperRecord,
     ReadingCard,
     ResearchState,
+    ReviewRunRecord,
+    ReviewRunRequest,
     utc_now,
 )
 from autoresearch.handoffs import HandoffService
+from autoresearch.review_client import ReviewWorkflowBackend
 from autoresearch.state_machine import StateMachine
 from autoresearch.storage import RecordStore
 from autoresearch.writing_service import WritingService
@@ -25,11 +28,13 @@ class WriterAgent:
         self,
         store: RecordStore,
         writing: WritingService,
+        review_workflow: ReviewWorkflowBackend,
         handoffs: HandoffService,
         state_machine: StateMachine,
     ):
         self.store = store
         self.writing = writing
+        self.review_workflow = review_workflow
         self.handoffs = handoffs
         self.state_machine = state_machine
 
@@ -105,3 +110,7 @@ class WriterAgent:
     def revise(self, manuscript_id: str, instructions: str, *, mode: str):
         """Writing-agent boundary for non-release-ready revision or polishing."""
         return self.writing.revise(manuscript_id, instructions, mode=mode)
+
+    def run_scientific_review(self, request: ReviewRunRequest) -> ReviewRunRecord:
+        """Writer-Agent entry for the independently persisted review workflow."""
+        return self.review_workflow.run(request, actor=self.agent_id.value)

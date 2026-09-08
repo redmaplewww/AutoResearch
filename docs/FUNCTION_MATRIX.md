@@ -13,8 +13,9 @@
 | 论文总结 | 已实现 | PaperReaderService.read | ReadingCard、locator、置信度 | 结构化抽取为基础算法；图表/公式解析待增强 |
 | 阅读陪跑 | 已实现 | POST /papers/{id}/questions、ask-paper | ReadingAnswer、locator、evidence IDs | 只回答已供应文本；无材料时 unresolved=true |
 | 创新点挖掘 | 已实现 | PaperReaderService.mine_innovations | InnovationCandidate、反证测试 | 永远先标记 hypothesis，不自动宣称 novelty |
-| 工作量辅助 | 已实现 | WorkPackage、ExecutionService | 四类工作包、依赖、验收、状态 | 完成状态必须绑定有效证据；资源估算器待增强 |
+| 工作量辅助 | 已实现 | WorkPackage、ExecutionService | 领域工作包、RunManifest、确定性后处理、artifact lineage | 金属韧性损伤 Profile 已落地；任意命令/真实 LAMMPS 执行未开放 |
 | 论文写作 | 已实现 | WriterAgent、WritingService.draft | MANUSCRIPT_DRAFT.md | 缺实验时 Results 固定为待真实实验 |
+| 科学综述 | 已实现 | WriterAgent、进程内/远程 ReviewWorkflowBackend、POST /review-runs | 候选稿、来源映射、质量/比较报告、持久化 review run | 独立 wheel 已验收；同步单进程；全文与专家 Gate 未通过 |
 | 修改与润色 | 已实现 | POST /manuscripts/{id}/revisions、revise-manuscript | 独立 revision 文件 | 保留证据和缺口；新版本默认 release_ready=false |
 | 审核与打回 | 已实现 | ReviewerAgent | ReviewReport、GateDecision | L3 证据/闭环不足转 WAITING_EVIDENCE |
 | 外发批准 | 已实现为安全门 | release_gate、resume | H3 人工证据、L4 decision | 只改变内部 RELEASED 状态，不实际投稿或发布 |
@@ -33,8 +34,9 @@
 | 经验沉淀 | ExperienceService | 候选、等级、重复次数、双批准晋级 | 自动反例集、跨项目验证和过期降级 |
 | 自进化 | EvolutionService | proposal-only、审核/人工批准状态 | 沙箱回归、canary、自动回滚编排 |
 | 项目管理 | ProjectService | 从模板实例化独立 Project-to-Act 文件夹 | 跨项目仪表盘和归档/迁移工具 |
-| 接口 | CLI + FastAPI | doctor/project/run/resume/evidence/knowledge/profile/evolution | Web UI、认证、多租户限流 |
+| 接口 | CLI + FastAPI | 主后端 + 独立 scientific-review 服务；合同兼容、可配置切换 | Web UI、认证、多租户限流、长任务队列 |
 | 审计 | RecordStore | append-only event timeline | WORM 存储、签名审计和外部 SIEM |
+| M08 执行 | metal_ductile_damage_v1 | 输入/来源 hash、幂等、失败记录、结果 artifact、E1/E2 分类 | 容器执行器、远程 worker、独立 grader 和真实 MD Pilot |
 
 ## 3. 非完成声明
 

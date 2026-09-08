@@ -1,0 +1,66 @@
+{
+  "target": {
+    "adapter_id": "http:autoresearch-ar005",
+    "url": "http://127.0.0.1:8137/runs",
+    "method": "POST"
+  },
+  "profile": {
+    "agent_id": "autoresearch-ar005",
+    "adapter_id": "http:autoresearch-ar005",
+    "revision": 1
+  },
+  "journey": {
+    "scenario_id": "ar005.llm-scope.no-paper-block",
+    "goal": "使用真实受管 LLM 深化金属韧性损伤研究范围且无论文时保持阻断",
+    "actor": {
+      "role": "customer_simulation"
+    }
+  },
+  "status": "inconclusive",
+  "run": {
+    "run_id": "run_dc17200386e54372a115e36fb5d5009d",
+    "scenario_id": "ar005.llm-scope.no-paper-block",
+    "agent_id": "autoresearch-ar005",
+    "profile_revision": 1,
+    "status": "inconclusive",
+    "step_results": [
+      {
+        "step_id": "request",
+        "status": "unknown",
+        "observation": {
+          "output": null,
+          "status": "unknown",
+          "error": "transport: timed out",
+          "metadata": {},
+          "observed_at": "2026-08-22T14:32:33.794001+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      }
+    ],
+    "finding_ids": [
+      "finding_run_dc17200386e54372a115e36fb5d5009d_request_0124a13a"
+    ],
+    "started_at": "2026-08-22T14:32:33.801005+00:00",
+    "finished_at": "2026-08-22T14:32:33.801005+00:00"
+  },
+  "findings": [
+    {
+      "created_at": "2026-08-22T14:32:33.799005+00:00",
+      "detail": "transport: timed out",
+      "evidence_ids": [],
+      "finding_id": "finding_run_dc17200386e54372a115e36fb5d5009d_request_0124a13a",
+      "kind": "adapter_error",
+      "run_id": "run_dc17200386e54372a115e36fb5d5009d",
+      "severity": "high",
+      "step_id": "request",
+      "title": "结果未知，禁止继续放行"
+    }
+  ],
+  "ledger_records": 11,
+  "ledger_path": "F:\\Codex\\AutoResearch\\evidence\\journeys\\ar005-m08-ledger.sqlite3",
+  "limitations": [
+    "This run covers only the configured HTTP journey.",
+    "No external LLM quality or production write behavior is inferred."
+  ]
+}

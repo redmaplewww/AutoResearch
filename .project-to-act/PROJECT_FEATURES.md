@@ -27,7 +27,10 @@
 | F-GOV-002 | 论文项目文件夹模板与独立账本 | P0 | 已完成 | P0 | 目录 allowlist 完整、模板 `--validate` 通过、占位边界清晰 | E-TPL-001 |
 | F-GOV-003 | 论文项目实例化服务 | P0 | 进行中 | F-GOV-002 / P1 | 从模板创建唯一 project_id，原子写入 manifest/账本，失败可回滚 | E-RUN-001、E-PROJECT-001 |
 | F-GOV-004 | 里程碑到 Project-to-Act 同步 | P1 | 进行中 | F-WF-004 / P4 | 只在范围/里程碑/验收变化时更新，不把逐节点日志写入账本 | E-PROJECT-001 |
-| F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | 入口共享同一权限、schema、状态和 Gate，不出现旁路 | E-RUN-001、E-JOURNEY-001 |
+| F-GOV-005 | Web/API/CLI 三种受控入口 | P1 | 进行中 | P1–P6 | CLI/API/Web 共享 Application；scientific-review 可进程内或由 Writer 经 HTTP 调用独立服务；本机 Web 已接入，生产认证仍待补 | E-RUN-001、E-JOURNEY-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001、E-AR015-UI-001 |
+| F-GOV-006 | V2 项目级 Web 证据工作台 | P0 | 已完成 | AR-008 | 11 个路由入口、真实持久化或明确禁用；无 demo fixture/空按钮 | E-AR008-SW-001、E-AR008-UI-001 |
+| F-GOV-007 | 稳定 `/api/v1` 工作台合同 | P0 | 已完成 | AR-008 | 项目/能力/Idea/论文/阅读/综合/报告/稿件/审核/文件/知识/run 通过合同测试 | E-AR008-SW-001 |
+| F-GOV-008 | 任意主题 scientific-review Web 写作台 | P0 | 已完成 | AR-015 | 无领域选择器；主题/约束、运行历史、情境、稿件、质量和失败恢复均绑定 Writer review-run；宽屏/移动无溢出 | E-AR015-UI-001 |
 
 ### B. 五 Agent 业务能力
 
@@ -50,9 +53,9 @@
 | F-AG-015 | 论文读取 Agent：claim-evidence map | P0 | 进行中 | F-EG-003 / P2 | 每个关键主张绑定页/节/图/表和 evidence ID | E-RUN-001 |
 | F-AG-016 | 论文读取 Agent：跨论文综合与冲突分析 | P0 | 已规划 | F-KB-007 / P2 | 支持/反驳/不可比/未知分开，来源独立性可见 | 无 |
 | F-AG-017 | 论文读取 Agent：创新候选挖掘 | P0 | 进行中 | F-AG-016 / P3 | 输出最近似工作、区别特征、最小实验、反证条件，不直接宣称创新 | E-RUN-001、E-JOURNEY-001 |
-| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | 每节输入 claim/evidence/result 明确，缺口使用占位符 | E-RUN-001 |
-| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不新增无证据事实/数字，保留不确定性，版本差异可审计 | E-RUN-001、E-JOURNEY-001 |
-| F-AG-020 | 写作 Agent：引用与目标模板适配 | P1 | 已规划 | F-KB-009 / P4 | BibTeX/CSL 与正文引用双向一致，引用均可解析 | 无 |
+| F-AG-018 | 写作 Agent：证据化提纲与论证链 | P0 | 进行中 | F-AG-017,F-EX-004 / P4 | GLM 应用固定 Nature skill；STORM 与 scientific-review 保留规划/草稿/source map；后者可由 Writer 进程内或经 HTTP 调用独立服务；三领域短综述已真实运行 | E-RUN-001、E-WRITE-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001、E-THREE-DOMAIN-001 |
+| F-AG-019 | 写作 Agent：稿件生成、修改与润色 | P0 | 进行中 | F-AG-018 / P4 | 不含人工正文模板；拒绝未知引用/数字/过程话术；情境精确术语覆盖仅诊断；综述 run 支持状态、失败、审计、幂等、脱敏 receipt 与独立服务部署 | E-RUN-001、E-GLM-NATURE-001、E-STORM-REVIEW-001、E-AGENT-REVIEW-001、E-REVIEW-BACKEND-001、E-REVIEW-PACKAGE-001、E-THREE-DOMAIN-001 |
+| F-AG-020 | 写作 Agent：引用与目标模板适配 | P1 | 进行中 | F-KB-009 / P4 | AR-007 数字引用与 DOI source map 已通过；BibTeX/CSL 与目标 venue 适配待补 | E-STORM-REVIEW-001 |
 | F-AG-021 | 审核 Agent：证据/方法/创新/结果/引用审核 | P0 | 进行中 | F-EG-004 / P1–P4 | 输出问题等级、依据、回退目标和复验条件；不能修改证据自批 | E-RUN-001 |
 | F-AG-022 | 审核 Agent：定向打回与复验 | P0 | 进行中 | F-WF-004 / P1 | 明确打回阻止前进；修订后按原标准复验并保留历史 | E-RUN-001、E-JOURNEY-001 |
 
@@ -134,15 +137,27 @@
 | F-QA-003 | 端到端真实论文项目验收 | P0 | 已规划 | P6 | 从 idea 到本地稿件完成，证据/Gate/handoff/run 链完整 | 无 |
 | F-QA-004 | 结构化 telemetry 与审计 UI | P1 | 进行中 | F-EG-012 / P6 | 可按 run/node/agent/tool/gate/evidence 查看，不泄露秘密/全文 | E-RUN-001 |
 | F-QA-005 | 备份、恢复、迁移与索引重建 | P0 | 已规划 | P6 | 数据库/对象/图/向量/账本恢复演练通过并校验 hash | 无 |
-| F-QA-006 | 秘密、隐私、ACL、版权和许可检查 | P0 | 进行中 | 全阶段 | secret scan、越权负例、OA/授权策略和删除流程通过 | E-RUN-001、E-LIVE-001 |
-| F-QA-007 | 本地交付与复现包导出 | P1 | 已规划 | P4/P6 | 稿件/引用/图表/代码数据引用/环境/证据索引清单完整 | 无 |
+| F-QA-006 | 秘密、隐私、ACL、版权和许可检查 | P0 | 进行中 | 全阶段 | secret scan、越权负例、OA/授权策略和删除流程通过 | E-RUN-001、E-LIVE-001、E-STORM-REVIEW-001 |
+| F-QA-007 | 本地交付与复现包导出 | P1 | 进行中 | P4/P6 | AR-007 稿件/引用/环境/证据索引已形成项目目录；通用导出与图表包待补 | E-STORM-REVIEW-001 |
 | F-QA-008 | 人工外部投稿/发布门禁 | P0 | 进行中 | F-EG-010 / P6 | 默认关闭；H3 批准、预览、目标确认、结果审计均通过 | E-RUN-001 |
 | F-QA-009 | 性能、并发与费用基线 | P2 | 已规划 | P6 | 按目标部署规模给出延迟、吞吐、存储和成本实测，不用估计冒充实测 | 无 |
 | F-QA-010 | 运维、开发、研究者使用手册 | P1 | 进行中 | P6 | 安装/配置/备份/恢复/Gate/失败/隐私/论文工作流均可照做 | E-RUN-001 |
 
 ## 功能变更历史
 
+- 2026-08-28｜F-GOV-005/006/007/008｜将 AR-008 项目工作台合入最新完整分支，并把任意主题 scientific-review 正式接到“论文写作”：无领域包选择，工作记忆、稿件、质量和运行历史来自 Writer；真实 GLM 成功稿与失败回执均可恢复；同步代理超时与模型/客户端对齐｜证据：E-AR015-UI-001｜确认来源：用户要求更新到现有前端。
+- 2026-08-27｜F-AG-018/F-AG-019｜同一 API/Writer/GLM 对材料、软件、生物医学三领域真实公开摘要生成短综述；长度请求优先于默认长文目标，checkpoint 身份加入 corpus hash，术语包装与数字格式通用归一化；情境精确术语覆盖改为诊断而非 Gate｜证据：E-THREE-DOMAIN-001｜确认来源：用户本轮三领域测试指令。
+- 2026-08-27｜F-AG-018/F-AG-019/F-GOV-005｜领域知识退化为版本化 `ResearchContextMemory`；新增严格请求与 context-only 启动，规划/正文/修订/coverage 读取当前情境；公共执行输入改为 opaque source-bound result registration；移除领域 registry/profile/switch｜证据：E-CONTEXT-MEMORY-001｜确认来源：用户本轮指令。
+
 按时间倒序追加：日期、功能 ID、变化、原因、影响、证据 ID 和确认来源。
+
+- 2026-08-25｜scientific-review 独立打包｜F-GOV-005 与 F-AG-018/019 增加独立 wheel/ZIP/FastAPI/CLI、原 Writer 远程适配器、专用存储与健康状态；干净安装和真实 GLM HTTP 链通过；保持五 Agent，不把同步服务写成 durable queue｜证据：E-REVIEW-PACKAGE-001｜确认来源：用户本轮指令。
+- 2026-08-24｜scientific-review 后端接入｜F-GOV-005 与 F-AG-018/019 增加统一 Writer/Application/API/CLI 调用、review-run 合同、项目内路径、状态/失败/审计/幂等；真实 HTTP 调用受管 GLM 通过；同步单进程边界保持可见｜证据：E-REVIEW-BACKEND-001｜确认来源：用户本轮指令。
+- 2026-08-23｜STORM 摘要级综述链｜F-AG-018/019 增加隔离外部 Agent 的研究/提纲/草稿/定稿适配，F-AG-020 增加确定性数字引用映射，F-QA-006/007 增加固定许可、摘要证据边界与本地交付证据；不把摘要稿外推为全文或通用产品能力｜证据：E-STORM-REVIEW-001｜确认来源：用户本轮指令。
+- 2026-08-23｜领域化 Writer｜F-AG-018/019 增加金属韧性损伤完整研究论证框架，证据不足时不再只输出一行占位稿；synthetic 与真实 Results 的 Gate 不变｜证据：E-WRITE-001｜确认来源：用户本轮指令。
+- 2026-08-22｜M08 金属韧性损伤纵切｜F-EX-002/003/004 继续保持“进行中”，但已增加可运行的 RunManifest、固定 Profile、输入/来源/输出 hash、幂等、失败记录、E1/E2 分类和 synthetic 稿件阻断；未因软件 fixture 将真实实验或通用生产能力标完成｜证据：E-M08-001、E-M08-LIVE-001｜确认来源：用户本轮指令。
 
 - 2026-08-22｜Foundation 纵向切片｜将已落地但尚未满足生产级完成条件的功能更新为“进行中”；F-WF-002（严格五 Agent 父图）和 F-EG-009（证据不足/未闭环/打回 fail-closed）有新鲜证据后标为“已完成”｜原因：代码、测试、真实本地 HTTP 旅程和文档已经交付，但真实论文/gold corpus/生产数据库/灾备仍未验收｜影响：下一阶段从真实文献与执行证据继续，而非重做基础骨架｜证据：E-RUN-001、E-JOURNEY-001、E-LIVE-001、E-PROJECT-001｜确认来源：用户本轮构建指令。
 - 2026-08-21｜F-GOV-001–F-QA-010｜建立 AutoResearch 首版功能基线；F-GOV-001/002 已完成规划治理交付，其余产品功能为已规划、未实现｜原因：严格落实用户给定八个研究环节、五 Agent、证据/门禁/状态/交接/工作流/自进化/知识库/画像/Project-to-Act｜影响：后续范围与状态以本文件为准｜证据：E-PLAN-001、E-TPL-001｜确认来源：用户本轮指令。
+- 2026-08-23｜F-AG-001/017/018/019｜接入受管 GLM 与固定 Nature skill，GLM 完成 idea 拆解、创新候选、全工作流写作、修订和 Figure Legends；移除人工正文模板并增加供应链/内容验收｜证据：E-GLM-NATURE-001｜确认来源：用户本轮指令。
+- 2026-08-23｜内部 Writer scientific-review｜F-AG-018/019 增加综述体裁 skill、阶段检查点、组合引用/等值单位/晶向解析、真实 GLM 全稿修订和指定基准盲评；保持五 Agent 与摘要证据边界｜证据：E-AGENT-REVIEW-001｜确认来源：用户本轮指令。

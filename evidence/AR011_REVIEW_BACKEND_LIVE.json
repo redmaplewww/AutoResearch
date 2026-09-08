@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "tested_at": "2026-08-23T16:09:40.341767+00:00",
+  "status": "pass",
+  "boundary": "FastAPI -> AutoResearchApplication -> WriterAgent -> ReviewWorkflowService -> AgentReviewService -> managed LLM",
+  "http": {
+    "method": "POST",
+    "route": "/review-runs",
+    "response_status": 201
+  },
+  "review_run": {
+    "review_run_id": "reviewrun_587f5b7612a54218",
+    "project_id": "review-backend-live-20260823160912",
+    "mode": "compare_only",
+    "status": "completed",
+    "persisted_get_match": true
+  },
+  "runtime": {
+    "agent_count": 5,
+    "entry_agent": "writer",
+    "execution": "synchronous_persisted"
+  },
+  "managed_llm": {
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "fresh_editor_stages": 2,
+    "raw_prompt_persisted": false,
+    "raw_response_persisted": false
+  },
+  "artifacts": [
+    "comparison",
+    "comparison_json",
+    "manuscript"
+  ],
+  "limitations": [
+    "Live acceptance exercised compare_only to avoid regenerating validated prose.",
+    "The synchronous local service does not claim queueing or restart recovery.",
+    "Model comparison is not human peer review."
+  ]
+}

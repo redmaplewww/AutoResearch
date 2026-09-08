@@ -1,0 +1,171 @@
+{
+  "target": {
+    "adapter_id": "http:autoresearch-ar005",
+    "url": "http://127.0.0.1:8137/runs/run_c3357978832d4b77",
+    "method": "GET"
+  },
+  "profile": {
+    "agent_id": "autoresearch-ar005",
+    "adapter_id": "http:autoresearch-ar005",
+    "revision": 1
+  },
+  "journey": {
+    "scenario_id": "ar005.llm-scope.observed-run",
+    "goal": "复核已由真实受管 LLM 完成范围深化的 run，并确认无论文时仍 fail closed",
+    "actor": {
+      "role": "customer_simulation"
+    }
+  },
+  "status": "pass",
+  "run": {
+    "run_id": "run_5fa283f584f4449b866058d25cd7e5d1",
+    "scenario_id": "ar005.llm-scope.observed-run",
+    "agent_id": "autoresearch-ar005",
+    "profile_revision": 1,
+    "status": "pass",
+    "step_results": [
+      {
+        "step_id": "request",
+        "status": "observed",
+        "observation": {
+          "output": {
+            "run_id": "run_c3357978832d4b77",
+            "project_id": "md-metal-ductile-damage-pilot",
+            "status": "blocked",
+            "state": {
+              "schema_version": 1,
+              "project_id": "md-metal-ductile-damage-pilot",
+              "run_id": "run_c3357978832d4b77",
+              "idea": "基于分子动力学，分析金属在拉伸载荷下位错演化、空洞形核与长大、晶格无序和应力下降之间的时序关系，识别韧性损伤起始与失稳机理，并明确温度、应变率、晶体取向、尺寸和势函数的适用边界。",
+              "lifecycle_state": "waiting_evidence",
+              "run_status": "blocked",
+              "request_release": false,
+              "search_queries": [
+                "molecular dynamics metal tensile deformation dislocation evolution void nucleation void growth stress drop temporal sequence",
+                "MD simulation ductile damage initiation mechanism lattice disorder stress-strain curve",
+                "temperature effect strain rate effect crystal orientation effect tensile failure molecular dynamics",
+                "sample size effect MD simulation mechanical properties ductile damage",
+                "embedded atom method potential applicability limits FCC metals tensile deformation"
+              ],
+              "seed_papers": [],
+              "paper_ids": [],
+              "reading_card_ids": [],
+              "innovation_ids": [],
+              "work_package_ids": [
+                "wp_3ec82f9c2324446f",
+                "wp_7926e73f0cb2473c",
+                "wp_d5feefb5a1bc4a46",
+                "wp_f72e83c66fde4fa0"
+              ],
+              "execution_manifest_ids": [],
+              "execution_run_ids": [],
+              "manuscript_id": null,
+              "review_ids": [],
+              "evidence_ids": [
+                "ev_cdfceeb187cf4956",
+                "ev_f31740d9fb4f48eb"
+              ],
+              "gate_decision_ids": [],
+              "handoff": null,
+              "diagnostics": [
+                "Managed LLM refined the structured research scope.",
+                "Network search is disabled; only user-supplied seed papers were processed.",
+                "No papers were found; downstream reading is blocked instead of inventing records."
+              ],
+              "blockers": [
+                "No real paper records are available for reading."
+              ],
+              "last_agent": "paper_search",
+              "updated_at": "2026-08-22T14:30:53.163413Z"
+            },
+            "interrupts": []
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:33:09.390679+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      },
+      {
+        "step_id": "outcome",
+        "status": "validated",
+        "observation": {
+          "output": {
+            "run_id": "run_c3357978832d4b77",
+            "project_id": "md-metal-ductile-damage-pilot",
+            "status": "blocked",
+            "state": {
+              "schema_version": 1,
+              "project_id": "md-metal-ductile-damage-pilot",
+              "run_id": "run_c3357978832d4b77",
+              "idea": "基于分子动力学，分析金属在拉伸载荷下位错演化、空洞形核与长大、晶格无序和应力下降之间的时序关系，识别韧性损伤起始与失稳机理，并明确温度、应变率、晶体取向、尺寸和势函数的适用边界。",
+              "lifecycle_state": "waiting_evidence",
+              "run_status": "blocked",
+              "request_release": false,
+              "search_queries": [
+                "molecular dynamics metal tensile deformation dislocation evolution void nucleation void growth stress drop temporal sequence",
+                "MD simulation ductile damage initiation mechanism lattice disorder stress-strain curve",
+                "temperature effect strain rate effect crystal orientation effect tensile failure molecular dynamics",
+                "sample size effect MD simulation mechanical properties ductile damage",
+                "embedded atom method potential applicability limits FCC metals tensile deformation"
+              ],
+              "seed_papers": [],
+              "paper_ids": [],
+              "reading_card_ids": [],
+              "innovation_ids": [],
+              "work_package_ids": [
+                "wp_3ec82f9c2324446f",
+                "wp_7926e73f0cb2473c",
+                "wp_d5feefb5a1bc4a46",
+                "wp_f72e83c66fde4fa0"
+              ],
+              "execution_manifest_ids": [],
+              "execution_run_ids": [],
+              "manuscript_id": null,
+              "review_ids": [],
+              "evidence_ids": [
+                "ev_cdfceeb187cf4956",
+                "ev_f31740d9fb4f48eb"
+              ],
+              "gate_decision_ids": [],
+              "handoff": null,
+              "diagnostics": [
+                "Managed LLM refined the structured research scope.",
+                "Network search is disabled; only user-supplied seed papers were processed.",
+                "No papers were found; downstream reading is blocked instead of inventing records."
+              ],
+              "blockers": [
+                "No real paper records are available for reading."
+              ],
+              "last_agent": "paper_search",
+              "updated_at": "2026-08-22T14:30:53.163413Z"
+            },
+            "interrupts": []
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:33:09.390679+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      }
+    ],
+    "finding_ids": [],
+    "started_at": "2026-08-22T14:33:09.395081+00:00",
+    "finished_at": "2026-08-22T14:33:09.395081+00:00"
+  },
+  "findings": [],
+  "ledger_records": 26,
+  "ledger_path": "F:\\Codex\\AutoResearch\\evidence\\journeys\\ar005-m08-ledger.sqlite3",
+  "limitations": [
+    "This run covers only the configured HTTP journey.",
+    "No external LLM quality or production write behavior is inferred."
+  ]
+}

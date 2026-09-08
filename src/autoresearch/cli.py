@@ -17,7 +17,11 @@ from autoresearch.contracts import (
     ManuscriptRevisionRequest,
     PaperRecord,
     ProjectCreate,
+    ResearchResultInput,
     ResumeRequest,
+    ReviewRunMode,
+    ReviewRunRequest,
+    RunManifestCreate,
     RunRequest,
 )
 
@@ -81,12 +85,30 @@ def run(
         bool,
         typer.Option("--request-release", help="Pause at the L4 human release gate"),
     ] = False,
+    execution_file: Annotated[
+        Path | None,
+        typer.Option(
+            "--execution-file",
+            exists=True,
+            dir_okay=False,
+            help="JSON object with a source-bound research result payload",
+        ),
+    ] = None,
+    execution_idempotency_key: Annotated[
+        str | None,
+        typer.Option("--execution-idempotency-key"),
+    ] = None,
 ) -> None:
     """Execute from idea until completion, an evidence block, or a human interrupt."""
     seeds: list[PaperRecord] = []
     if seed_file:
         raw_items = json.loads(seed_file.read_text(encoding="utf-8"))
         seeds = [PaperRecord.model_validate({**raw, "project_id": project_id}) for raw in raw_items]
+    execution_input = None
+    if execution_file:
+        execution_input = ResearchResultInput.model_validate_json(
+            execution_file.read_text(encoding="utf-8")
+        )
     runtime = AutoResearchApplication()
     try:
         _echo(
@@ -95,10 +117,64 @@ def run(
                     project_id=project_id,
                     idea=idea,
                     seed_papers=seeds,
+                    execution_input=execution_input,
+                    execution_idempotency_key=execution_idempotency_key,
                     request_release=request_release,
                 )
             )
         )
+    finally:
+        runtime.close()
+
+
+@app.command("register-execution")
+def register_execution(
+    project_id: Annotated[str, typer.Argument()],
+    input_file: Annotated[Path, typer.Option("--input-file", exists=True, dir_okay=False)],
+    idempotency_key: Annotated[str, typer.Option("--idempotency-key")],
+    work_package_id: Annotated[str | None, typer.Option("--work-package-id")] = None,
+) -> None:
+    """Register a bounded source-result manifest without interpreting its domain."""
+    input_data = ResearchResultInput.model_validate_json(input_file.read_text(encoding="utf-8"))
+    runtime = AutoResearchApplication()
+    try:
+        _echo(
+            runtime.create_run_manifest(
+                RunManifestCreate(
+                    project_id=project_id,
+                    work_package_id=work_package_id,
+                    input_data=input_data,
+                    idempotency_key=idempotency_key,
+                )
+            )
+        )
+    finally:
+        runtime.close()
+
+
+@app.command("execute-manifest")
+def execute_manifest(
+    manifest_id: Annotated[str, typer.Argument()],
+) -> None:
+    """Execute one registered deterministic manifest and emit its structured record."""
+    runtime = AutoResearchApplication()
+    try:
+        _echo(runtime.execute_manifest(manifest_id))
+    finally:
+        runtime.close()
+
+
+@app.command("execution-status")
+def execution_status(
+    execution_id: Annotated[str, typer.Argument()],
+) -> None:
+    """Read a persisted execution record."""
+    runtime = AutoResearchApplication()
+    try:
+        record = runtime.execution.get_execution(execution_id)
+        if record is None:
+            raise typer.BadParameter(f"unknown execution: {execution_id}")
+        _echo(record)
     finally:
         runtime.close()
 
@@ -136,6 +212,55 @@ def status(
             raise typer.BadParameter(f"unknown run: {run_id}")
         if checkpoint:
             record = {**record, "checkpoint": runtime.graph_state(run_id)}
+        _echo(record)
+    finally:
+        runtime.close()
+
+
+@app.command("run-review")
+def run_review(
+    project_id: Annotated[str, typer.Argument(help="Existing paper project ID")],
+    topic: Annotated[str, typer.Option("--topic", help="Research topic for this run")],
+    idempotency_key: Annotated[str, typer.Option("--idempotency-key")],
+    objective: Annotated[str, typer.Option("--objective")] = "形成基于指定证据语料的学术综述",
+    language: Annotated[str, typer.Option("--language")] = "zh-CN",
+    audience: Annotated[str, typer.Option("--audience")] = "相关领域科研读者",
+    mode: Annotated[ReviewRunMode, typer.Option("--mode")] = (ReviewRunMode.GENERATE_AND_COMPARE),
+    corpus: Annotated[str, typer.Option("--corpus")] = ("02_literature/REVIEW_CORPUS.json"),
+    baseline: Annotated[str, typer.Option("--baseline")] = ("05_writing/MANUSCRIPT_REVIEW.md"),
+) -> None:
+    """Run the Writer Agent's persisted scientific-review workflow."""
+    runtime = AutoResearchApplication()
+    try:
+        _echo(
+            runtime.run_scientific_review(
+                ReviewRunRequest(
+                    project_id=project_id,
+                    topic=topic,
+                    objective=objective,
+                    language=language,
+                    audience=audience,
+                    mode=mode,
+                    corpus_relative_path=corpus,
+                    baseline_relative_path=baseline,
+                    idempotency_key=idempotency_key,
+                )
+            )
+        )
+    finally:
+        runtime.close()
+
+
+@app.command("review-status")
+def review_status(
+    review_run_id: Annotated[str, typer.Argument(help="Scientific review run ID")],
+) -> None:
+    """Read a persisted scientific-review run."""
+    runtime = AutoResearchApplication()
+    try:
+        record = runtime.get_review_run(review_run_id)
+        if record is None:
+            raise typer.BadParameter(f"unknown review run: {review_run_id}")
         _echo(record)
     finally:
         runtime.close()

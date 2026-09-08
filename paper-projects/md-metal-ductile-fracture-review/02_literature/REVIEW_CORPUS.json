@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "topic": "Molecular dynamics of ductile fracture in metals",
+  "retrieved_at": "2026-08-23T05:41:34.729970+00:00",
+  "evidence_policy": "public_metadata_and_public_abstract_only",
+  "source_count": 21,
+  "failed_sources": [
+    {
+      "source_id": "R21",
+      "doi": "10.1007/s10820-007-9054-0",
+      "reason": "ValueError"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "R01",
+      "title": "Onset of Void Coalescence during Dynamic Fracture of Ductile Metals",
+      "authors": [
+        "E. T. Seppälä",
+        "J. Belak",
+        "R. E. Rudd"
+      ],
+      "year": 2004,
+      "journal": "Physical Review Letters",
+      "doi": "10.1103/physrevlett.93.245503",
+      "canonical_url": "https://doi.org/10.1103/physrevlett.93.245503",
+      "evidence_url": "https://link.aps.org/doi/10.1103/PhysRevLett.93.245503",
+      "abstract": "Molecular dynamics simulations in three-dimensional copper are performed to quantify the void coalescence process leading to fracture. The correlated growth of the voids during their linking is investigated both in terms of the onset of coalescence and the ensuing dynamical interactions through the rate of reduction of the distance between the voids and the directional growth of the voids. The critical intervoid ligament distance marking the onset of coalescence is shown to be approximately one void radius in both measures. * * * * Close Prev Next View figure in article * * * *",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "void coalescence",
+        "dislocation",
+        "fcc metal"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R02",
+      "title": "Three-dimensional molecular dynamics simulations of void coalescence during dynamic fracture of ductile metals",
+      "authors": [
+        "E. T. Seppälä",
+        "J. Belak",
+        "R. E. Rudd"
+      ],
+      "year": 2005,
+      "journal": "Physical Review B",
+      "doi": "10.1103/physrevb.71.064112",
+      "canonical_url": "https://doi.org/10.1103/physrevb.71.064112",
+      "evidence_url": "https://link.aps.org/doi/10.1103/PhysRevB.71.064112",
+      "abstract": "Void coalescence and interaction in dynamic fracture of ductile metals have been investigated using three-dimensional strain-controlled multimillion atom molecular dynamics simulations of copper. The correlated growth of two voids during the coalescence process leading to fracture is investigated, both in terms of its onset and the ensuing dynamical interactions. Void interactions are quantified through the rate of reduction of the distance between the voids, through the correlated directional growth of the voids, and through correlated shape evolution of the voids. The critical intervoid ligament distance marking the onset of coalescence is shown to be approximately one void radius based on the quantification measurements used, independent of the initial separation distance between the voids and the strain rate of the expansion of the system. The interaction of the voids is not reflected in the volumetric asymptotic growth rate of the voids, as demonstrated here. Finally, the practice of using a single void and periodic boundary conditions to study coalescence is examined critically and shown to produce results markedly different than the coalescence of a pair of isolated voids. * * * * * * * Close Prev Next View figure in article * * * * * * * * *",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "void coalescence",
+        "three-dimensional MD",
+        "plasticity"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R03",
+      "title": "Effect of stress triaxiality on void growth in dynamic fracture of metals: A molecular dynamics study",
+      "authors": [
+        "E. T. Seppälä",
+        "J. Belak",
+        "R. E. Rudd"
+      ],
+      "year": 2004,
+      "journal": "Physical Review B",
+      "doi": "10.1103/physrevb.69.134101",
+      "canonical_url": "https://doi.org/10.1103/physrevb.69.134101",
+      "evidence_url": "https://link.aps.org/doi/10.1103/PhysRevB.69.134101",
+      "abstract": "The effect of stress triaxiality on growth of a void in a three-dimensional single-crystal face-centered-cubic lattice has been studied. Molecular dynamics simulations using an embedded-atom potential for copper have been performed at room temperature and using strain controlling with high strain rates ranging from 1 0 7/s e c to 1 0 1 0/s e c. Strain rates of these magnitudes can be studied experimentally, e.g., using shock waves induced by laser ablation. Void growth has been simulated in three different conditions, namely, uniaxial, biaxial, and triaxial expansion. The response of the system in the three cases has been compared in terms of the void growth rate, the detailed void shape evolution, and the stress-strain behavior including the development of plastic strain. Also macroscopic observables as plastic work and porosity have been computed from the atomistic level. The stress thresholds for void growth are found to be comparable with spall strength values determined by dynamic fracture experiments. The conventional macroscopic assumption that the mean plastic strain results from the growth of the void is validated. The evolution of the system in the uniaxial case is found to exhibit four different regimes: elastic expansion; plastic yielding, when the mean stress is nearly constant, but the stress triaxiality increases rapidly together with exponential growth of the void; saturation of the stress triaxiality; and finally the failure. Close Prev Next View figure in article",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "stress triaxiality",
+        "void growth",
+        "single crystal"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R04",
+      "title": "Molecular dynamics investigation of the fracture behavior of nanocrystalline<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mml:mi>α</mml:mi></mml:math>-Fe",
+      "authors": [
+        "A. Latapie",
+        "D. Farkas"
+      ],
+      "year": 2004,
+      "journal": "Physical Review B",
+      "doi": "10.1103/physrevb.69.134110",
+      "canonical_url": "https://doi.org/10.1103/physrevb.69.134110",
+      "evidence_url": "https://link.aps.org/doi/10.1103/PhysRevB.69.134110",
+      "abstract": "We carried out classical atomistic studies of crack propagation in fully three-dimensional nanocrystalline 𝛼-Fe (body-centered cubic structure) to examine the influence of temperature and average grain size on the fracture mechanisms and properties. Digital samples with grain sizes ranging from 6 to 12 nm are reported at temperatures ranging from 100 K to 600 K using atomistic simulations. For all grain sizes, a combination of intragranular and intergranular fracture is observed. Mechanisms such as grain boundary accommodation, grain boundary triple junction activity, grain nucleation and grain rotation are observed to dictate the plastic deformation energy release. Intergranular fracture is shown to proceed by the coalescence of nanovoids formed at the grain boundaries ahead of the crack. The simulations also show that at an atomistic scale the fracture resistance and plastic deformation energy release mechanisms increase with increasing temperature. The observed fracture toughness increases with decreasing grain size. Close Prev Next View figure in article",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "nanocrystalline iron",
+        "intergranular fracture",
+        "crack"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R05",
+      "title": "Atomistic simulations of crack nucleation and intergranular fracture in bulk nanocrystalline nickel",
+      "authors": [
+        "Ajing Cao",
+        "Yueguang Wei"
+      ],
+      "year": 2007,
+      "journal": "Physical Review B",
+      "doi": "10.1103/physrevb.76.024113",
+      "canonical_url": "https://doi.org/10.1103/physrevb.76.024113",
+      "evidence_url": "https://link.aps.org/doi/10.1103/PhysRevB.76.024113",
+      "abstract": "We report large scale molecular dynamics simulations of dynamic cyclic uniaxial tensile deformation of pure, fully dense nanocrystalline Ni, to reveal the crack initiation, and consequently intergranular fracture is the result of coalescence of nanovoids by breaking atomic bonds at grain boundaries and triple junctions. The results indicate that the brittle fracture behavior accounts for the transition from plastic deformation governed by dislocation to one that is grain-boundary dominant when the grain size reduces to the nanoscale. The grain-boundary mediated plasticity is also manifested by the new grain formation and growth induced by stress-assisted grain-boundary diffusion observed in this work. This work illustrates that grain-boundary decohesion is one of the fundamental deformation mechanisms in nanocrystalline Ni. * * * * * Close Prev Next View figure in article * * * * *",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "nanocrystalline nickel",
+        "grain boundary",
+        "crack propagation"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R06",
+      "title": "Void growth in bcc metals simulated with molecular dynamics using the Finnis–Sinclair potential",
+      "authors": [
+        "Robert E. Rudd"
+      ],
+      "year": 2009,
+      "journal": "Philosophical Magazine",
+      "doi": "10.1080/14786430903222529",
+      "canonical_url": "https://doi.org/10.1080/14786430903222529",
+      "evidence_url": "https://doi.org/10.1080/14786430903222529",
+      "abstract": "The process of fracture in ductile metals involves the nucleation, growth, and linking of voids. This process takes place both at the low rates involved in typical engineering applications and at the high rates associated with dynamic fracture processes such as spallation. Here we study the growth of a void in a single crystal at high rates using molecular dynamics (MD) based on Finnis–Sinclair interatomic potentials for the body-centred cubic (bcc) metals V, Nb, Mo, Ta, and W. The use of the Finnis–Sinclair potential enables the study of plasticity associated with void growth at the atomic level at room temperature and strain rates from 10 9/s down to 10 6/s and systems as large as 128 million atoms. The atomistic systems are observed to undergo a transition from twinning at the higher end of this range to dislocation flow at the lower end. We analyse the simulations for the specific mechanisms of plasticity associated with void growth as dislocation loops are punched out to accommodate the growing void. We also analyse the process of nucleation and growth of voids in simulations of nanocrystalline Ta expanding at different strain rates. We comment on differences in the plasticity associated with void growth in the bcc metals compared to earlier studies in face-centred cubic (fcc) metals.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "bcc metal",
+        "void growth",
+        "dislocation plasticity"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R07",
+      "title": "Void growth in single crystal Copper-an atomistic modeling and statistical analysis study",
+      "authors": [
+        "S. Chandra",
+        "M. K. Samal",
+        "V. M. Chavan",
+        "S. Raghunathan"
+      ],
+      "year": 2018,
+      "journal": "Philosophical Magazine",
+      "doi": "10.1080/14786435.2017.1412591",
+      "canonical_url": "https://doi.org/10.1080/14786435.2017.1412591",
+      "evidence_url": "https://doi.org/10.1080/14786435.2017.1412591",
+      "abstract": "One of the failure mechanisms in ductile materials is growth and coalescence of pre-existing voids. In view of this, we attempt to obtain atomistic insights into the prevailing mechanisms of void growth in a representative ductile material, namely Copper, using molecular dynamics simulations. In addition to shedding light on the observed length scale effects and dislocation mechanisms, we also elucidate how atomistic simulations can inform continuum-based models of failure and provide fodder for bridging different length scales. By performing a series of over 150 molecular dynamics simulations, we also try to decode the interplay between mechanical properties and void growth, and investigate the role of heterogeneity in void distribution (in terms of void size and placement) in affecting the strength of the material. Coupled with a comprehensive global sensitivity analysis technique, we explore configuration–property relationships in a subset of vast parameter space and highlight the importance of random nature of void distribution (along with some critical statistical parameters) in any successful theory of fracture.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "copper",
+        "void growth",
+        "statistical analysis"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R08",
+      "title": "Void growth by dislocation adsorption",
+      "authors": [
+        "R. B. Sills",
+        "B. L. Boyce"
+      ],
+      "year": 2020,
+      "journal": "Materials Research Letters",
+      "doi": "10.1080/21663831.2019.1702114",
+      "canonical_url": "https://doi.org/10.1080/21663831.2019.1702114",
+      "evidence_url": "https://doi.org/10.1080/21663831.2019.1702114",
+      "abstract": "We propose a dislocation adsorption-based mechanism for void growth in metals, wherein a void grows as dislocations from the bulk annihilate at its surface. The basic process is governed by glide and cross-slip of dislocations at the surface of a void. Using molecular dynamics simulations we show that when dislocations are present around a void, growth occurs more quickly and at much lower stresses than when the crystal is initially dislocation-free. Finally, we show that adsorption-mediated growth predicts an exponential dependence on the hydrostatic stress, consistent with the well-known Rice-Tracey equation.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "dislocation absorption",
+        "void",
+        "surface mechanism"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R09",
+      "title": "Nanoscale void nucleation and growth and crack tip stress evolution ahead of a growing crack in a single crystal",
+      "authors": [
+        "Shaowen Xu",
+        "Xiaomin Deng"
+      ],
+      "year": 2008,
+      "journal": "Nanotechnology",
+      "doi": "10.1088/0957-4484/19/11/115705",
+      "canonical_url": "https://doi.org/10.1088/0957-4484/19/11/115705",
+      "evidence_url": "https://doi.org/10.1088/0957-4484/19/11/115705",
+      "abstract": "A constrained three-dimensional atomistic model of a cracked aluminum single crystal has been employed to investigate the growth behavior of a nanoscale crack in a single crystal using molecular dynamics simulations with the EAM potential. This study is focused on the stress field around the crack tip and its evolution during fast crack growth. Simulation results of the observed nanoscale fracture behavior are presented in terms of atomistic stresses. Major findings from the simulation results are the following: (a) crack growth is in the form of void nucleation, growth and coalescence ahead of the crack tip, thus resembling that of ductile fracture at the continuum scale; (b) void nucleation occurs at a certain distance ahead of the current crack tip or the forward edge of the leading void ahead of the crack tip; (c) just before void nucleation the mean atomic stress (or equivalently its ratio to the von Mises effective stress, which is called the stress constraint or triaxiality) has a high concentration at the site of void nucleation; and (d) the stress field ahead of the current crack tip or the forward edge of the leading void is more or less self-similar (so that the forward edge of the leading void can be viewed as the effective crack tip). Export citation and abstractBibTeXRIS",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "crack tip",
+        "void nucleation",
+        "void growth"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R10",
+      "title": "Temperature sensitivity of void nucleation and growth parameters for single crystal copper: a molecular dynamics study",
+      "authors": [
+        "S Rawat",
+        "M Warrier",
+        "S Chaturvedi",
+        "V M Chavan"
+      ],
+      "year": 2011,
+      "journal": "Modelling and Simulation in Materials Science and Engineering",
+      "doi": "10.1088/0965-0393/19/2/025007",
+      "canonical_url": "https://doi.org/10.1088/0965-0393/19/2/025007",
+      "evidence_url": "https://doi.org/10.1088/0965-0393/19/2/025007",
+      "abstract": "The effect of temperature on the void nucleation and growth is studied using the molecular dynamics (MD) code LAMMPS (Large-Scale Atomic/Molecular Massively Parallel Simulator). Single crystal copper is triaxially expanded at 5 × 10 9 s−1 strain rate keeping the temperature constant. It is shown that the nucleation and growth of voids at these atomistic scales follows a macroscopic nucleation and growth (NAG) model. As the temperature increases there is a steady decrease in the nucleation and growth thresholds. As the melting point of copper is approached, a double-dip in the pressure–time profile is observed. Analysis of this double-dip shows that the first minimum corresponds to the disappearance of the long-range order due to the creation of stacking faults and the system no longer has a FCC structure. There is no nucleation of voids at this juncture. The second minimum corresponds to the nucleation and incipient growth of voids. We present the sensitivity of NAG parameters to temperature and the analysis of double-dip in the pressure–time profile for single crystal copper at 1250 K. Export citation and abstractBibTeXRIS",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "copper",
+        "temperature",
+        "void growth"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R11",
+      "title": "Atomistic simulations of dynamics of an edge dislocation and its interaction with a void in copper: a comparative study",
+      "authors": [
+        "Wu-Rong Jian",
+        "Min Zhang",
+        "Shuozhi Xu",
+        "Irene J. Beyerlein"
+      ],
+      "year": 2020,
+      "journal": "Modelling and Simulation in Materials Science and Engineering",
+      "doi": "10.1088/1361-651x/ab8358",
+      "canonical_url": "https://doi.org/10.1088/1361-651x/ab8358",
+      "evidence_url": "https://doi.org/10.1088/1361-651X/ab8358",
+      "abstract": "Atomistic simulation methods are appropriate tools for investigating the dynamics of dislocations and their interactions with obstacles in metallic materials. In particular, molecular dynamics (MD) simulations have been widely employed on these two topics in the past several decades. However, even for the same type of simulation, the results can vary. While some of the quantitative differences may be due to the choices of interatomic potential and simulation cell size, they could similarly be attributed to choice of model settings, which have also differed substantially to date. In this paper, we carry out systematic MD simulations to study the effects of a few key model settings on the dynamics of an edge dislocation and its interaction with a void in copper. For a fixed interatomic potential, three modeling parameters, including applied loading mode, boundary conditions, and thermostat, are considered and their influences on the stress–strain response, the dislocation velocity, and the critical stress for a dislocation to bypass a void are compared. For a few select cases, we further examine the influence of temperature, strain rate, and simulation cell size. The results show that (i) compared with flexible boundary conditions, rigid boundary conditions result in greater stress oscillations in simulation cells of certain sizes; (ii) compared with the cases of no thermostat and a full thermostat, a partial thermostat provides better temperature control and lower friction on the dislocation core, respectively; and (iii) for dislocation–void interactions, the critical dislocation bypassing stress in shear loading can be appropriately determined with either a constant applied strain rate or a constant applied stress although the strain rate cannot be controlled in the latter. This analysis reveals that these three settings greatly influence the accuracy and interpretation of the results for the same type of simulation. Export citation and abstractBibTeXRIS **Previous** article in issue **Next** article in issue",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "copper",
+        "edge dislocation",
+        "void interaction"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R12",
+      "title": "Molecular dynamics simulations of micro-spallation of single crystal lead",
+      "authors": [
+        "Meizhen Xiang",
+        "Haibo Hu",
+        "Jun Chen",
+        "Yao Long"
+      ],
+      "year": 2013,
+      "journal": "Modelling and Simulation in Materials Science and Engineering",
+      "doi": "10.1088/0965-0393/21/5/055005",
+      "canonical_url": "https://doi.org/10.1088/0965-0393/21/5/055005",
+      "evidence_url": "https://doi.org/10.1088/0965-0393/21/5/055005",
+      "abstract": "We present a molecular dynamics (MD) study of the micro-spallation of lead (Pb), which corresponds to damage and liquid fragment ejection following the reflection of a strong shock wave on the free surface of the target. First, the Hugoniot and melting curves of Pb are derived by equilibrium MD simulations, and the potential function is validated by comparing these curves with experimental results. Then nonequilibrium MD simulations are conducted to study the dynamical processes of micro-spallation. Damage and ejection processes are analyzed by a binning analysis and direct observations of atom configurations. Comparisons with classical spallation simulations or experiments are made where necessary. It is found that damages in classical spallation and micro-spallation are both dominated by cavitation, i.e. nucleation and the growth and coalescence of voids. The main difference in the cavitation process of classical and micro-spallation lies in the amount and spatial distribution of void nucleation sites. Different properties in dynamical stress evolutions between micro-spallation and classical spallation are also discussed. In addition, the properties of the surface micro-spall are found to be different from those of interior micro-spall particles in some shock intensity regimes. Factors that cause such differences are studied by analyzing in detail the thermodynamics paths of different parts of the shocked target. Export citation and abstractBibTeXRIS",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "lead",
+        "micro-spall",
+        "void nucleation and coalescence"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R13",
+      "title": "Atomistic aspects of fracture",
+      "authors": [
+        "Erik Bitzek",
+        "James R. Kermode",
+        "Peter Gumbsch"
+      ],
+      "year": 2015,
+      "journal": "International Journal of Fracture",
+      "doi": "10.1007/s10704-015-9988-2",
+      "canonical_url": "https://doi.org/10.1007/s10704-015-9988-2",
+      "evidence_url": "https://doi.org/10.1007/s10704-015-9988-2",
+      "abstract": "Any fracture process ultimately involves the rupture of atomic bonds. Processes at the atomic scale therefore critically influence the toughness and overall fracture behavior of materials. Atomistic simulation methods including large-scale molecular dynamics simulations with classical potentials, density functional theory calculations and advanced concurrent multiscale methods have led to new insights e.g. on the role of bond trapping, dynamic effects, crack-microstructure interactions and chemical aspects on the fracture toughness and crack propagation patterns in metals and ceramics. This review focuses on atomistic aspects of fracture in crystalline materials where significant advances have been achieved over the last ten years and provides an outlook on future perspectives for atomistic modelling of fracture.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "atomistic fracture review",
+        "multiscale",
+        "crack tip"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R14",
+      "title": "Void-Induced Ductile Fracture of Metals: Experimental Observations",
+      "authors": [
+        "Wiktor Wciślik",
+        "Sebastian Lipiec"
+      ],
+      "year": 2022,
+      "journal": "Materials",
+      "doi": "10.3390/ma15186473",
+      "canonical_url": "https://doi.org/10.3390/ma15186473",
+      "evidence_url": "https://www.mdpi.com/1996-1944/15/18/6473",
+      "abstract": "The paper presents a literature review on the development of microvoids in metals, leading to ductile fracture associated with plastic deformation, without taking into account the cleavage mechanism. Particular emphasis was placed on the results of observations and experimental studies of the characteristics of the phenomenon itself, without in-depth analysis in the field of widely used FEM modelling. The mechanism of void development as a fracture mechanism is presented. Observations of the nucleation of voids in metals from the turn of the 1950s and 1960s to the present day were described. The nucleation mechanisms related to the defects of the crystal lattice as well as those resulting from the presence of second-phase particles were characterised. Observations of the growth and coalescence of voids were presented, along with the basic models of both phenomena. The modern research methods used to analyse changes in the microstructure of the material during plastic deformation are discussed. In summary, it was indicated that understanding the microstructural phenomena occurring in deformed material enables the engineering of the modelling of plastic fracture in metals.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "ductile fracture review",
+        "void nucleation",
+        "void growth and coalescence"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R15",
+      "title": "Some Microstructural Aspects of Ductile Fracture of Metals",
+      "authors": [
+        "Wiktor Wciślik",
+        "Robert Pała"
+      ],
+      "year": 2021,
+      "journal": "Materials",
+      "doi": "10.3390/ma14154321",
+      "canonical_url": "https://doi.org/10.3390/ma14154321",
+      "evidence_url": "https://www.mdpi.com/1996-1944/14/15/4321",
+      "abstract": "The paper discusses the basic issues of the local approach to ductile fracture of structural metals, with particular emphasis on the failure due to microvoid development. The mechanisms of nucleation of voids around inclusions and precipitates are characterized. The criteria for the nucleation of voids resulting from cracking of the existing particles or their separation from the material matrix are presented. Selected results of experimental studies and Finite Element Method (FEM) simulations on nucleation of voids are discussed. The analytical and numerical models of growth and coalescence of voids are described, indicating the effect of the stress state components on the morphology of voids and the course of the cracking on a microscopic scale.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "microstructure review",
+        "ductile fracture",
+        "damage mechanisms"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R16",
+      "title": "Dislocation creation and void nucleation in FCC ductile metals under tensile loading: A general microscopic picture",
+      "authors": [
+        "Wei-Wei Pang",
+        "Ping Zhang",
+        "Guang-Cai Zhang",
+        "Ai-Guo Xu",
+        "Xian-Geng Zhao"
+      ],
+      "year": 2014,
+      "journal": "Scientific Reports",
+      "doi": "10.1038/srep06981",
+      "canonical_url": "https://doi.org/10.1038/srep06981",
+      "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4225538/",
+      "abstract": "Numerous theoretical and experimental efforts have been paid to describe and understand the dislocation and void nucleation processes that are fundamental for dynamic fracture modeling of strained metals. To date an essential physical picture on the self-organized atomic collective motions during dislocation creation, as well as the essential mechanisms for the void nucleation obscured by the extreme diversity in structural configurations around the void nucleation core, is still severely lacking in literature. Here, we depict the origin of dislocation creation and void nucleation during uniaxial high strain rate tensile processes in face-centered-cubic (FCC) ductile metals. We find that the dislocations are created through three distinguished stages: (i) Flattened octahedral structures (FOSs) are randomly activated by thermal fluctuations; (ii) The double-layer defect clusters are formed by self-organized stacking of FOSs on the close-packed plane; (iii) The stacking faults are formed and the Shockley partial dislocations are created from the double-layer defect clusters. Whereas, the void nucleation is shown to follow a two-stage description. We demonstrate that our findings on the origin of dislocation creation and void nucleation are universal for a variety of FCC ductile metals with low stacking fault energies.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "grain boundary",
+        "nanocrystalline metal",
+        "fracture mechanism"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R17",
+      "title": "Atomistic Simulations of Ductile Failure in a b.c.c. High-Entropy Alloy",
+      "authors": [
+        "F. Aquistapace",
+        "N. Vazquez",
+        "M. Chiarpotti",
+        "O. Deluigi",
+        "C. J. Ruestes",
+        "Eduardo M. Bringa"
+      ],
+      "year": 2023,
+      "journal": "High Entropy Alloys &amp; Materials",
+      "doi": "10.1007/s44210-022-00004-6",
+      "canonical_url": "https://doi.org/10.1007/s44210-022-00004-6",
+      "evidence_url": "https://arxiv.org/abs/2208.00234",
+      "abstract": "Ductile failure is studied in a bcc HfNbTaZr High Entropy Alloy (HEA) with a pre-existing void. Using molecular dynamics simulations of uniaxial tensile tests, we explore the effect of void radius on the elastic modulus and yield stress. The elastic modulus scales with porosity as in closed-cell foams. The critical stress for dislocation nucleation as a function of the void radius is very well described by a model designed after pure bcc metals, taking into account a larger core radius for the HEA. Twinning takes place as a complementary deformation mechanism, and some detwinning occurs at large strain. No solid-solid phase transitions are identified. The concurrent effects of element size mismatch and plasticity lead to significant lattice disorder. By comparing our HEA results to pure tantalum simulations, we show that the critical stress for dislocation nucleation and the resulting dislocation densities are much lower than for pure Ta, as expected from lower energy barriers due to chemical complexity Comments:Total: 33 pages. Main article: 25 pages, 10 figures. Supplementary Material: 8 pages, 9 figures Subjects:Materials Science (cond-mat.mtrl-sci) Cite as:arXiv:2208.00234 [cond-mat.mtrl-sci] (or arXiv:2208.00234v1 [cond-mat.mtrl-sci] for this version) https://doi.org/10.48550/arXiv.2208.00234 arXiv-issued DOI via DataCite Related DOI:https://doi.org/10.1007/s44210-022-00004-6 DOI(s) linking to related resources",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "high entropy alloy",
+        "dislocation",
+        "twinning",
+        "fracture"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R18",
+      "title": "Ductile tensile failure in metals through initiation and growth of nanosized voids",
+      "authors": [
+        "Yizhe Tang",
+        "Eduardo M. Bringa",
+        "Marc A. Meyers"
+      ],
+      "year": 2012,
+      "journal": "Acta Materialia",
+      "doi": "10.1016/j.actamat.2012.05.030",
+      "canonical_url": "https://doi.org/10.1016/j.actamat.2012.05.030",
+      "evidence_url": "https://ri.conicet.gov.ar/handle/11336/19298",
+      "abstract": "We here reveal the initiation of ductile failure in metals at the nanometer scale by molecular dynamics simulations coupled with a novel analytical model. This proceeds by the emission of a special type of dislocation shear loop, which can expand as a partial or perfect dislocation, evolve into a prismatic loop through reaction, or develop into twins. Molecular dynamics (MD) simulations predict a strong dependence of the stress required for the initiation of plastic flow at the surface of the void for both Cu (a model fcc metal) and Ta (a model bcc metal). The decrease in stress with increasing void size is also analyzed in terms of a new analytical approach based on the energetics of dislocation loop emission. For both fcc (copper) and bcc (tantalum) metals initiation of plastic flow in MD simulations takes place at voids as small as a tri-vacancy (radius R 0.1 nm). Extensive calculations for tantalum combined with the analytical model, which tracks the simulations, enable extrapolation to R 300 nm, in the realm of second phase particles and inclusions. Thus we conclude that this is a general mechanism of tensile failure in pure monocrystalline metals where other initiation sites are absent.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "tantalum",
+        "shock",
+        "spallation",
+        "void growth"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R19",
+      "title": "Spall strength dependence on grain size and strain rate in tantalum",
+      "authors": [
+        "T.P. Remington",
+        "E.N. Hahn",
+        "S. Zhao",
+        "R. Flanagan",
+        "J.C.E. Mertens",
+        "S. Sabbaghianrad",
+        "T.G. Langdon",
+        "C.E. Wehrenberg",
+        "B.R. Maddox",
+        "D.C. Swift",
+        "B.A. Remington",
+        "N. Chawla",
+        "M.A. Meyers"
+      ],
+      "year": 2018,
+      "journal": "Acta Materialia",
+      "doi": "10.1016/j.actamat.2018.07.048",
+      "canonical_url": "https://doi.org/10.1016/j.actamat.2018.07.048",
+      "evidence_url": "https://eprints.soton.ac.uk/422621/",
+      "abstract": "We examine the effect of grain size on the dynamic failure tantalum during laser-shock compression and release and identify a significant effect of grain size on spall strength,which is opposite the prediction of the Hall-Petch relationship: monocrystals have a higher spall strength than polycrystals, which, in turn, are stronger in tension than ultrafine grain sized specimens. Post-shock characterization reveals ductile failure which evolves by void nucleation, growth, and coalescence. Whereas in the monocrystal the voids grow in the interior, nucleation is both intra and intergranular in the poly and UFG crystals. The fact that spall is primarily intergranular in both poly and nanocrystalline samples is strong evidence for higher growth rates of intergranular voids, which have a distinctly oblate spheroid shape in contrast with intragranular voids, which are more spherical. Consistent with prior literature and theory we also identify an increase with spall strength with strain rate from 6x106 to 5x107 s-1. Molecular dynamics calculations agree with the experimental results and also predict grain-boundary separation in the spalling of polycrystals as well as an increase in spall strength with strain rate. An analytical model based on the kinetics of nucleation and growth of intra and intergranular voids and extending the Curran-Seaman-Shockey theory is applied which shows the competition between the two processes for polycrystals. [](https://eprints.soton.ac.uk/422621/1/Meyers_SpallTa_Acta5_18_18_rfedit.pdf) Text **Meyers-SpallTa_Acta5_18_18_rfedit - Accepted Manuscript** Available under License Creative Commons Attribution Non-commercial No Derivatives. Download (1MB)",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "tantalum",
+        "grain size",
+        "spall strength",
+        "twinning"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R20",
+      "title": "Dynamic fracture kinetics, influence of temperature and microstructure in the atomistic model of aluminum",
+      "authors": [
+        "Alexey Kuksin",
+        "Genri Norman",
+        "Vladimir Stegailov",
+        "Alexey Yanilkin",
+        "Petr Zhilyaev"
+      ],
+      "year": 2010,
+      "journal": "International Journal of Fracture",
+      "doi": "10.1007/s10704-009-9424-6",
+      "canonical_url": "https://doi.org/10.1007/s10704-009-9424-6",
+      "evidence_url": "https://norman.jiht.ru/eLibrary/InJFract2010_KNSYZ.pdf",
+      "abstract": "Microscopic mechanisms and kinetics of dynamic fracture of crystalline materials are ana-lyzed. The work is based on the molecular dynamics modeling and simulation within the embedded atom method model for interatomic interactions in metals. An attempt is made to present the results of molecular dynamics calculations as kinetic constitutive relations for the description of the elementary processes of frac-ture. The kinetics of melting, rates of nucleation and growth of voids are evaluated separately for a range of pressures and temperatures. The influence of the material microstructure (grain boundaries, dislocation subsystem, nanosize pores and inclusions) on failure mechanisms is studied. An effect of melting in rar-efaction waves on the fracture kinetics and the spall strength of monocrystalline and polycrystalline metals is discussed. A comparison with the shock wave exper-imental data on the spall strength is presented.",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "void coalescence",
+        "molecular dynamics",
+        "continuum model"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    },
+    {
+      "source_id": "R22",
+      "title": "Growth and collapse of nanovoids in tantalum monocrystals",
+      "authors": [
+        "Yizhe Tang",
+        "Eduardo M. Bringa",
+        "Bruce A. Remington",
+        "Marc A. Meyers"
+      ],
+      "year": 2011,
+      "journal": "Acta Materialia",
+      "doi": "10.1016/j.actamat.2010.11.001",
+      "canonical_url": "https://doi.org/10.1016/j.actamat.2010.11.001",
+      "evidence_url": "https://meyersgroup.ucsd.edu/papers/journals/Meyers%20347.pdf",
+      "abstract": "The growth and collapse of nanoscale voids are investigated for tantalum (a model body-centered cubic metal) under different stress states and strain rates by molecular dynamics (MD). Three principal mechanisms of deformation are identified and quantitatively eval-uated: (i) shear loop emission and subsequent expansion from the surface of the void; (ii) cooperative shear loop emission from slip planes that are parallel to the same h1 1 1 i slip direction and their combination, forming prismatic loops; (iii) twinning starting at the void surface. The generation and evolution of these defects are found to be functions of stress state and strain rate. Dislocations are found to propagate preferably on {1 1 0} and {1 1 2} planes, with Burgers vectors 1/2 h1 1 1 i. The dislocation shear loops generated expand in a crystallographic manner, and in hydrostatic tension and compression generate prismatic loops that detach from the void. In uniaxial tensile strain along [1 0 0], the extremities of the shear loops remain attached to the void surface, a requisite for void growth. In uniaxial compressive strain, the extremities of the shear loops can also detach from the void surface. The difference in defect evolution is explained by the equal resolved shear stress in the hydrostatic loading case, in contrast with uniaxial strain loading. Nanotwins form preferably upon both uniaxial tensile strain and hydrostatic stress (in tension) and there is a slip-to-twinning transition as the strain rate exceeds 10 8 s\u00021. A simplified constitutive description is presented which explains the preponderance of twinning over slip in tension beyond a critical strain rate. The formation of both dislocations and twins is confirmed through laser compression experiments, which provide strain rates ( \u001810 8 s\u00021) comparable to MD. The dislocation velocities are determined by tracking the edge component of the expanding loops and are found to be subsonic even at extremely high stress and strain rates: 680 m s \u00021 for 10 8 s\u00021 and 1020 m s \u00021for 10 9 s\u00021. Ó 2010 Acta Materialia Inc. Published by Elsevier Ltd. All rights reserved. Keywords: Molecular dynamics; Void growth; Shear loops",
+      "evidence_scope": "public_abstract",
+      "themes": [
+        "tantalum",
+        "void growth and collapse",
+        "shock loading"
+      ],
+      "crossref_update_status": "no_crossref_update_record_at_retrieval_not_a_retraction_guarantee"
+    }
+  ]
+}

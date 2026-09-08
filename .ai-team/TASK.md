@@ -1,61 +1,72 @@
 # Current Task
 
-- ID: `AR-003`
-- Title: `Simplify the assignment plan to module level`
+- ID: `AR-015`
+- Title: `Integrate scientific-review workflow into the AutoResearch V2 frontend`
 - Status: `done`
-- Owner: `zzg`
-- Next owner: `user/team`
+- Owner: `Codex`
+- Next owner: `Codex`
 
 ## Goal
 
-根据用户反馈，把任务拆解入口从 122 个子任务收敛为模块级分配。保留此前详细版作为附录，但当前团队先按模块认领负责人、边界、主要产出、依赖和验收目标。
+将 AR-013/AR-014 的任意主题 scientific-review 工作流正式接入 AutoResearch V2 项目工作台。用户在既有项目内直接输入主题和写作约束即可建立情境记忆、运行短综述、查看稿件与确定性质检；不得增加领域包选择器或把三个验收领域写入产品运行时。
 
 ## Acceptance scenarios
 
-- [x] `docs/AutoResearch_任务拆解书.md` 只作为模块级分配入口，覆盖 M00–M17。
-- [x] 每个模块说明目标、边界、主要交付物、前置模块、负责人建议和当前状态。
-- [x] 文档提供模块负责人验收模板和第一批模块分配建议。
-- [x] 原 122 子任务版本保留为 `docs/AutoResearch_任务拆解书_详细版.md`，不丢失后续拆解素材。
-- [x] README、Project-to-Act 和 VibeCollab 任务状态保持一致，不改变五业务 Agent 和证据门禁边界。
+- [x] AR-008 项目工作台与最新 scientific-review 后端在同一完整分支可安装、启动和构建。
+- [x] 论文写作工作区提供任意主题、目标、语言、读者、约束与运行模式输入，并调用正式 review-run API。
+- [x] 页面可查看运行历史、情境工作记忆、稿件正文、来源/引用与质量诊断，明确情境精确术语覆盖不控制 Gate。
+- [x] 生成入口只在受管 LLM 与项目 corpus 可用时运行；失败、超时和缺少语料均显示真实后端状态，不生成模板稿。
+- [x] 前后端合同测试、Python/前端检查、生产构建、宽屏与移动端浏览器旅程通过。
+- [x] Project-to-Act、repo-task-sync、diff 与秘密检查通过，并提交推送完整分支。
 
 ## Invariants
 
-- 当前入口不要求团队一次性拆到函数、接口或工单；模块负责人后续再自行细化。
-- 详细版是参考材料，不代表所有子任务都已实现或已验收。
-- 真实论文试点、生产数据库、Web UI、灾备和性能仍保持原有“外部阻塞/待开发”状态。
-- 不提交 token、密钥、私有来源、完整论文、原始提示或虚构外部结果。
+- 保持恰好五个业务 Agent；scientific-review 仍由 Writer Agent 进入进程内或独立服务。
+- 不新增领域注册表、领域包选择、关键词路由或领域特定底层流程。
+- 科学正文只由受管 LLM 生成；前端不得带演示正文、伪造引用或把 E0 预览数据当证据。
+- 工作记忆是当前请求/项目情境，不是写作流程控制器；事实 grounding Gate 继续 fail-closed。
+- 不读取、打印、提交 `.env.local`、密钥、鉴权头、原始 prompt 或原始 response。
 
 ## Decisions
 
-- 使用 M00–M17 作为稳定模块 ID，先按模块分配负责人。
-- 保留详细拆解版，避免未来重新整理时丢失依赖和验收素材。
-- `.project-to-act` 继续作为长期项目事实源；`.ai-team/TASK.md` 只记录本次短周期交付。
+- 以 `codex/ar-008-autoresearch-v2` 的项目级 Next.js 工作台为现有前端基线，提交级合入 AR-013 完整分支后适配，不另做演示页。
+- scientific-review 能力放入既有“论文写作”工作区，并保留原报告→稿件版本链作为另一种写作入口。
+- Web 使用版本化 `/api/v1` 代理；后端新增工作台适配合同和受控 artifact 内容返回，不暴露任意本地路径。
+- 三领域只作为验收证据，不作为前端模板、下拉项或运行时配置。
 
 ## Completed
 
-- 将原 `docs/AutoResearch_任务拆解书.md` 移为 `docs/AutoResearch_任务拆解书_详细版.md`。
-- 新建模块级 `docs/AutoResearch_任务拆解书.md`，包含 18 个模块、执行阶段、负责人模板和首批分配建议。
-- 保留 README 任务书入口，并将 AR-003 的状态、范围和下一步写入协作账本。
+- 已确认最新后端分支干净，AR-014 三领域真实 GLM 验收完成。
+- 已定位现有 V2 前端位于兄弟分支 `codex/ar-008-autoresearch-v2`，与最新分支共同基线为 `4051476`。
+- 已开始提交级合入 V2 前端，并保留最新 scientific-review API/Application 修改。
+- 已合入 AR-008 V2 项目工作台的完整软件提交，并保留 AR-013/014 Writer、review-run 和情境记忆实现。
+- 已在论文写作页增加任意主题表单、运行历史、情境/概念/结构、正文、比较和质量视图；原报告升级链保留。
+- 已增加 `/api/v1/projects/{id}/review-runs` 与受控 artifact 读取，越界、未知键、缺 corpus 和缺模型均 fail-closed。
+- 已用真实 `glm-5.2` 从页面运行：首次 180 秒超时保存并显示失败；600 秒重试复用情境完成 3,635 字符、40 引用、8 来源稿，全部 grounding 门禁通过。
+- 已把模型/client/Next 代理超时对齐为 600/720/750 秒；页面刷新可恢复后端完成终态，不会自动重复生成。
+- 已完成 1440×900 与 390×844 浏览器验收，两者无页面级横向溢出。
+- 根 60 tests、前端 6 tests、独立包 2 tests、Ruff、lint/typecheck/build、npm production audit、wheel clean install、doctor 与双 Project-to-Act validate 通过。
 
 ## Pending
 
-- 用户/团队需要为模块负责人模板填写实际 owner、分支、目标日期和 evidence ID。
-- 模块负责人确认后，再选择需要展开的模块，不默认展开全部模块。
-- 真实论文试点仍等待 idea、领域、目标 venue、授权全文和实验资源边界。
+- 无 AR-015 范围内待办。生产级异步 worker、流式进度、认证和全文专家审核仍属于后续 Gate。
 
 ## Next step
 
-先认领 M01–M04、M05–M07、M08、M09–M10、M11–M12、M13–M15/M17、M16 这 7 个模块包；完成模块边界确认后，再只对当前瓶颈模块做子任务拆解。
+用户在现有前端验收 scientific-review 写作台；如进入生产部署，单独实现 durable worker、认证与跨进程恢复。
 
 ## Verification
 
-- [x] Project-to-Act `--check` — managed 配置有效，唯一账本保持不变。
-- [x] 模块文档结构检查 — M00–M17 全部存在，详细版文件可访问。
-- [x] `node .ai-team/check.mjs --base main` — AR-003 acceptance 5/5，任务范围和变更同步有效。
-- [x] Project-to-Act `--validate` — managed 配置 valid，issues 为空。
+- [x] `py -3.12 -m ruff check src tests scripts packages/scientific-review-service`
+- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`（60 passed）
+- [x] `npm.cmd run lint && npm.cmd run typecheck && npm.cmd run test && npm.cmd run build`（6 tests）
+- [x] Backend/API and real GLM browser wide/mobile customer journey
+- [x] Root and paper-project Project-to-Act validate（valid + strict_valid）
+- [x] `node .ai-team/check.mjs --base origin/codex/ar-013-contextual-domain-memory`
+- [x] `git diff --check` and tracked secret scan
 
 ## Handoff note
 
-- From: `zzg`
-- To: `user/team`
-- Summary: 当前分配入口已经降为模块级；详细拆解保留在附录。先分模块负责人，后续只对真正需要的模块继续细化。
+- From: `Codex`
+- To: `Codex`
+- Summary: AR-015 已把任意主题 scientific-review 正式接入既有 AutoResearch V2 项目工作台，并完成真实 GLM、失败恢复、宽屏/移动与完整分支验收。

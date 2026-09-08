@@ -1,0 +1,39 @@
+{
+  "manifest_id": "manifest_16b49559507942be",
+  "project_id": "md-metal-ductile-damage-pilot",
+  "work_package_id": null,
+  "research_run_id": null,
+  "profile": "metal_ductile_damage_v1",
+  "data_classification": "synthetic_fixture",
+  "input_checksum": "sha256:a356d812098484494ac517b66fbfb175344fa89fd4cbba79c858ad640af5a6be",
+  "source_uri": null,
+  "source_checksum": null,
+  "random_seed": 0,
+  "parameters": {},
+  "environment": {
+    "python": "3.12.10",
+    "executor": "metal_ductile_damage_v1:1"
+  },
+  "idempotency_key": "ar005:cli:synthetic:001",
+  "status": "completed",
+  "execution_id": "execution_b10aefcbfc3a4876",
+  "output_artifacts": [
+    {
+      "artifact_id": "artifact_execution_b10aefcbfc3a4876",
+      "kind": "metal_ductile_damage_result",
+      "uri": "paper-projects/md-metal-ductile-damage-pilot/04_execution/runs/manifest_16b49559507942be/RESULT.json",
+      "checksum": "sha256:2b15685e405902c0277f3e9b6ead8035472e4095607242b261acfd3275ea48a3",
+      "summary": "profile=metal_ductile_damage_v1; classification=synthetic_fixture; observations=8"
+    }
+  ],
+  "validation": [
+    "registered profile",
+    "bounded structured input",
+    "no shell execution",
+    "strain is strictly increasing",
+    "all submitted values are finite",
+    "at least one defect observable is present",
+    "post-peak stress-loss onset was located"
+  ],
+  "created_at": "2026-08-22T14:41:21.253103Z"
+}

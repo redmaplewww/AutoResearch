@@ -8,6 +8,7 @@ from typing import Any
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
+from autoresearch.agent_review import AgentReviewService, ScientificReviewSkillLoader
 from autoresearch.agents import (
     OrchestratorAgent,
     PaperReaderAgent,
@@ -19,6 +20,7 @@ from autoresearch.config import Settings, get_settings
 from autoresearch.contracts import (
     EvidenceItem,
     EvolutionProposal,
+    ExecutionRecord,
     ExperienceRecord,
     Manuscript,
     ManuscriptRevisionRequest,
@@ -26,6 +28,10 @@ from autoresearch.contracts import (
     ReadingAnswer,
     ResearchState,
     ResumeRequest,
+    ReviewRunRecord,
+    ReviewRunRequest,
+    RunManifest,
+    RunManifestCreate,
     RunRequest,
     RunStatus,
     UserProfileItem,
@@ -44,10 +50,14 @@ from autoresearch.llm import LLMService
 from autoresearch.profile_service import UserProfileService
 from autoresearch.project_service import ProjectService
 from autoresearch.reader_service import PaperReaderService
+from autoresearch.review_client import RemoteReviewWorkflowClient, ReviewWorkflowBackend
+from autoresearch.review_workflow_service import ReviewWorkflowService
 from autoresearch.search_service import PaperSearchService
 from autoresearch.state_machine import StateMachine
 from autoresearch.storage import RecordStore
+from autoresearch.workbench_service import WorkbenchService
 from autoresearch.writing_service import WritingService
+from autoresearch.writing_skill import NatureWritingSkillLoader
 
 
 class AutoResearchApplication:
@@ -61,28 +71,48 @@ class AutoResearchApplication:
         self.handoffs = HandoffService(self.store)
         self.state_machine = StateMachine()
         self.llm = LLMService(self.settings)
+        self.review_writing = AgentReviewService(self.llm)
         self.projects = ProjectService(
             self.settings.projects_dir,
             self.settings.template_dir,
             self.store,
         )
+        self.review_workflow: ReviewWorkflowBackend
+        if self.settings.review_service_url:
+            self.review_workflow = RemoteReviewWorkflowClient(
+                self.settings.review_service_url,
+                timeout_seconds=self.settings.review_service_timeout_seconds,
+            )
+        else:
+            self.review_workflow = ReviewWorkflowService(
+                self.store,
+                self.projects,
+                self.review_writing,
+            )
         self.search = PaperSearchService(
             self.store,
             self.evidence,
             self.knowledge,
             network_enabled=self.settings.network_enabled,
         )
-        self.reader = PaperReaderService(self.store, self.evidence, self.knowledge)
+        self.reader = PaperReaderService(self.store, self.evidence, self.knowledge, self.llm)
+        self.nature_writing_skill = NatureWritingSkillLoader.load(self.settings)
         self.writing = WritingService(
             self.store,
             self.evidence,
             self.settings.projects_dir,
             self.llm,
+            self.nature_writing_skill,
         )
         self.profile = UserProfileService(self.store, self.knowledge)
         self.experiences = ExperienceService(self.store, self.knowledge)
         self.evolution = EvolutionService(self.store)
-        self.execution = ExecutionService(self.store, self.evidence)
+        self.execution = ExecutionService(
+            self.store,
+            self.evidence,
+            self.settings.projects_dir,
+        )
+        self.workbench = WorkbenchService(self)
 
         self.orchestrator_agent = OrchestratorAgent(
             self.store,
@@ -106,6 +136,7 @@ class AutoResearchApplication:
         self.writer_agent = WriterAgent(
             self.store,
             self.writing,
+            self.review_workflow,
             self.handoffs,
             self.state_machine,
         )
@@ -134,6 +165,7 @@ class AutoResearchApplication:
             paper_reader=self.paper_reader_agent,
             writer=self.writer_agent,
             reviewer=self.reviewer_agent,
+            execution=self.execution,
             evidence=self.evidence,
             gates=self.gates,
             state_machine=self.state_machine,
@@ -203,6 +235,18 @@ class AutoResearchApplication:
             ],
             run_status=RunStatus.RUNNING,
         )
+        if request.execution_input is not None:
+            manifest = self.execution.create_manifest(
+                RunManifestCreate(
+                    project_id=request.project_id,
+                    research_run_id=state.run_id,
+                    input_data=request.execution_input,
+                    idempotency_key=(
+                        request.execution_idempotency_key or f"{state.run_id}:source-result-v1"
+                    ),
+                )
+            )
+            state = state.model_copy(update={"execution_manifest_ids": [manifest.manifest_id]})
         config = {"configurable": {"thread_id": state.run_id}}
         self.store.append_event(
             "run.started",
@@ -260,6 +304,12 @@ class AutoResearchApplication:
     def update_work_package(self, work_package_id: str, update: WorkPackageUpdate) -> WorkPackage:
         return self.execution.update_work_package(work_package_id, update)
 
+    def create_run_manifest(self, request: RunManifestCreate) -> RunManifest:
+        return self.execution.create_manifest(request)
+
+    def execute_manifest(self, manifest_id: str) -> ExecutionRecord:
+        return self.execution.execute(manifest_id)
+
     def revise_manuscript(
         self, manuscript_id: str, request: ManuscriptRevisionRequest
     ) -> Manuscript:
@@ -268,6 +318,18 @@ class AutoResearchApplication:
             request.instructions,
             mode=request.mode,
         )
+
+    def get_manuscript(self, manuscript_id: str) -> Manuscript | None:
+        return self.writing.get(manuscript_id)
+
+    def run_scientific_review(self, request: ReviewRunRequest) -> ReviewRunRecord:
+        return self.writer_agent.run_scientific_review(request)
+
+    def get_review_run(self, review_run_id: str) -> ReviewRunRecord | None:
+        return self.review_workflow.get(review_run_id)
+
+    def list_review_runs(self, project_id: str) -> list[ReviewRunRecord]:
+        return self.review_workflow.list(project_id)
 
     def answer_paper(self, paper_id: str, question: str) -> ReadingAnswer:
         return self.reader.answer_question(paper_id, question)
@@ -278,11 +340,18 @@ class AutoResearchApplication:
     def doctor(self) -> dict[str, Any]:
         return {
             "ok": True,
-            "version": "0.1.0",
+            "version": "0.2.0.dev0",
             "python_profile": "3.12+",
             "agents": [agent_id.value for agent_id in self.agents],
             "agent_count": len(self.agents),
             "settings": self.settings.safe_summary(),
+            "nature_writing_skill": NatureWritingSkillLoader.safe_status(self.settings),
+            "scientific_review_skill": ScientificReviewSkillLoader.safe_status(),
+            "scientific_review_backend": {
+                **self.review_workflow.safe_status(),
+                "entry_agent": self.writer_agent.agent_id.value,
+                "execution": "synchronous_persisted",
+            },
             "projects_dir_exists": Path(self.settings.projects_dir).is_dir(),
             "template_dir_exists": Path(self.settings.template_dir).is_dir(),
             "database_ready": self.settings.db_path.is_file(),

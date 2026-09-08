@@ -18,6 +18,12 @@ AutoResearch 把科研过程建模为“Agent 负责认知任务、确定性服�
     | Orchestrator | Paper Search | Paper Reader | Writer   |
     | Reviewer                                             |
     +-------------------------------------------------------+
+          |                         Writer Agent
+          |                              |
+          |                    Review Workflow Backend
+          |                    in-process | remote HTTP
+          |                              |
+          |       standalone package or AgentReviewService + GLM
           |
     deterministic services
     evidence | gate | handoff | state machine | execution
@@ -40,6 +46,16 @@ LLM 是可选认知增强器，不是授权器。LLM 不可覆盖 GateDecision�
 | 审核 Agent | 候选、稿件、Evidence IDs | ReviewReport、Gate 建议、定向打回 | 修改证据后自批；越过人工外发 Gate |
 
 总控和审核在父图中会被不同阶段复用，但 registry 中业务 Agent 仍严格为五个。服务节点不能被路由成 Agent。
+
+Scientific review 是 Writer Agent 的另一种体裁工作流，不是第六个 Agent。它复用原后端的
+Application、项目目录、SQLite 记录、审计事件、API 和 CLI，但由独立
+`ReviewWorkflowService` 执行；这样不把综述强制套入面向原始研究论文的 LangGraph 主图。
+
+AR-012 又把同一 review core 封装为 `autoresearch-scientific-review` 独立 distribution。
+未配置 `AUTORESEARCH_REVIEW_SERVICE_URL` 时，Writer 使用进程内服务；配置后由
+`RemoteReviewWorkflowClient` 调用独立 FastAPI。两条路径使用同一 `ReviewRunRequest`/
+`ReviewRunRecord` 合同，Writer 仍是原后端唯一业务入口。独立包不安装 LangGraph，也不注册
+新的业务 Agent。
 
 ## 4. LangGraph 结构
 
@@ -66,6 +82,10 @@ LLM 是可选认知增强器，不是授权器。LLM 不可覆盖 GateDecision�
 - checkpoints.sqlite3：LangGraph checkpoint、interrupt 与恢复游标。
 
 RecordStore 使用 kind + record_id 作为主键，project_id 和 partition_name 作为检索边界。关键操作同时写 append-only audit_events。
+
+Review run 在模型调用前持久化为 pending/running，结束后写 completed 或 failed；失败记录仍可查询。
+幂等键按项目隔离，产物索引只保存项目内相对路径。当前启动调用是同步的，并不宣称进程重启后
+自动恢复正在进行的模型请求；已落盘的模型 checkpoint 可由新的幂等运行复用。
 
 基础版 SQLite 适合本地开发和单进程验证。生产部署目标仍是 PostgreSQL/pgvector 规范源、对象存储大产物和可重建的 Neo4j 投影；当前代码没有把 SQLite 冒充该生产拓扑。
 

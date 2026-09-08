@@ -1,0 +1,54 @@
+{
+  "grounding": {
+    "status": "pass",
+    "failures": [],
+    "content_characters": 3817,
+    "citation_occurrences": 42,
+    "distinct_sources": 8,
+    "required_distinct_sources": 6,
+    "required_citation_occurrences": 12,
+    "unknown_source_ids": [],
+    "outside_corpus_numbers": [],
+    "placeholders": [],
+    "process_leaks": []
+  },
+  "manuscript": {
+    "status": "pass",
+    "failures": [],
+    "context_coverage_status": "diagnostic_low_exact_term_coverage",
+    "missing_concepts": [
+      "跨队列微生物组-疗效关联的可重复性",
+      "Akkermansia muciniphila 与抗PD-1响应",
+      "Bacteroides 属与抗CTLA-4阻断的免疫刺激作用",
+      "抗生素暴露与免疫治疗疗效受损",
+      "研究设计与采样标准化不足"
+    ],
+    "concept_coverage_ratio": 0.5,
+    "concept_coverage": {
+      "免疫检查点抑制剂治疗响应": true,
+      "跨队列微生物组-疗效关联的可重复性": false,
+      "响应相关细菌类群": true,
+      "Akkermansia muciniphila 与抗PD-1响应": false,
+      "Bacteroides 属与抗CTLA-4阻断的免疫刺激作用": false,
+      "抗生素暴露与免疫治疗疗效受损": false,
+      "微生物源代谢物介导的抗肿瘤免疫增强": true,
+      "微生物特异性T细胞应答": true,
+      "粪菌移植逆转ICI无响应": true,
+      "研究设计与采样标准化不足": false
+    },
+    "metrics": {
+      "content_characters": 4250,
+      "chinese_characters": 3146,
+      "headings": 6,
+      "paragraphs": 15,
+      "sentences": 55,
+      "mean_sentence_characters": 77.9,
+      "max_sentence_characters": 436,
+      "citation_occurrences": 42,
+      "unique_citations": 8,
+      "citations_per_1000_characters": 9.88,
+      "evidence_boundary_repetitions": 1,
+      "generic_transition_count": 0
+    }
+  }
+}

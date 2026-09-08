@@ -8,6 +8,7 @@ from autoresearch.contracts import (
     EvidenceItem,
     EvidenceType,
     LifecycleState,
+    Manuscript,
     ManuscriptRevisionRequest,
     PaperRecord,
     ResumeRequest,
@@ -96,7 +97,8 @@ def test_abstracts_create_draft_but_final_gate_blocks_result_claims(
     draft = (
         Path(runtime.settings.projects_dir) / "demo" / "05_writing" / "MANUSCRIPT_DRAFT.md"
     ).read_text(encoding="utf-8")
-    assert "【待真实实验】" in draft
+    assert "synthetic_fixture" not in draft
+    assert manuscript["generation_mode"] == "managed_llm_nature"
 
     answer = runtime.answer_paper(
         state["paper_ids"][0],
@@ -116,6 +118,41 @@ def test_abstracts_create_draft_but_final_gate_blocks_result_claims(
     assert revised.parent_manuscript_id == state["manuscript_id"]
     assert revised.evidence_ids == manuscript["evidence_ids"]
     assert revised.release_ready is False
+
+
+def test_glm_can_complete_missing_nature_figure_legends(
+    runtime: AutoResearchApplication,
+    project,
+):
+    source = Manuscript(
+        project_id="demo",
+        title="A registered molecular dynamics comparison",
+        sections={
+            "Summary": "A source-bound study design.",
+            "Introduction": "The supplied papers define the comparison.",
+            "Results": "The section distinguishes competing result patterns.",
+            "Discussion": "Interpretation remains bounded by the comparison.",
+            "Methods": "Methods follow the registered study contract.",
+            "Data Availability": "Data follow the project record.",
+            "Code Availability": "Code follows the repository record.",
+            "References": "Supplied paper records only.",
+        },
+        evidence_ids=[],
+        generation_mode="managed_glm_nature",
+    )
+    runtime.store.put(
+        "manuscript",
+        source.manuscript_id,
+        source,
+        project_id="demo",
+        partition="projects",
+    )
+
+    completed = runtime.writing.add_figure_legends(source.manuscript_id)
+
+    assert "Figure Legends" in completed.sections
+    assert completed.parent_manuscript_id == source.manuscript_id
+    assert completed.generation_receipt_id
 
 
 def test_strong_lineage_reaches_reviewed_draft(

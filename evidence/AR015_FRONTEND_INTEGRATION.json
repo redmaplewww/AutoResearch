@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "task_id": "AR-015",
+  "date": "2026-08-28",
+  "scope": "AutoResearch V2 frontend scientific-review integration",
+  "branch": "codex/ar-013-contextual-domain-memory",
+  "live_journey": {
+    "project_id": "browser-review",
+    "entry": "Next.js manuscript workspace -> /api/v1 -> Writer Agent -> in-process scientific-review",
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "initial_run": {
+      "review_run_id": "reviewrun_f9462901ef2d4b6b",
+      "status": "failed",
+      "error_type": "ReadTimeout",
+      "configured_timeout_seconds": 180,
+      "ui_behavior": "failure persisted and displayed without a fake manuscript"
+    },
+    "retry_run": {
+      "review_run_id": "reviewrun_34d56956b84043db",
+      "status": "completed",
+      "configured_timeout_seconds": 600,
+      "checkpoint_reused": true,
+      "grounding_status": "pass",
+      "content_characters": 3635,
+      "citation_occurrences": 40,
+      "distinct_sources": 8,
+      "unknown_source_ids": 0,
+      "outside_corpus_numbers": 0,
+      "placeholders": 0,
+      "process_leaks": 0,
+      "context_exact_term_coverage": 0.7143,
+      "context_coverage_is_diagnostic": true
+    },
+    "connection_recovery": {
+      "observed": true,
+      "cause": "the original Next.js proxy connection ended before the persisted backend run",
+      "result": "page refresh listed both the failed and completed runs and loaded the completed artifacts",
+      "fix": "model/client/proxy timeouts aligned to 600/720/750 seconds"
+    }
+  },
+  "responsive_layout": {
+    "wide": {
+      "viewport": "1440x900",
+      "document_width": 1425,
+      "horizontal_overflow": false,
+      "review_columns": "260px 803px"
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "document_width": 375,
+      "horizontal_overflow": false,
+      "review_columns": "343px",
+      "bottom_navigation": "fixed"
+    }
+  },
+  "automated_verification": {
+    "python_tests": 60,
+    "frontend_tests": 6,
+    "standalone_tests": 2,
+    "ruff": "pass",
+    "frontend_lint": "pass",
+    "frontend_typecheck": "pass",
+    "frontend_build": "pass",
+    "npm_production_audit_vulnerabilities": 0,
+    "doctor_agent_count": 5,
+    "standalone_clean_install": "pass"
+  },
+  "standalone_package": {
+    "version": "0.2.0",
+    "wheel_sha256": "aef3e8a91850afc727aee846c699e76a152137c56d7f2b0385fc9564a1aa76f6",
+    "zip_sha256": "9d1fe0a8ff684e57dd4d587d15b53ae92070f8dbe0125a10f550e3e731d00794"
+  },
+  "boundaries": [
+    "The live corpus contains public metadata and abstracts, not an authorized full-text systematic review corpus.",
+    "The review service remains synchronous and persisted; this evidence does not claim a durable worker queue or cross-process restart continuation.",
+    "The exact context-term coverage is displayed as a diagnostic and does not override grounding gates."
+  ]
+}

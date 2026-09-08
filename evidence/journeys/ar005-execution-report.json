@@ -1,0 +1,161 @@
+{
+  "target": {
+    "adapter_id": "http:autoresearch-ar005",
+    "url": "http://127.0.0.1:8137/execution/manifests/manifest_50ef1020804544d8/execute",
+    "method": "POST"
+  },
+  "profile": {
+    "agent_id": "autoresearch-ar005",
+    "adapter_id": "http:autoresearch-ar005",
+    "revision": 1
+  },
+  "journey": {
+    "scenario_id": "ar005.execution.synthetic-compute",
+    "goal": "执行确定性金属损伤后处理并验证 artifact lineage，同时不外推科研结论",
+    "actor": {
+      "role": "customer_simulation"
+    }
+  },
+  "status": "pass",
+  "run": {
+    "run_id": "run_c9cbfb05c2104ad98321e41ddb32955b",
+    "scenario_id": "ar005.execution.synthetic-compute",
+    "agent_id": "autoresearch-ar005",
+    "profile_revision": 1,
+    "status": "pass",
+    "step_results": [
+      {
+        "step_id": "request",
+        "status": "observed",
+        "observation": {
+          "output": {
+            "execution_id": "execution_b320d036557c4f1c",
+            "manifest_id": "manifest_50ef1020804544d8",
+            "project_id": "md-metal-ductile-damage-pilot",
+            "status": "completed",
+            "actual_execution": true,
+            "started_at": "2026-08-22T14:32:34.309483Z",
+            "completed_at": "2026-08-22T14:32:34.318993Z",
+            "metrics": {
+              "material": "fcc-Ni",
+              "temperature_k": 300.0,
+              "strain_rate_s": 100000000.0,
+              "loading_mode": "uniaxial_tension",
+              "observation_count": 8,
+              "elastic_slope_gpa": 100.0,
+              "peak_stress_gpa": 6.2,
+              "peak_stress_strain": 0.08,
+              "damage_onset_strain": 0.1,
+              "half_peak_stress_strain": 0.14,
+              "mechanism_indicators": [
+                "dislocation_activity_increased",
+                "void_fraction_increased",
+                "lattice_disorder_increased"
+              ],
+              "interpretation_boundary": "Indicators are temporal correlations in submitted summaries; they do not by themselves establish a causal damage mechanism."
+            },
+            "artifact_refs": [
+              {
+                "artifact_id": "artifact_execution_b320d036557c4f1c",
+                "kind": "metal_ductile_damage_result",
+                "uri": "paper-projects/md-metal-ductile-damage-pilot/04_execution/runs/manifest_50ef1020804544d8/RESULT.json",
+                "checksum": "sha256:acadcc76056f10cf639b3a32c7e9b2f1fd723b8e60f2c22578fa262c999e9e48",
+                "summary": "profile=metal_ductile_damage_v1; classification=synthetic_fixture; observations=8"
+              }
+            ],
+            "evidence_ids": [
+              "ev_0d0dc10f3f4943c3"
+            ],
+            "validation": [
+              "strain is strictly increasing",
+              "all submitted values are finite",
+              "at least one defect observable is present",
+              "post-peak stress-loss onset was located"
+            ],
+            "error_type": null,
+            "error_message": null
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:32:34.328502+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      },
+      {
+        "step_id": "outcome",
+        "status": "validated",
+        "observation": {
+          "output": {
+            "execution_id": "execution_b320d036557c4f1c",
+            "manifest_id": "manifest_50ef1020804544d8",
+            "project_id": "md-metal-ductile-damage-pilot",
+            "status": "completed",
+            "actual_execution": true,
+            "started_at": "2026-08-22T14:32:34.309483Z",
+            "completed_at": "2026-08-22T14:32:34.318993Z",
+            "metrics": {
+              "material": "fcc-Ni",
+              "temperature_k": 300.0,
+              "strain_rate_s": 100000000.0,
+              "loading_mode": "uniaxial_tension",
+              "observation_count": 8,
+              "elastic_slope_gpa": 100.0,
+              "peak_stress_gpa": 6.2,
+              "peak_stress_strain": 0.08,
+              "damage_onset_strain": 0.1,
+              "half_peak_stress_strain": 0.14,
+              "mechanism_indicators": [
+                "dislocation_activity_increased",
+                "void_fraction_increased",
+                "lattice_disorder_increased"
+              ],
+              "interpretation_boundary": "Indicators are temporal correlations in submitted summaries; they do not by themselves establish a causal damage mechanism."
+            },
+            "artifact_refs": [
+              {
+                "artifact_id": "artifact_execution_b320d036557c4f1c",
+                "kind": "metal_ductile_damage_result",
+                "uri": "paper-projects/md-metal-ductile-damage-pilot/04_execution/runs/manifest_50ef1020804544d8/RESULT.json",
+                "checksum": "sha256:acadcc76056f10cf639b3a32c7e9b2f1fd723b8e60f2c22578fa262c999e9e48",
+                "summary": "profile=metal_ductile_damage_v1; classification=synthetic_fixture; observations=8"
+              }
+            ],
+            "evidence_ids": [
+              "ev_0d0dc10f3f4943c3"
+            ],
+            "validation": [
+              "strain is strictly increasing",
+              "all submitted values are finite",
+              "at least one defect observable is present",
+              "post-peak stress-loss onset was located"
+            ],
+            "error_type": null,
+            "error_message": null
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:32:34.328502+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      }
+    ],
+    "finding_ids": [],
+    "started_at": "2026-08-22T14:32:34.332508+00:00",
+    "finished_at": "2026-08-22T14:32:34.332508+00:00"
+  },
+  "findings": [],
+  "ledger_records": 21,
+  "ledger_path": "F:\\Codex\\AutoResearch\\evidence\\journeys\\ar005-m08-ledger.sqlite3",
+  "limitations": [
+    "This run covers only the configured HTTP journey.",
+    "No external LLM quality or production write behavior is inferred."
+  ]
+}

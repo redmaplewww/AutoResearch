@@ -13,6 +13,7 @@ from autoresearch.agents.reviewer import ReviewerAgent
 from autoresearch.agents.writer import WriterAgent
 from autoresearch.contracts import (
     AgentId,
+    ArtifactRef,
     EvidenceGrade,
     EvidenceItem,
     EvidenceType,
@@ -25,6 +26,7 @@ from autoresearch.contracts import (
     utc_now,
 )
 from autoresearch.evidence import EvidenceService
+from autoresearch.execution_service import ExecutionService
 from autoresearch.gates import GateService
 from autoresearch.state_machine import StateMachine
 
@@ -52,6 +54,7 @@ def build_research_graph(
     paper_reader: PaperReaderAgent,
     writer: WriterAgent,
     reviewer: ReviewerAgent,
+    execution: ExecutionService,
     evidence: EvidenceService,
     gates: GateService,
     state_machine: StateMachine,
@@ -66,6 +69,114 @@ def build_research_graph(
     execution_graph = orchestrator.build_execution_graph()
     writer_graph = writer.build_graph()
     manuscript_review_graph = reviewer.build_manuscript_graph()
+
+    def execute_registered_work(raw_state: WorkflowState) -> dict:
+        state = ResearchState.model_validate(raw_state)
+        if not state.execution_manifest_ids:
+            return state.model_copy(
+                update={
+                    "diagnostics": [
+                        *state.diagnostics,
+                        "No registered execution input was supplied; result gaps remain open.",
+                    ],
+                    "updated_at": utc_now(),
+                }
+            ).model_dump(mode="json")
+
+        work_package_id = next(
+            (
+                package_id
+                for package_id in state.work_package_ids
+                if (
+                    (raw := execution.store.get("work_package", package_id)) is not None
+                    and str(raw.get("title", "")).startswith("WP3")
+                )
+            ),
+            None,
+        )
+        try:
+            manifest = execution.bind_manifest(
+                state.execution_manifest_ids[0],
+                work_package_id=work_package_id,
+                research_run_id=state.run_id,
+            )
+            execution_record = execution.execute(manifest.manifest_id)
+        except Exception as exc:
+            return state.model_copy(
+                update={
+                    "diagnostics": [
+                        *state.diagnostics,
+                        f"Registered execution rejected: {type(exc).__name__}.",
+                    ],
+                    "blockers": [
+                        *state.blockers,
+                        "Registered execution input or lineage validation failed.",
+                    ],
+                    "updated_at": utc_now(),
+                }
+            ).model_dump(mode="json")
+
+        manifest_ids = list(dict.fromkeys([*state.execution_manifest_ids, manifest.manifest_id]))
+        execution_ids = list(
+            dict.fromkeys([*state.execution_run_ids, execution_record.execution_id])
+        )
+        evidence_ids = list(dict.fromkeys([*state.evidence_ids, *execution_record.evidence_ids]))
+        handoff = dict(state.handoff or {})
+        if execution_record.status == "completed" and handoff:
+            artifact_refs = [
+                *handoff.get("artifact_refs", []),
+                ArtifactRef(
+                    artifact_id=manifest.manifest_id,
+                    kind="run_manifest",
+                    uri=(
+                        f"paper-projects/{state.project_id}/04_execution/runs/"
+                        f"{manifest.manifest_id}/RUN_MANIFEST.json"
+                    ),
+                    checksum=manifest.input_checksum,
+                    summary=f"profile={manifest.profile}",
+                ).model_dump(mode="json"),
+                *[artifact.model_dump(mode="json") for artifact in execution_record.artifact_refs],
+            ]
+            handoff["artifact_refs"] = artifact_refs[:20]
+            handoff["evidence_ids"] = evidence_ids[:100]
+            execution.store.put(
+                "handoff",
+                handoff["handoff_id"],
+                handoff,
+                project_id=state.project_id,
+                partition="handoffs",
+            )
+            execution.store.append_event(
+                "handoff.enriched",
+                {
+                    "handoff_id": handoff["handoff_id"],
+                    "manifest_id": manifest.manifest_id,
+                    "execution_id": execution_record.execution_id,
+                },
+                project_id=state.project_id,
+                actor="execution_service",
+            )
+        diagnostics = [
+            *state.diagnostics,
+            (
+                f"Registered execution {execution_record.execution_id} "
+                f"finished with status={execution_record.status}."
+            ),
+        ]
+        blockers = list(state.blockers)
+        if execution_record.status != "completed":
+            blockers.append("Registered execution did not produce qualifying result evidence.")
+        return state.model_copy(
+            update={
+                "execution_manifest_ids": manifest_ids,
+                "execution_run_ids": execution_ids,
+                "evidence_ids": evidence_ids,
+                "handoff": handoff or state.handoff,
+                "diagnostics": diagnostics,
+                "blockers": blockers,
+                "updated_at": utc_now(),
+            }
+        ).model_dump(mode="json")
 
     def after_final_review(state: WorkflowState) -> str:
         if _is_blocked(state) == "stop":
@@ -191,6 +302,7 @@ def build_research_graph(
     builder.add_node("paper_reader", reader_graph)
     builder.add_node("reviewer_innovation", innovation_review_graph)
     builder.add_node("orchestrator_execution", execution_graph)
+    builder.add_node("execution_service", execute_registered_work)
     builder.add_node("writer", writer_graph)
     builder.add_node("reviewer_manuscript", manuscript_review_graph)
     builder.add_node("release_gate", release_gate)
@@ -208,7 +320,8 @@ def build_research_graph(
         _is_blocked,
         {"continue": "orchestrator_execution", "stop": END},
     )
-    builder.add_edge("orchestrator_execution", "writer")
+    builder.add_edge("orchestrator_execution", "execution_service")
+    builder.add_edge("execution_service", "writer")
     builder.add_edge("writer", "reviewer_manuscript")
     builder.add_conditional_edges(
         "reviewer_manuscript",

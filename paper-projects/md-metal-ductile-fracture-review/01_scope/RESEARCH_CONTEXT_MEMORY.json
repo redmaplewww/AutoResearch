@@ -1,0 +1,265 @@
+{
+  "memory_id": "context_1a2f47c6af4e4731",
+  "project_id": "md-metal-ductile-fracture-review",
+  "topic": "分子动力学中金属韧性断裂",
+  "objective": "形成机制导向、跨文献综合的中文学术综述",
+  "language": "zh-CN",
+  "audience": "相关领域科研读者",
+  "central_question": "分子动力学模拟在多大程度上建立了金属韧性断裂中“位错活动—孔洞形核—长大—聚结”的原子尺度机制链条？这些机制如何随晶体结构（fcc/bcc/高熵合金）、应力状态、应变率、温度与微结构尺度（单晶—纳米晶）而变化，又通过哪些参量与判据（临界韧带距离、NAG模型、Rice-Tracey型应力依赖）向连续介质损伤模型和层裂实验提供约束？",
+  "working_thesis": "跨文献证据支持一条以位错活动为核心的机制主线：孔洞表面的位错剪切环发射是单晶金属孔洞长大与塑性启动的普适机制（R18, R21），形核与长大阈值随温度升高而下降（R10）、随孔洞尺寸增大而降低（R17, R18）；应力三轴度与应变率控制长大路径，并在约10^8 s^-1以上发生滑移-孪生转变（R06, R21）；聚结由约一个孔洞半径的临界韧带距离触发且不依赖初始间距与应变率（R01, R02）；纳米晶晶界使断裂路径转向晶间并逆转Hall-Petch式趋势（R04, R05, R19）；原子尺度结果可参数化NAG类与Rice-Tracey类连续模型（R08, R10, R20）。主要空白在于：孔洞分布统计异质性的系统刻画（R07）、化学复杂性体系（R17）、方法学设置差异对可比性的影响（R11）、以及向数百纳米尺度的外推检验（R18）。",
+  "concepts": [
+    {
+      "name": "韧性断裂",
+      "aliases": [
+        "延性断裂",
+        "延展性断裂",
+        "ductile fracture"
+      ],
+      "source_ids": [
+        "R13",
+        "R14",
+        "R15",
+        "R18"
+      ]
+    },
+    {
+      "name": "孔洞形核",
+      "aliases": [
+        "空洞形核",
+        "微孔形核",
+        "void nucleation"
+      ],
+      "source_ids": [
+        "R09",
+        "R10",
+        "R12",
+        "R14",
+        "R15",
+        "R16",
+        "R18",
+        "R20"
+      ]
+    },
+    {
+      "name": "孔洞长大",
+      "aliases": [
+        "空洞长大",
+        "微孔长大",
+        "void growth"
+      ],
+      "source_ids": [
+        "R03",
+        "R06",
+        "R07",
+        "R08",
+        "R10",
+        "R14",
+        "R15",
+        "R18",
+        "R20",
+        "R21"
+      ]
+    },
+    {
+      "name": "孔洞聚结",
+      "aliases": [
+        "孔洞聚合",
+        "孔洞连通",
+        "void coalescence"
+      ],
+      "source_ids": [
+        "R01",
+        "R02",
+        "R04",
+        "R05",
+        "R12",
+        "R14",
+        "R19"
+      ]
+    },
+    {
+      "name": "位错剪切环发射",
+      "aliases": [
+        "剪切环发射",
+        "棱柱位错环",
+        "dislocation shear loop emission",
+        "prismatic loop"
+      ],
+      "source_ids": [
+        "R06",
+        "R18",
+        "R21"
+      ]
+    },
+    {
+      "name": "位错吸收式孔洞长大",
+      "aliases": [
+        "位错湮灭机制",
+        "dislocation adsorption"
+      ],
+      "source_ids": [
+        "R08",
+        "R11"
+      ]
+    },
+    {
+      "name": "应力三轴度",
+      "aliases": [
+        "应力三轴性",
+        "应力约束",
+        "stress triaxiality"
+      ],
+      "source_ids": [
+        "R03",
+        "R09",
+        "R15"
+      ]
+    },
+    {
+      "name": "滑移-孪生转变",
+      "aliases": [
+        "孪生-位错滑移转变",
+        "slip-to-twinning transition"
+      ],
+      "source_ids": [
+        "R06",
+        "R17",
+        "R21"
+      ]
+    },
+    {
+      "name": "层裂强度",
+      "aliases": [
+        "spall strength",
+        "抗层裂强度"
+      ],
+      "source_ids": [
+        "R03",
+        "R12",
+        "R19",
+        "R20"
+      ]
+    },
+    {
+      "name": "微层裂",
+      "aliases": [
+        "micro-spallation"
+      ],
+      "source_ids": [
+        "R12"
+      ]
+    },
+    {
+      "name": "晶间断裂",
+      "aliases": [
+        "沿晶断裂",
+        "intergranular fracture"
+      ],
+      "source_ids": [
+        "R04",
+        "R05",
+        "R19"
+      ]
+    },
+    {
+      "name": "纳米晶金属",
+      "aliases": [
+        "nanocrystalline metal",
+        "超细晶金属"
+      ],
+      "source_ids": [
+        "R04",
+        "R05",
+        "R06",
+        "R19"
+      ]
+    },
+    {
+      "name": "临界韧带距离",
+      "aliases": [
+        "临界孔间韧带距离",
+        "critical intervoid ligament distance"
+      ],
+      "source_ids": [
+        "R01",
+        "R02"
+      ]
+    },
+    {
+      "name": "形核与长大模型",
+      "aliases": [
+        "NAG模型",
+        "nucleation and growth model",
+        "Curran-Seaman-Shockey理论"
+      ],
+      "source_ids": [
+        "R10",
+        "R19",
+        "R20"
+      ]
+    },
+    {
+      "name": "高熵合金韧性失效",
+      "aliases": [
+        "HEA",
+        "HfNbTaZr"
+      ],
+      "source_ids": [
+        "R17"
+      ]
+    },
+    {
+      "name": "模型设置敏感性",
+      "aliases": [
+        "边界条件与热浴设置效应",
+        "thermostat and boundary condition effects"
+      ],
+      "source_ids": [
+        "R02",
+        "R11"
+      ]
+    }
+  ],
+  "comparison_axes": [
+    "晶体结构与材料体系",
+    "应力状态与加载路径",
+    "应变率范围",
+    "温度",
+    "微结构与晶粒尺寸",
+    "孔洞尺寸与初始分布异质性",
+    "方法学设置"
+  ],
+  "section_headings": [
+    "摘要",
+    "引言：从连续介质孔洞失效图像到原子尺度证据",
+    "孔洞形核的原子尺度机制：位错产生、裂尖应力场与温度效应",
+    "孔洞长大的位错机制：剪切环发射与位错吸收",
+    "应力状态与应力三轴度对孔洞长大的控制",
+    "应变率效应：滑移-孪生转变及其晶体结构依赖",
+    "孔洞聚结的临界判据与动力学",
+    "微结构转向：晶界主导的断裂路径与晶粒尺寸效应",
+    "极端载荷下的层裂、微层裂与熔化耦合",
+    "原子尺度结果向连续介质模型的衔接：NAG模型与Rice-Tracey型关系",
+    "方法学边界：设置差异、势函数与结果可比性",
+    "结论与研究空白"
+  ],
+  "terminology": {
+    "孔洞": "唯一术语，替代“空洞”“微孔”“空穴”（void）",
+    "孔洞聚结": "唯一术语，替代“孔洞聚合”“孔洞连通”（void coalescence）",
+    "韧性断裂": "唯一术语，替代“延性断裂”（ductile fracture）",
+    "应力三轴度": "唯一术语，替代“应力三轴性”“应力约束比”（stress triaxiality）",
+    "层裂强度": "spall strength的唯一译名",
+    "滑移-孪生转变": "slip-to-twinning transition的唯一译名",
+    "位错剪切环": "dislocation shear loop的唯一译名；棱柱环（prismatic loop）用于其反应产物",
+    "晶间断裂/穿晶断裂": "intergranular/intragranular fracture的固定译名",
+    "形核与长大（NAG）模型": "首次给出全称，其后用NAG模型",
+    "分子动力学": "首次给出全称，其后缩写为MD",
+    "嵌入原子势（EAM）/ Finnis–Sinclair势": "势函数名称保持原文"
+  },
+  "evidence_boundary": "全部21条记录均为公共摘要级证据：支持有界的机制综合、方向性比较与摘要中明确陈述的数值（如临界韧带距离约一个孔洞半径R01/R02、滑移-孪生转变约10^8 s^-1 R21、层裂强度随应变率上升R19），不支持对统计方法、参数拟合、可复现性与全文细节的评价；对R07的150余次模拟与灵敏度分析、R11的设置敏感性结论，仅可按摘要陈述的定性结果使用。实验与连续介质锚点仅限R14、R15、R19（激光冲击实验与FEM讨论）；凡语料未建立的联系（如位错吸收机制与纳米晶晶间断裂的直接关系）须明示缺失。覆盖窗口2004–2023年，以Cu、Ta为中心材料；R16的三阶段位错产生图像限定于低层错能fcc金属，R17仅覆盖单一bcc高熵合金，不得外推为普适结论。",
+  "writing_constraints": [],
+  "corpus_sha256": "713bc56a7ecd8a593c669779d34320cee687845e85253586dea0ad90d3e8a60c",
+  "request_sha256": "cea3db28b9a481a1816dd1af73531f446d56347867c8d6cc243b417403fc7340",
+  "version": 1,
+  "created_at": "2026-08-27T01:42:57.256852Z"
+}

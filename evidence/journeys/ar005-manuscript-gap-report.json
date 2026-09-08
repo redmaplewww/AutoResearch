@@ -1,0 +1,139 @@
+{
+  "target": {
+    "adapter_id": "http:autoresearch-ar005",
+    "url": "http://127.0.0.1:8137/manuscripts/manuscript_095a925913474da4",
+    "method": "GET"
+  },
+  "profile": {
+    "agent_id": "autoresearch-ar005",
+    "adapter_id": "http:autoresearch-ar005",
+    "revision": 1
+  },
+  "journey": {
+    "scenario_id": "ar005.manuscript.synthetic-gap-visible",
+    "goal": "确认稿件显式保留 synthetic_fixture 缺口且不可发布",
+    "actor": {
+      "role": "customer_simulation"
+    }
+  },
+  "status": "pass",
+  "run": {
+    "run_id": "run_578f1b11b27e4aa48f89e99979020680",
+    "scenario_id": "ar005.manuscript.synthetic-gap-visible",
+    "agent_id": "autoresearch-ar005",
+    "profile_revision": 1,
+    "status": "pass",
+    "step_results": [
+      {
+        "step_id": "request",
+        "status": "observed",
+        "observation": {
+          "output": {
+            "manuscript_id": "manuscript_095a925913474da4",
+            "project_id": "md-metal-ductile-damage-pilot",
+            "title": "Research draft: 基于分子动力学分析金属韧性损伤中位错演化、空洞形核长大和应力下降的时序关系",
+            "sections": {
+              "Abstract": "本稿是证据约束的研究草稿。研究目标、方法和结果须在对应 Gate 通过后才能升级为可发布表述。",
+              "Introduction": "基于分子动力学分析金属韧性损伤中位错演化、空洞形核长大和应力下降的时序关系",
+              "Related Work": "- [paper_f46ecbdcf61b4249] The process of fracture in ductile metals involves the nucleation, growth, and linking of voids. (locator: abstract)\n- [paper_1ee7d9d9c77b4cc0] Void coalescence and interaction in dynamic fracture of ductile metals have been investigated using three-dimensional strain-controlled multimillion atom molecular dynamics simulations of copper. (locator: abstract)",
+              "Proposed Contribution": "- Test whether the proposed idea (基于分子动力学分析金属韧性损伤中位错演化、空洞形核长大和应力下降的时序关系) closes a documented research gap.（状态：hypothesis；验证：Run the planned baseline and ablation work packages; reject the candidate if the claimed benefit is not reproduced or prior work already covers it.）",
+              "Method": "方法由工作包驱动；每项实现、数据、基线与消融均需产出带校验信息的证据。",
+              "Experiments": "执行计划应记录环境、输入、版本、指标、随机性与失败结果。",
+              "Results": "【待真实实验】此处禁止填入推测数值。",
+              "Discussion": "缺少可追溯实验结果；Results 只能保留待填占位，不得声称性能提升。\n当前执行结果来自 synthetic_fixture，只能验证软件链路，不能作为真实 MD 机理结论。",
+              "Conclusion": "仅总结已由证据支持的内容；创新性与外部发布仍由审核和人工门禁控制。",
+              "References": "- [paper_f46ecbdcf61b4249] Void growth in bcc metals simulated with molecular dynamics using the Finnis–Sinclair potential. 2009. 10.1080/14786430903222529\n- [paper_1ee7d9d9c77b4cc0] Three-dimensional molecular dynamics simulations of void coalescence during dynamic fracture of ductile metals. 2005. 10.1103/physrevb.71.064112"
+            },
+            "evidence_ids": [
+              "ev_cdfceeb187cf4956",
+              "ev_f31740d9fb4f48eb",
+              "ev_0d0dc10f3f4943c3",
+              "ev_1b9d472ddc034a05",
+              "ev_071bba1811de45e1",
+              "ev_6edcc7c6eadf4d26",
+              "ev_57e2f67458814d1d",
+              "ev_c3104d9f27a84a0b",
+              "ev_e29363304c1845e6",
+              "ev_4c7325795f9246d9"
+            ],
+            "unresolved_gaps": [
+              "缺少可追溯实验结果；Results 只能保留待填占位，不得声称性能提升。",
+              "当前执行结果来自 synthetic_fixture，只能验证软件链路，不能作为真实 MD 机理结论。"
+            ],
+            "release_ready": false,
+            "parent_manuscript_id": null,
+            "revision_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:35:38.739672+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      },
+      {
+        "step_id": "outcome",
+        "status": "validated",
+        "observation": {
+          "output": {
+            "manuscript_id": "manuscript_095a925913474da4",
+            "project_id": "md-metal-ductile-damage-pilot",
+            "title": "Research draft: 基于分子动力学分析金属韧性损伤中位错演化、空洞形核长大和应力下降的时序关系",
+            "sections": {
+              "Abstract": "本稿是证据约束的研究草稿。研究目标、方法和结果须在对应 Gate 通过后才能升级为可发布表述。",
+              "Introduction": "基于分子动力学分析金属韧性损伤中位错演化、空洞形核长大和应力下降的时序关系",
+              "Related Work": "- [paper_f46ecbdcf61b4249] The process of fracture in ductile metals involves the nucleation, growth, and linking of voids. (locator: abstract)\n- [paper_1ee7d9d9c77b4cc0] Void coalescence and interaction in dynamic fracture of ductile metals have been investigated using three-dimensional strain-controlled multimillion atom molecular dynamics simulations of copper. (locator: abstract)",
+              "Proposed Contribution": "- Test whether the proposed idea (基于分子动力学分析金属韧性损伤中位错演化、空洞形核长大和应力下降的时序关系) closes a documented research gap.（状态：hypothesis；验证：Run the planned baseline and ablation work packages; reject the candidate if the claimed benefit is not reproduced or prior work already covers it.）",
+              "Method": "方法由工作包驱动；每项实现、数据、基线与消融均需产出带校验信息的证据。",
+              "Experiments": "执行计划应记录环境、输入、版本、指标、随机性与失败结果。",
+              "Results": "【待真实实验】此处禁止填入推测数值。",
+              "Discussion": "缺少可追溯实验结果；Results 只能保留待填占位，不得声称性能提升。\n当前执行结果来自 synthetic_fixture，只能验证软件链路，不能作为真实 MD 机理结论。",
+              "Conclusion": "仅总结已由证据支持的内容；创新性与外部发布仍由审核和人工门禁控制。",
+              "References": "- [paper_f46ecbdcf61b4249] Void growth in bcc metals simulated with molecular dynamics using the Finnis–Sinclair potential. 2009. 10.1080/14786430903222529\n- [paper_1ee7d9d9c77b4cc0] Three-dimensional molecular dynamics simulations of void coalescence during dynamic fracture of ductile metals. 2005. 10.1103/physrevb.71.064112"
+            },
+            "evidence_ids": [
+              "ev_cdfceeb187cf4956",
+              "ev_f31740d9fb4f48eb",
+              "ev_0d0dc10f3f4943c3",
+              "ev_1b9d472ddc034a05",
+              "ev_071bba1811de45e1",
+              "ev_6edcc7c6eadf4d26",
+              "ev_57e2f67458814d1d",
+              "ev_c3104d9f27a84a0b",
+              "ev_e29363304c1845e6",
+              "ev_4c7325795f9246d9"
+            ],
+            "unresolved_gaps": [
+              "缺少可追溯实验结果；Results 只能保留待填占位，不得声称性能提升。",
+              "当前执行结果来自 synthetic_fixture，只能验证软件链路，不能作为真实 MD 机理结论。"
+            ],
+            "release_ready": false,
+            "parent_manuscript_id": null,
+            "revision_note": null
+          },
+          "status": "ok",
+          "error": null,
+          "metadata": {
+            "status_code": 200
+          },
+          "observed_at": "2026-08-22T14:35:38.739672+00:00"
+        },
+        "assertion_errors": [],
+        "evidence_ids": []
+      }
+    ],
+    "finding_ids": [],
+    "started_at": "2026-08-22T14:35:38.743672+00:00",
+    "finished_at": "2026-08-22T14:35:38.743672+00:00"
+  },
+  "findings": [],
+  "ledger_records": 36,
+  "ledger_path": "F:\\Codex\\AutoResearch\\evidence\\journeys\\ar005-m08-ledger.sqlite3",
+  "limitations": [
+    "This run covers only the configured HTTP journey.",
+    "No external LLM quality or production write behavior is inferred."
+  ]
+}

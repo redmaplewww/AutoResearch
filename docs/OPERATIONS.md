@@ -35,6 +35,34 @@ seed JSON 每项可包含 title、abstract、authors、year、doi、url、source
 
     .venv\Scripts\autoresearch.exe status run_xxx --checkpoint
 
+运行 Writer Agent 的科学综述服务：
+
+    .venv\Scripts\autoresearch.exe run-review md-metal-ductile-fracture-review `
+      --idempotency-key md-review-20260824-v1
+
+只比较已有候选稿：
+
+    .venv\Scripts\autoresearch.exe run-review md-metal-ductile-fracture-review `
+      --mode compare_only --idempotency-key md-review-compare-20260824-v1
+
+查询：
+
+    .venv\Scripts\autoresearch.exe review-status reviewrun_xxx
+
+综述命令和 HTTP API 调用同一个 Application 与 Writer Agent。当前版本为同步、单进程本地能力；
+长调用期间模型默认超时为 600 秒，review client 为 650 秒，Web 客户端与代理为 720/750 秒；
+若连接中断，客户端应通过运行列表查询持久化终态，而不是自动重复生成。不要把它描述为已有队列、
+流式进度或跨进程自动续跑。
+
+如需独立部署写作模块，安装 `packages/scientific-review-service/dist/` 中的 wheel，启动独立服务，
+再在原后端配置：
+
+    AUTORESEARCH_REVIEW_SERVICE_URL=http://127.0.0.1:8020
+    AUTORESEARCH_REVIEW_SERVICE_TIMEOUT_SECONDS=650
+
+独立服务应使用自己的虚拟环境、SQLite 和项目目录挂载。未配置认证/TLS 时只能绑定 loopback。
+完整构建、安装、切换和回退步骤见 `STANDALONE_SCIENTIFIC_REVIEW_SERVICE.md`。
+
 ## 3. 模型配置
 
 默认离线。模型配置只通过本机 llm-api-config 受管档案注入 .env.local。不得：

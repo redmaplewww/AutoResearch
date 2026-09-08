@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "autoresearch-scientific-review"
+version = "0.2.0"
+description = "Standalone evidence-governed scientific review writing service"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+dependencies = [
+  "fastapi>=0.115,<1.0",
+  "httpx>=0.28,<1.0",
+  "pydantic>=2.10,<3.0",
+  "pydantic-settings>=2.7,<3.0",
+  "PyYAML>=6.0,<7.0",
+  "typer>=0.15,<1.0",
+  "uvicorn>=0.34,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<10.0",
+  "ruff>=0.9,<1.0",
+]
+
+[project.scripts]
+autoresearch-review-service = "autoresearch_review_service.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/autoresearch_review_service"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"vendor/autoresearch/__init__.py" = "autoresearch/__init__.py"
+"../../src/autoresearch/agent_review.py" = "autoresearch/agent_review.py"
+"../../src/autoresearch/config.py" = "autoresearch/config.py"
+"../../src/autoresearch/contracts.py" = "autoresearch/contracts.py"
+"../../src/autoresearch/llm.py" = "autoresearch/llm.py"
+"../../src/autoresearch/project_service.py" = "autoresearch/project_service.py"
+"../../src/autoresearch/review_workflow_service.py" = "autoresearch/review_workflow_service.py"
+"../../src/autoresearch/storage.py" = "autoresearch/storage.py"
+"../../src/autoresearch/storm_review.py" = "autoresearch/storm_review.py"
+"../../src/autoresearch/resources/autoresearch_scientific_review" = "autoresearch/resources/autoresearch_scientific_review"
+
+[tool.pytest.ini_options]
+addopts = "-q --disable-warnings"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

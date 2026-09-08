@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "started_at": "2026-08-23T05:54:23.030474+00:00",
+  "completed_at": "2026-08-23T06:03:43.927348+00:00",
+  "duration_seconds": 560.897,
+  "upstream": {
+    "repository": "https://github.com/stanford-oval/storm",
+    "commit": "fb951af7744dab086e34962e9bc6fe878e145f83",
+    "license": "MIT",
+    "github_snapshot": {
+      "captured_at": "2026-08-23",
+      "stars": 31109,
+      "forks": 2917
+    }
+  },
+  "llm": {
+    "provider": "glm",
+    "model": "glm-5.2",
+    "managed_profile": true,
+    "base_url_configured": true,
+    "credential_configured": true,
+    "raw_prompt_persisted": false,
+    "raw_response_persisted": false,
+    "usage": {
+      "by_role": {
+        "conversation": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        },
+        "question": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        },
+        "outline": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        },
+        "article": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        },
+        "polish": {
+          "prompt_tokens": 9026,
+          "completion_tokens": 26510
+        }
+      },
+      "prompt_tokens": 9026,
+      "completion_tokens": 26510
+    }
+  },
+  "retrieval": {
+    "type": "governed_local_public_abstract_corpus",
+    "wikipedia_outline_fetch": "disabled",
+    "source_count": 21,
+    "storm_draft_cited_source_count": 6,
+    "query_count": 16,
+    "corpus_sha256": "713bc56a7ecd8a593c669779d34320cee687845e85253586dea0ad90d3e8a60c"
+  },
+  "storm_parameters": {
+    "max_conv_turn": 2,
+    "max_perspective": 3,
+    "max_search_queries_per_turn": 2,
+    "search_top_k": 6,
+    "retrieve_top_k": 6,
+    "max_thread_num": 1,
+    "polish_stage": "source-bound Chinese synthesis after STORM draft",
+    "thinking": {
+      "storm_research_outline_article": "disabled",
+      "final_source_bound_synthesis": "enabled_high"
+    }
+  },
+  "quality_status": "pass",
+  "artifacts": {
+    "paper-projects/md-metal-ductile-fracture-review/02_literature/REVIEW_CORPUS.json": "713bc56a7ecd8a593c669779d34320cee687845e85253586dea0ad90d3e8a60c",
+    "paper-projects/md-metal-ductile-fracture-review/05_writing/STORM_OUTLINE.md": "d6b21a0c246b1dc56a7036f97f358dabd15a1cd29c3c711aeb445811d671b037",
+    "paper-projects/md-metal-ductile-fracture-review/05_writing/STORM_DRAFT.md": "a3a0a60416765383c2979b72b34bf17347e340add9dbbf764b38e74bad1be34f",
+    "paper-projects/md-metal-ductile-fracture-review/05_writing/MANUSCRIPT_REVIEW.md": "3b959ecc1fc8986dc1d4d4c62f4e136322ffefb9cbf55e8bf21e6ca366cf6c49",
+    "paper-projects/md-metal-ductile-fracture-review/05_writing/CITATION_SOURCE_MAP.json": "6620b1f0e68dc2e92f01eddda84011f13dd57bbfe81f317ce00a8dace34b7a61",
+    "paper-projects/md-metal-ductile-fracture-review/06_review/QUALITY_REPORT.json": "3adb5e0a2c1f2231bb05ce38c849509a51ea1dceb1beb8e4191dd534e32fb012",
+    "paper-projects/md-metal-ductile-fracture-review/06_review/QUALITY_REPORT.md": "8816ada0a60a8de646e3e3cff66fa1e65791afdf833bfa8f1023c48d2d1e4748",
+    "paper-projects/md-metal-ductile-fracture-review/06_review/CLAIM_AUDIT.md": "f918ac528e25e0f0db7cccb005008949cac97ec2f9d3dce27109422dac168cf1"
+  },
+  "untracked_runtime": {
+    "storm_output_directory": ".external/storm/results/glm-md-ductile-fracture-review/Molecular_dynamics_of_ductile_fracture_in_metals",
+    "contains_intermediate_model_text": true,
+    "git_ignored": true
+  }
+}

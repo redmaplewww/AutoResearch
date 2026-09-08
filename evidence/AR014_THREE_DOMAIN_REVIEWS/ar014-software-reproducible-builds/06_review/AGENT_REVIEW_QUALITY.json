@@ -1,0 +1,50 @@
+{
+  "grounding": {
+    "status": "pass",
+    "failures": [],
+    "content_characters": 3606,
+    "citation_occurrences": 35,
+    "distinct_sources": 8,
+    "required_distinct_sources": 6,
+    "required_citation_occurrences": 12,
+    "unknown_source_ids": [],
+    "outside_corpus_numbers": [],
+    "placeholders": [],
+    "process_leaks": []
+  },
+  "manuscript": {
+    "status": "pass",
+    "failures": [],
+    "context_coverage_status": "pass",
+    "missing_concepts": [
+      "依赖错误导致的不可复现"
+    ],
+    "concept_coverage_ratio": 0.9,
+    "concept_coverage": {
+      "可复现构建": true,
+      "源码-二进制对应性": true,
+      "构建隔离": true,
+      "依赖错误导致的不可复现": false,
+      "来源证明": true,
+      "供应链保证框架": true,
+      "安全设计属性": true,
+      "可复现构建的采用动因与障碍": true,
+      "源码仓库认证与安全更新": true,
+      "可复现软件环境": true
+    },
+    "metrics": {
+      "content_characters": 3809,
+      "chinese_characters": 3148,
+      "headings": 6,
+      "paragraphs": 13,
+      "sentences": 49,
+      "mean_sentence_characters": 79.5,
+      "max_sentence_characters": 191,
+      "citation_occurrences": 35,
+      "unique_citations": 8,
+      "citations_per_1000_characters": 9.19,
+      "evidence_boundary_repetitions": 5,
+      "generic_transition_count": 0
+    }
+  }
+}

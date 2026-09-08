@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "acceptance_kind": "real_managed_llm_generation_with_identity_bound_checkpoint_reuse",
+  "review_run_id": "reviewrun_9b90fa2c61bf4390",
+  "status": "completed",
+  "mode": "generate_only",
+  "provider": "openai-compatible",
+  "model": "glm-5.2",
+  "checkpoint_reused": true,
+  "memory_id": "context_1a2f47c6af4e4731",
+  "context_sha256": "64a4918d3743f7e864e40948212c85abd11480242e8043d0256c5da8167f3369",
+  "manuscript_sha256": "91202c64643909c55ae962b5fcf9a0322e1056ec2d0cde7b83864593e95137d5",
+  "receipt_sha256": "acba753a5333aca87374991770b6784d521cf417939c3903ddc58870483ad411",
+  "grounding": {
+    "status": "pass",
+    "content_characters": 7389,
+    "citation_occurrences": 137,
+    "distinct_sources": 21,
+    "unknown_source_ids": [],
+    "outside_corpus_numbers": [],
+    "placeholders": [],
+    "process_leaks": []
+  },
+  "context_coverage": {
+    "status": "pass",
+    "ratio": 0.875,
+    "missing_concepts_retained_as_diagnostics": 2
+  },
+  "boundary": "The context, draft and revision checkpoints were produced by earlier real glm-5.2 calls under the same request and corpus hashes. This completed run reused them and did not make a new provider call."
+}
