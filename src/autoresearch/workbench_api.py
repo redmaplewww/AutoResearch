@@ -8,11 +8,13 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from autoresearch.application import AutoResearchApplication
 from autoresearch.workbench_contracts import (
+    DomainAnalysisCreate,
     FindingResolution,
     IdeaMessageCreate,
     ManuscriptCreate,
     ManuscriptRevisionCreate,
     PaperImport,
+    PlaybookCreate,
     ProjectV2Create,
     ProjectV2Update,
     ReadingCardCreate,
@@ -155,6 +157,38 @@ def register_workbench_api(app: FastAPI, runtime: AutoResearchApplication) -> No
     @app.get("/api/v1/projects/{project_id}/syntheses")
     def list_syntheses(project_id: str):
         return runtime.workbench.list_syntheses(project_id)
+
+    @app.get("/api/v1/projects/{project_id}/domain/analyses")
+    def list_domain_analyses(project_id: str):
+        return runtime.domain.list_analyses(project_id)
+
+    @app.post("/api/v1/projects/{project_id}/domain/analyses", status_code=201)
+    def create_domain_analyses(
+        project_id: str,
+        request: DomainAnalysisCreate,
+        idempotency_key: IdempotencyKey = None,
+    ):
+        return runtime.domain.analyze_papers(
+            project_id,
+            request.paper_ids,
+            idempotency_key=idempotency_key,
+        )
+
+    @app.get("/api/v1/projects/{project_id}/domain/playbook")
+    def get_domain_playbook(project_id: str):
+        return runtime.domain.latest_playbook(project_id)
+
+    @app.post("/api/v1/projects/{project_id}/domain/playbook", status_code=201)
+    def create_domain_playbook(
+        project_id: str,
+        request: PlaybookCreate,
+        idempotency_key: IdempotencyKey = None,
+    ):
+        return runtime.domain.create_playbook(
+            project_id,
+            request.title,
+            idempotency_key=idempotency_key,
+        )
 
     @app.post("/api/v1/projects/{project_id}/syntheses", status_code=201)
     def create_synthesis(

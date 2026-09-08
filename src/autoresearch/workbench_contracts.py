@@ -121,6 +121,14 @@ class SynthesisCreate(BaseModel):
     reading_card_ids: list[str] = Field(min_length=1, max_length=100)
 
 
+class DomainAnalysisCreate(BaseModel):
+    paper_ids: list[str] = Field(min_length=1, max_length=50)
+
+
+class PlaybookCreate(BaseModel):
+    title: str = Field(default="领域研发工作流与经验沉淀", min_length=1, max_length=300)
+
+
 class ReportCreate(BaseModel):
     synthesis_id: str
     title: str = Field(default="研究综合报告", min_length=1, max_length=300)

@@ -119,6 +119,21 @@ topic 是必填项。Writer 会根据 topic、objective、当前 corpus 和约�
 
 阅读材料不足时返回 unresolved=true，不生成猜测答案。修订不会覆盖原稿，继承 evidence IDs 和 unresolved gaps，并强制 release_ready=false。
 
+## 领域理解（V2 工作台）
+
+通过大量阅读建立领域理解，并固化为领域研发工作流与经验库候选。属于 V2 `/api/v1` 合同，同样接受 `Idempotency-Key` 请求头。
+
+| 方法 | 路径 | 作用 |
+|---|---|---|
+| POST | /api/v1/projects/{project_id}/domain/analyses | 批量论文路径分析（结构章节、实现路径、推理路径、研究路径、领域术语、可复用做法） |
+| GET | /api/v1/projects/{project_id}/domain/analyses | 列出项目内全部路径分析 |
+| POST | /api/v1/projects/{project_id}/domain/playbook | 聚合路径分析，固化领域研发工作流并沉淀经验库候选 |
+| GET | /api/v1/projects/{project_id}/domain/playbook | 读取最新版本的领域 playbook |
+
+POST /domain/analyses 请求体：`{"paper_ids": ["paper_..."]}`（1–50 篇）。逐篇 fail-closed：locator 必须命中真实 `[Page N]` 或 abstract；单篇失败进入 `failures` 不阻断其他论文；已分析论文重复提交时复用（`reused: true`）。模型未配置返回 503，不生成模板替代品。
+
+POST /domain/playbook 请求体：`{"title": "..."}`（可省略）。聚合输出固定研究阶段词表排序的工作流（频次/占比/代表动作/可选 LLM 阶段指导）、做法频次、领域术语与诚实 caveats；出现于 ≥2 篇论文的做法自动登记为经验库候选（promoted=False，晋级仍需审核+人工双批准），重复聚合按做法去重。无 LLM 时聚合降级为纯确定性输出。
+
 ## Wiki、Graph 与画像
 
 | 方法 | 路径 | 作用 |

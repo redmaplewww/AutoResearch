@@ -1,72 +1,69 @@
 # Current Task
 
-- ID: `AR-015`
-- Title: `Integrate scientific-review workflow into the AutoResearch V2 frontend`
+- ID: `AR-016`
+- Title: `Domain understanding from bulk paper reading, solidified into R&D workflow and experience library`
 - Status: `done`
 - Owner: `Codex`
-- Next owner: `Codex`
+- Next owner: `user/team`
 
 ## Goal
 
-将 AR-013/AR-014 的任意主题 scientific-review 工作流正式接入 AutoResearch V2 项目工作台。用户在既有项目内直接输入主题和写作约束即可建立情境记忆、运行短综述、查看稿件与确定性质检；不得增加领域包选择器或把三个验收领域写入产品运行时。
+让 AI 通过大量阅读论文建立领域理解：逐篇解析论文结构，抽取实现路径、推理路径和研究路径；跨论文聚合固化为领域研发工作流（playbook），并把高频可复用做法沉淀为经验库候选。实现为确定性治理下的 `DomainUnderstandingService` 服务，不新增第六个业务 Agent。
 
 ## Acceptance scenarios
 
-- [x] AR-008 项目工作台与最新 scientific-review 后端在同一完整分支可安装、启动和构建。
-- [x] 论文写作工作区提供任意主题、目标、语言、读者、约束与运行模式输入，并调用正式 review-run API。
-- [x] 页面可查看运行历史、情境工作记忆、稿件正文、来源/引用与质量诊断，明确情境精确术语覆盖不控制 Gate。
-- [x] 生成入口只在受管 LLM 与项目 corpus 可用时运行；失败、超时和缺少语料均显示真实后端状态，不生成模板稿。
-- [x] 前后端合同测试、Python/前端检查、生产构建、宽屏与移动端浏览器旅程通过。
-- [x] Project-to-Act、repo-task-sync、diff 与秘密检查通过，并提交推送完整分支。
+- [x] V2 API 支持批量论文路径分析：`POST /api/v1/projects/{id}/domain/analyses`，逐篇产出结构章节、实现路径、推理路径、研究路径、领域术语与可复用做法，全部带 locator 与证据。
+- [x] 输出 fail-closed：页码 locator 必须命中真实 `[Page N]`；路径缺失或 locator 无效时该篇失败不阻断其他论文；无 LLM 时返回 503，不生成模板替代品。
+- [x] 已分析论文重复提交时复用既有分析（增量支持大规模批读）。
+- [x] `POST /api/v1/projects/{id}/domain/playbook` 聚合全部路径分析：固定研究阶段词表排序的领域研发工作流（频次/占比/代表动作/LLM 阶段指导）、做法频次、领域术语、诚实 caveats。
+- [x] 出现于 ≥2 篇论文的做法自动登记为经验库候选（`ExperienceRecord`，promoted=False），重复聚合时按做法去重并保留递归次数，晋级仍走审核+人工双批准。
+- [x] playbook 与逐篇分析写入 Wiki（papers/knowledge 分区），两级检索可命中；聚合在无 LLM 时降级为纯确定性输出。
+- [x] 新增 4 个离线单测（fail-closed、503、固化与去重、确定性降级）；全仓 64 tests 与 Ruff 通过；真实 GLM 2 篇论文 live 旅程通过。
 
 ## Invariants
 
-- 保持恰好五个业务 Agent；scientific-review 仍由 Writer Agent 进入进程内或独立服务。
-- 不新增领域注册表、领域包选择、关键词路由或领域特定底层流程。
-- 科学正文只由受管 LLM 生成；前端不得带演示正文、伪造引用或把 E0 预览数据当证据。
-- 工作记忆是当前请求/项目情境，不是写作流程控制器；事实 grounding Gate 继续 fail-closed。
-- 不读取、打印、提交 `.env.local`、密钥、鉴权头、原始 prompt 或原始 response。
+- 保持恰好五个业务 Agent；领域理解是 paper_reader 能力域内的服务，不是新 Agent。
+- 路径抽取只由受管 LLM 完成且只基于所供文本；locator 必须可定位；不使用模型外部知识。
+- 聚合统计完全确定性；LLM 只做摘要/指导增强，失败即降级，不阻塞固化。
+- 经验候选永不自动晋级；≥2 篇印证才登记；工作流模板不自动改写系统策略。
+- 不提交密钥、全文论文或原始模型输出到仓库。
 
 ## Decisions
 
-- 以 `codex/ar-008-autoresearch-v2` 的项目级 Next.js 工作台为现有前端基线，提交级合入 AR-013 完整分支后适配，不另做演示页。
-- scientific-review 能力放入既有“论文写作”工作区，并保留原报告→稿件版本链作为另一种写作入口。
-- Web 使用版本化 `/api/v1` 代理；后端新增工作台适配合同和受控 artifact 内容返回，不暴露任意本地路径。
-- 三领域只作为验收证据，不作为前端模板、下拉项或运行时配置。
+- 新建 `src/autoresearch/domain_understanding.py` 服务，挂接在 `WorkbenchService` 之后（`application.domain`），复用其 run/idempotency/error 语义。
+- 研究路径使用固定阶段词表（problem_definition…reporting）+同义词归一，保证跨论文可聚合排序；非词表阶段保留 slug 并按频次排序在词表之后。
+- 逐篇分析存 `papers` 分区（与阅读卡同级），playbook 存 `knowledge` 分区；不做跨分区图边，靠分区检索发现。
+- 经验沉淀复用既有 `ExperienceService`（experiences 分区），去重键为 technique 归一文本。
 
 ## Completed
 
-- 已确认最新后端分支干净，AR-014 三领域真实 GLM 验收完成。
-- 已定位现有 V2 前端位于兄弟分支 `codex/ar-008-autoresearch-v2`，与最新分支共同基线为 `4051476`。
-- 已开始提交级合入 V2 前端，并保留最新 scientific-review API/Application 修改。
-- 已合入 AR-008 V2 项目工作台的完整软件提交，并保留 AR-013/014 Writer、review-run 和情境记忆实现。
-- 已在论文写作页增加任意主题表单、运行历史、情境/概念/结构、正文、比较和质量视图；原报告升级链保留。
-- 已增加 `/api/v1/projects/{id}/review-runs` 与受控 artifact 读取，越界、未知键、缺 corpus 和缺模型均 fail-closed。
-- 已用真实 `glm-5.2` 从页面运行：首次 180 秒超时保存并显示失败；600 秒重试复用情境完成 3,635 字符、40 引用、8 来源稿，全部 grounding 门禁通过。
-- 已把模型/client/Next 代理超时对齐为 600/720/750 秒；页面刷新可恢复后端完成终态，不会自动重复生成。
-- 已完成 1440×900 与 390×844 浏览器验收，两者无页面级横向溢出。
-- 根 60 tests、前端 6 tests、独立包 2 tests、Ruff、lint/typecheck/build、npm production audit、wheel clean install、doctor 与双 Project-to-Act validate 通过。
+- 合并 `codex/ar-013-contextual-domain-memory` 到 main（快进线，含 AR-010–AR-015 全部 V2 能力；60 tests 基线，merge commit `6d87cd8`）。
+- 实现 `DomainUnderstandingService`（analyze_papers/list_analyses/create_playbook/latest_playbook）。
+- 新契约 `DomainAnalysisCreate`/`PlaybookCreate`；新端点 4 个（domain/analyses GET+POST、domain/playbook GET+POST）。
+- 新增 `tests/test_domain_understanding.py` 4 个用例；全仓 64 tests 通过，Ruff 通过。
+- 真实 glm-5.2 live 验证：2 篇论文批量路径分析 + playbook 固化（8 阶段工作流、LLM 阶段指导、诚实 caveats），知识库检索命中 playbook 与逐篇分析。
 
 ## Pending
 
-- 无 AR-015 范围内待办。生产级异步 worker、流式进度、认证和全文专家审核仍属于后续 Gate。
+- 大规模真实语料验收（几十篇以上论文）与语义级做法归并（当前为保守精确匹配，未达 ≥2 篇印证的做法不进入经验库）。
+- 章节级结构解析依赖全文 PDF（当前摘要级 locator=abstract；全文带 `[Page N]` 时已支持页码定位）。
+- playbook 工作流模板与 ExecutionService 工作包实例化的直接衔接。
 
 ## Next step
 
-用户在现有前端验收 scientific-review 写作台；如进入生产部署，单独实现 durable worker、认证与跨进程恢复。
+用户在更大语料上验收领域理解质量；如需前端入口，在 V2 工作台增加领域理解页并复用 `/api/v1` 合同。
 
 ## Verification
 
-- [x] `py -3.12 -m ruff check src tests scripts packages/scientific-review-service`
-- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`（60 passed）
-- [x] `npm.cmd run lint && npm.cmd run typecheck && npm.cmd run test && npm.cmd run build`（6 tests）
-- [x] Backend/API and real GLM browser wide/mobile customer journey
-- [x] Root and paper-project Project-to-Act validate（valid + strict_valid）
-- [x] `node .ai-team/check.mjs --base origin/codex/ar-013-contextual-domain-memory`
+- [x] `py -3.12 -m ruff check src tests`
+- [x] `PYTHONPATH=src py -3.12 -m pytest -W error -q`（64 passed）
+- [x] Real GLM live journey: batch path analysis + playbook solidification + knowledge search
+- [x] `node .ai-team/check.mjs --base 6d87cd8`
 - [x] `git diff --check` and tracked secret scan
 
 ## Handoff note
 
 - From: `Codex`
-- To: `Codex`
-- Summary: AR-015 已把任意主题 scientific-review 正式接入既有 AutoResearch V2 项目工作台，并完成真实 GLM、失败恢复、宽屏/移动与完整分支验收。
+- To: `user/team`
+- Snapshot: merge commit `6d87cd8` + AR-016 feature commit
+- Scope: 领域理解服务、4 个 V2 端点、4 个离线单测、API/FUNCTION_MATRIX/PROJECT_FEATURES 文档与证据

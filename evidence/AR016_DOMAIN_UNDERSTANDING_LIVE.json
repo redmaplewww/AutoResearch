@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evidence_id": "E-DOMAIN-001",
+  "acceptance_kind": "real_managed_llm_live_journey_with_synthetic_source_fixture",
+  "model": {
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "managed_profile": true
+  },
+  "project_id": "verify-domain",
+  "analysis_count": 2,
+  "paper_count": 2,
+  "playbook_id": "playbook_54b338acad2941cb",
+  "playbook_version": 1,
+  "aggregation_mode": "deterministic+llm",
+  "workflow_stage_count": 8,
+  "workflow_stages": [
+    "problem_definition",
+    "method_design",
+    "implementation",
+    "experiment_execution",
+    "analysis",
+    "validation",
+    "interpretation",
+    "reporting"
+  ],
+  "practice_count": 8,
+  "experience_candidate_count": 0,
+  "caveat_count": 6,
+  "knowledge_search_hit": true,
+  "tests": "64 passed (60 baseline + 4 new offline domain tests)",
+  "boundary": "The provider calls are real. The two analyzed papers are synthetic acceptance fixtures supplied via seed/import and are not claimed as published literature. Experience candidates stay promoted=false; single-source practices are deliberately not registered."
+}

@@ -39,6 +39,7 @@ from autoresearch.contracts import (
     WorkPackageUpdate,
     new_id,
 )
+from autoresearch.domain_understanding import DomainUnderstandingService
 from autoresearch.evidence import EvidenceService
 from autoresearch.evolution_service import EvolutionService, ExperienceService
 from autoresearch.execution_service import ExecutionService
@@ -113,6 +114,7 @@ class AutoResearchApplication:
             self.settings.projects_dir,
         )
         self.workbench = WorkbenchService(self)
+        self.domain = DomainUnderstandingService(self.workbench)
 
         self.orchestrator_agent = OrchestratorAgent(
             self.store,

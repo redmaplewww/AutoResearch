@@ -12,6 +12,8 @@
 | 论文去重 | 已实现 | PaperSearchService._dedupe_key | DOI/标题归一结果 | 尚未实现预印本到期刊版本图 |
 | 论文总结 | 已实现 | PaperReaderService.read | ReadingCard、locator、置信度 | 结构化抽取为基础算法；图表/公式解析待增强 |
 | 阅读陪跑 | 已实现 | POST /papers/{id}/questions、ask-paper | ReadingAnswer、locator、evidence IDs | 只回答已供应文本；无材料时 unresolved=true |
+| 领域路径分析 | 已实现 | DomainUnderstandingService、POST /api/v1/projects/{id}/domain/analyses | 逐篇结构章节、实现/推理/研究路径、领域术语、可复用做法（带 locator 与证据） | 摘要级或带 [Page N] 全文；逐篇 fail-closed，无 LLM 返回 503 |
+| 领域工作流与经验固化 | 已实现 | DomainUnderstandingService.create_playbook | 领域 playbook（阶段工作流+指导+caveats）、经验库候选（≥2 篇印证，promoted=False） | 聚合确定性、LLM 仅增强；做法匹配为保守精确匹配 |
 | 创新点挖掘 | 已实现 | PaperReaderService.mine_innovations | InnovationCandidate、反证测试 | 永远先标记 hypothesis，不自动宣称 novelty |
 | 工作量辅助 | 已实现 | WorkPackage、ExecutionService | 领域工作包、RunManifest、确定性后处理、artifact lineage | 金属韧性损伤 Profile 已落地；任意命令/真实 LAMMPS 执行未开放 |
 | 论文写作 | 已实现 | WriterAgent、WritingService.draft | MANUSCRIPT_DRAFT.md | 缺实验时 Results 固定为待真实实验 |
