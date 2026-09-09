@@ -42,10 +42,13 @@
 - 新契约 `DomainAnalysisCreate`/`PlaybookCreate`；新端点 4 个（domain/analyses GET+POST、domain/playbook GET+POST）。
 - 新增 `tests/test_domain_understanding.py` 4 个用例；全仓 64 tests 通过，Ruff 通过。
 - 真实 glm-5.2 live 验证：2 篇论文批量路径分析 + playbook 固化（8 阶段工作流、LLM 阶段指导、诚实 caveats），知识库检索命中 playbook 与逐篇分析。
+- 真实语料批读验收（E-DOMAIN-002）：37 篇用户 PDF（35 篇全文解析成功，1 篇超 25MB、1 篇无文字层被拒）+ 网络检索补充 12 篇（OpenAlex/Crossref/S2 命中 58 篇、客户端按标题去重），共 47 篇分析；playbook v5 固化，分层 LLM 做法归并出跨论文高频模式（最高 15 篇共有的交叉验证），16 条经验候选（promoted=False）。
+- 修复聚合缺陷：阶段/做法频次改为按“出现该阶段的论文数”去重（share ≤100%）；做法归并升级为分层分块（50 条/批）+ 批间标签合并，单批失败仅该批降级确定性；新增 1 个单测覆盖重措辞合并，全仓 65 tests 通过。
 
 ## Pending
 
-- 大规模真实语料验收（几十篇以上论文）与语义级做法归并（当前为保守精确匹配，未达 ≥2 篇印证的做法不进入经验库）。
+- 跨版本经验候选语义去重（当前 exact-text，v4/v5 两轮分组的规范标签不同会累积近重复候选）。
+- 分组归并质量仍有余量（语义相近的组未完全合并，宁分勿错）。
 - 章节级结构解析依赖全文 PDF（当前摘要级 locator=abstract；全文带 `[Page N]` 时已支持页码定位）。
 - playbook 工作流模板与 ExecutionService 工作包实例化的直接衔接。
 

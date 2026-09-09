@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "evidence_id": "E-DOMAIN-002",
+  "acceptance_kind": "real_corpus_bulk_reading_with_live_network_supplement",
+  "model": {
+    "provider": "openai-compatible",
+    "model": "glm-5.2",
+    "managed_profile": true
+  },
+  "project_id": "domain-packing",
+  "local_pdfs_fed": 37,
+  "local_pdfs_parsed": 35,
+  "local_rejected": [
+    ">25MB limit (1)",
+    "no extractable text (1)"
+  ],
+  "search_supplement_analyzed": 12,
+  "total_analyses": 47,
+  "full_text_analyses": 35,
+  "abstract_analyses": 12,
+  "playbook_version": 5,
+  "practice_grouping": "llm",
+  "top_grouped_practices": [
+    {
+      "practice": "Cross-validation against independent methods and theories",
+      "frequency": 15
+    },
+    {
+      "practice": "Simulation-experiment cross-validation",
+      "frequency": 8
+    },
+    {
+      "practice": "Particle geometry as a controlled variable",
+      "frequency": 7
+    },
+    {
+      "practice": "Finite-size / system-size scaling analysis",
+      "frequency": 6
+    },
+    {
+      "practice": "Explicit statement of assumptions and limitations",
+      "frequency": 5
+    },
+    {
+      "practice": "Minimal phenomenological modeling of state diagrams",
+      "frequency": 5
+    }
+  ],
+  "experience_candidates_total": 16,
+  "experience_candidates_latest": 8,
+  "top_domain_terms": [
+    "packing fraction",
+    "hexatic phase",
+    "two-dimensional melting",
+    "disclinations",
+    "monte carlo simulation",
+    "topological defects",
+    "dislocations",
+    "kthny theory"
+  ],
+  "tests": "65 passed (64 + 1 new hierarchical-grouping test)",
+  "boundary": "Real GLM provider calls on user-supplied authorized PDFs plus live OpenAlex/Crossref/S2 metadata. Experience candidates remain promoted=false. Cross-version semantic dedup of experience canonical labels is a known pending limitation (exact-text dedup only)."
+}

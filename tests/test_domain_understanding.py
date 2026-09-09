@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import json
+import re
+from typing import Any
+
 import httpx
 import pytest
 
@@ -93,6 +97,16 @@ class DomainTestLLM:
             if "Second Paper" in user:
                 return BAD_LOCATOR_PAYLOAD
             return ANALYSIS_PAYLOAD
+        if "domain practice grouper" in system:
+            payload = json.loads(user)["practices"]
+            groups: dict[str, dict[str, Any]] = {}
+            for item in payload:
+                key = re.sub(r"[^a-z0-9]+", " ", item["practice"].lower()).strip()
+                group = groups.setdefault(
+                    key, {"canonical": item["practice"], "indices": []}
+                )
+                group["indices"].append(item["pid"])
+            return {"groups": list(groups.values())}
         if "domain playbook synthesiser" in system:
             return {
                 "domain_summary": "Synthetic domain summary from aggregation.",
@@ -302,3 +316,83 @@ async def test_playbook_works_without_llm_enrichment(
         assert body["workflow_stages"]
         # Single-paper practices never reach the recurrence threshold.
         assert body["experience_candidate_ids"] == []
+
+
+VARIANT_PAYLOAD = {
+    **ANALYSIS_PAYLOAD,
+    "transferable_practices": ["Anchor each extracted claim to a page locator"],
+}
+
+
+class RephraseGrouperLLM:
+    available = True
+
+    @staticmethod
+    def complete_json(*, system: str, user: str):
+        if "domain path analyser" in system:
+            if "Third Paper" in user:
+                return VARIANT_PAYLOAD
+            return ANALYSIS_PAYLOAD
+        if "domain practice grouper" in system:
+            payload = json.loads(user)["practices"]
+            return {
+                "groups": [
+                    {
+                        "canonical": "Bind every extracted claim to a locator",
+                        "indices": [item["pid"] for item in payload],
+                    }
+                ]
+            }
+        if "domain playbook synthesiser" in system:
+            return {
+                "domain_summary": "Merged rephrased practices.",
+                "workflow_rationale": "Deterministic ordering.",
+                "stage_guidance": {},
+                "caveats": [],
+            }
+        return None
+
+
+@pytest.mark.anyio
+async def test_llm_grouping_merges_rephrased_practices_into_experience(
+    runtime: AutoResearchApplication,
+):
+    runtime.llm = RephraseGrouperLLM()
+    transport = httpx.ASGITransport(app=create_api(runtime))
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        paper_ids = await _setup_project(client)
+        third = await client.post(
+            "/api/v1/projects/domain-proj/papers",
+            json={
+                "title": "Third Paper on Gates",
+                "abstract": "Third paper studies gates with rule checks.",
+                "year": 2024,
+            },
+        )
+        third_id = third.json()["paper_id"]
+        batch = await client.post(
+            "/api/v1/projects/domain-proj/domain/analyses",
+            json={"paper_ids": [paper_ids[0], third_id]},
+        )
+        assert batch.status_code == 201
+        assert batch.json()["failures"] == []
+
+        playbook = await client.post("/api/v1/projects/domain-proj/domain/playbook", json={})
+        assert playbook.status_code == 201
+        body = playbook.json()
+        assert body["practice_grouping"] == "llm"
+        assert body["practices"][0]["practice"] == "Bind every extracted claim to a locator"
+        assert body["practices"][0]["frequency"] == 2
+
+        candidates = body["experience_candidate_ids"]
+        assert len(candidates) == 1
+        experience = runtime.store.get("experience", candidates[0])
+        assert experience["recurrence_count"] == 2
+        assert experience["promoted"] is False
+        assert len(experience["evidence_ids"]) == 2
+
+        # Stage shares stay bounded by the paper count even when one analysis
+        # lists the same stage twice.
+        for stage in body["workflow_stages"]:
+            assert stage["frequency"] <= body["paper_count"]
+            assert stage["share"] <= 1.0

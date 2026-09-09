@@ -109,6 +109,27 @@ PLAYBOOK_SYSTEM_PROMPT = (
     "numbers, or practices that are not present in the statistics."
 )
 
+GROUPING_SYSTEM_PROMPT = (
+    "You are the domain practice grouper of AutoResearch. You receive a numbered list "
+    "of transferable practices extracted from paper path analyses. Return exactly one "
+    'JSON object: {"groups": [{"canonical": "...", "description": "...", "indices": '
+    '["p0", ...]}]}. Group practices that describe the same underlying method or '
+    "practice even when worded differently; keep genuinely different practices in "
+    "separate groups; never invent practices absent from the list; every supplied "
+    "index must be used at most once; aim to use every index exactly once."
+)
+
+GROUP_MERGE_SYSTEM_PROMPT = (
+    "You are the domain practice label merger of AutoResearch. You receive a JSON "
+    'object {"practices": ["canonical practice labels produced by separate batches"]}. '
+    'Return exactly one JSON object {"groups": [{"canonical": "...", "indices": '
+    '[label, ...]}]}. Merge labels that describe the same underlying method even when '
+    "worded differently; keep genuinely different methods in separate groups; every "
+    "supplied label must appear exactly once across groups; never invent labels."
+)
+
+GROUPING_CHUNK = 50
+
 
 def _normalize_stage(raw: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "_", str(raw).strip().lower()).strip("_")
@@ -538,26 +559,27 @@ class DomainUnderstandingService:
         stage_counter: Counter[str] = Counter()
         stage_actions: dict[str, list[str]] = {}
         stage_artifacts: dict[str, set[str]] = {}
-        practice_counter: Counter[str] = Counter()
-        practice_sources: dict[str, list[str]] = {}
-        practice_stages: dict[str, Counter[str]] = {}
+        practice_entries: list[tuple[str, str]] = []
+        practice_stage_counters: dict[str, Counter[str]] = {}
         term_counter: Counter[str] = Counter()
         full_text_any = False
 
         for analysis in analyses:
             if analysis.get("source") == "full_text":
                 full_text_any = True
+            stages_seen: set[str] = set()
             for entry in analysis["research_path"]:
                 stage = entry["stage"]
-                stage_counter[stage] += 1
+                stages_seen.add(stage)
                 stage_actions.setdefault(stage, []).append(entry["action"])
                 if entry.get("artifact"):
                     stage_artifacts.setdefault(stage, set()).add(entry["artifact"])
                 for practice in analysis.get("transferable_practices", []):
-                    practice_stages.setdefault(practice, Counter())[stage] += 1
-            for practice in analysis.get("transferable_practices", []):
-                practice_counter[practice] += 1
-                practice_sources.setdefault(practice, []).append(analysis["analysis_id"])
+                    practice_stage_counters.setdefault(practice, Counter())[stage] += 1
+            for stage in stages_seen:
+                stage_counter[stage] += 1
+            for practice in dict.fromkeys(analysis.get("transferable_practices", [])):
+                practice_entries.append((analysis["analysis_id"], practice))
             for term in analysis.get("domain_terms", []):
                 term_counter[term.lower()] += 1
 
@@ -587,15 +609,16 @@ class DomainUnderstandingService:
                 }
             )
 
+        practice_groups = self._group_practices(
+            practice_entries, practice_stage_counters
+        )
         practices = [
             {
-                "practice": practice,
-                "frequency": count,
-                "source_analysis_ids": list(dict.fromkeys(practice_sources[practice]))[
-                    :10
-                ],
+                "practice": group["canonical"],
+                "frequency": group["frequency"],
+                "source_analysis_ids": group["source_analysis_ids"][:10],
             }
-            for practice, count in practice_counter.most_common(12)
+            for group in practice_groups[:12]
         ]
         domain_terms = [
             {"term": term, "frequency": count}
@@ -604,10 +627,9 @@ class DomainUnderstandingService:
 
         experience_ids, experience_report = self._solidify_experiences(
             project_id,
-            practices,
+            practice_groups,
             paper_count=paper_count,
             grade=EvidenceGrade.E2 if full_text_any else EvidenceGrade.E1,
-            practice_stages=practice_stages,
             stage_counter=stage_counter,
         )
 
@@ -670,6 +692,9 @@ class DomainUnderstandingService:
             "analysis_ids": [analysis["analysis_id"] for analysis in analyses][:100],
             "paper_count": paper_count,
             "aggregation": summary_mode,
+            "practice_grouping": (
+                practice_groups[0]["grouping"] if practice_groups else "deterministic"
+            ),
             "domain_summary": summary,
             "workflow_rationale": rationale,
             "workflow_stages": workflow_stages,
@@ -724,14 +749,154 @@ class DomainUnderstandingService:
         )
         return playbook
 
+    def _group_practices(
+        self,
+        practice_entries: list[tuple[str, str]],
+        practice_stage_counters: dict[str, Counter[str]],
+    ) -> list[dict[str, Any]]:
+        """Group differently-worded practices into canonical groups.
+
+        The model only proposes the grouping; frequencies are recomputed
+        deterministically from distinct source analyses. Any validation
+        failure falls back to exact-text grouping.
+        """
+        def build(
+            canonical_by_index: dict[int, str], mode: str
+        ) -> list[dict[str, Any]]:
+            grouped: dict[str, dict[str, Any]] = {}
+            for index, (analysis_id, practice) in enumerate(practice_entries):
+                canonical = canonical_by_index.get(index) or practice[:300]
+                group = grouped.setdefault(
+                    canonical,
+                    {
+                        "canonical": canonical,
+                        "analysis_ids": [],
+                        "stages": Counter(),
+                        "grouping": mode,
+                    },
+                )
+                if analysis_id not in group["analysis_ids"]:
+                    group["analysis_ids"].append(analysis_id)
+                group["stages"].update(practice_stage_counters.get(practice, Counter()))
+            result = [
+                {
+                    "canonical": group["canonical"],
+                    "frequency": len(group["analysis_ids"]),
+                    "source_analysis_ids": group["analysis_ids"],
+                    "stages": group["stages"],
+                    "grouping": group["grouping"],
+                }
+                for group in grouped.values()
+            ]
+            result.sort(key=lambda group: (-group["frequency"], group["canonical"]))
+            return result
+
+        normalized: dict[int, str] = {}
+        seen_text: dict[str, str] = {}
+        for index, (_analysis_id, practice) in enumerate(practice_entries):
+            key = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", " ", practice.lower()).strip()
+            if key in seen_text:
+                normalized[index] = seen_text[key]
+            else:
+                seen_text[key] = practice
+        if not self.llm.available or not practice_entries:
+            return build(normalized, "deterministic")
+
+        # Chunked grouping: one model call per small batch, then one merge call
+        # across batch-level canonical labels. A failed batch keeps its
+        # deterministic result without aborting the others.
+        canonical_by_index: dict[int, str] = dict(normalized)
+        llm_used = False
+        batch_canonicals: list[str] = []
+        for start in range(0, len(practice_entries), GROUPING_CHUNK):
+            batch = practice_entries[start : start + GROUPING_CHUNK]
+            mapping = self._llm_group_batch(batch)
+            if mapping is None:
+                continue
+            llm_used = True
+            for local_index, canonical in mapping.items():
+                canonical_by_index[start + local_index] = canonical
+                if canonical not in batch_canonicals:
+                    batch_canonicals.append(canonical)
+        if len(batch_canonicals) > 1:
+            merge_map = self._llm_merge_canonicals(batch_canonicals)
+            if merge_map is not None:
+                canonical_by_index = {
+                    index: merge_map.get(canonical, canonical)
+                    for index, canonical in canonical_by_index.items()
+                }
+        return build(canonical_by_index, "llm" if llm_used else "deterministic")
+
+    def _llm_group_batch(
+        self, batch: list[tuple[str, str]]
+    ) -> dict[int, str] | None:
+        """Return local-index -> canonical for one batch, or None on any failure."""
+        try:
+            payload = {
+                "practices": [
+                    {"pid": f"p{index}", "practice": practice}
+                    for index, (_analysis_id, practice) in enumerate(batch)
+                ]
+            }
+            response = self.llm.complete_json(
+                system=GROUPING_SYSTEM_PROMPT,
+                user=json.dumps(payload, ensure_ascii=False),
+            )
+            if not isinstance(response, dict):
+                return None
+            mapping: dict[int, str] = {}
+            for raw_group in response.get("groups", []):
+                if not isinstance(raw_group, dict):
+                    continue
+                canonical = self._bounded(raw_group.get("canonical", ""), 300)
+                if not canonical:
+                    continue
+                for raw_pid in raw_group.get("indices", []):
+                    match = re.fullmatch(r"p(\d+)", str(raw_pid))
+                    if not match:
+                        continue
+                    index = int(match.group(1))
+                    if 0 <= index < len(batch) and index not in mapping:
+                        mapping[index] = canonical
+            if len(mapping) < len(batch):
+                return None
+            return mapping
+        except Exception:  # noqa: BLE001 - batch grouping is best-effort
+            return None
+
+    def _llm_merge_canonicals(self, canonicals: list[str]) -> dict[str, str] | None:
+        """Merge batch-level canonical labels; return old -> final, or None."""
+        try:
+            response = self.llm.complete_json(
+                system=GROUP_MERGE_SYSTEM_PROMPT,
+                user=json.dumps({"practices": canonicals}, ensure_ascii=False),
+            )
+            if not isinstance(response, dict):
+                return None
+            merge_map: dict[str, str] = {}
+            for raw_group in response.get("groups", []):
+                if not isinstance(raw_group, dict):
+                    continue
+                canonical = self._bounded(raw_group.get("canonical", ""), 300)
+                if not canonical:
+                    continue
+                for member in raw_group.get("indices", []):
+                    label = str(member)
+                    if label in canonicals and label not in merge_map:
+                        merge_map[label] = canonical
+            if len(merge_map) < len(canonicals):
+                return None
+            return merge_map
+        except Exception:  # noqa: BLE001 - merge is best-effort
+            return None
+
     def _solidify_experiences(
         self,
         project_id: str,
-        practices: list[dict[str, Any]],
+        practice_groups: list[dict[str, Any]],
         *,
         paper_count: int,
         grade: EvidenceGrade,
-        practice_stages: dict[str, Counter[str]],
         stage_counter: Counter[str],
     ) -> tuple[list[str], list[dict[str, Any]]]:
         """Register recurring practices as experience candidates (never promoted)."""
@@ -742,12 +907,16 @@ class DomainUnderstandingService:
             record.get("technique", "").strip().casefold(): record
             for record in existing
         }
-        for practice_entry in practices:
-            practice = practice_entry["practice"]
+        analyses_by_id = {
+            analysis["analysis_id"]: analysis
+            for analysis in self.list_analyses(project_id)
+        }
+        for practice_entry in practice_groups:
+            practice = practice_entry["canonical"]
             recurrence = practice_entry["frequency"]
             if recurrence < 2 or len(experience_ids) >= 8:
                 continue
-            top_stage, _ = practice_stages.get(practice, Counter()).most_common(1)[0]
+            top_stage, _ = practice_entry["stages"].most_common(1)[0]
             stage_label = STAGE_LABELS.get(top_stage, top_stage)
             stage_share = round(stage_counter.get(top_stage, 0) / max(paper_count, 1), 2)
             key = practice.casefold()
@@ -755,9 +924,9 @@ class DomainUnderstandingService:
             source_evidence = [
                 evidence_id
                 for analysis_id in source_ids
-                for analysis in self.list_analyses(project_id)
-                if analysis["analysis_id"] == analysis_id
-                for evidence_id in analysis.get("evidence_ids", [])
+                for evidence_id in analyses_by_id.get(analysis_id, {}).get(
+                    "evidence_ids", []
+                )
             ][:10]
             if key in by_technique:
                 previous = by_technique[key]
